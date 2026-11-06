@@ -14,7 +14,7 @@ import {
   HelpCircle,
   LogOut,
   User,
-  ShieldAlert
+  ShieldCheck
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -78,6 +78,21 @@ export const Navbar = () => {
                 </Link>
               );
             })}
+
+            {/* Admin Exclusive Link */}
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${
+                  isActive('/admin')
+                    ? 'text-growAmber-400 bg-growAmber-500/10 border border-growAmber-500/30'
+                    : 'text-growAmber-400/90 hover:text-growAmber-300 hover:bg-growAmber-500/10'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 text-growAmber-400" />
+                <span>Admin Panel</span>
+              </Link>
+            )}
           </nav>
 
           {/* Desktop Right CTAs */}
@@ -154,6 +169,17 @@ export const Navbar = () => {
                 </Link>
               );
             })}
+
+            {isAdmin && (
+              <Link
+                to="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growAmber-500/10 text-growAmber-400 border border-growAmber-500/20"
+              >
+                <ShieldCheck className="w-4 h-4 text-growAmber-400" />
+                <span>Admin Dashboard</span>
+              </Link>
+            )}
           </div>
 
           <div className="pt-3 border-t border-slate-800 flex flex-col gap-2.5">

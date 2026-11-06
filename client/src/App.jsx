@@ -8,6 +8,8 @@ import { CoursesCatalog } from './pages/public/CoursesCatalog';
 import { CourseDetails } from './pages/public/CourseDetails';
 import { Login } from './pages/auth/Login';
 import { Register } from './pages/auth/Register';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { NotFound } from './pages/public/NotFound';
 
 // Helper component to auto-scroll to top on route change
@@ -38,6 +40,17 @@ function App() {
               <Route path="/courses/:slug" element={<CourseDetails />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              
+              {/* Admin Protected Route */}
+              <Route 
+                path="/admin" 
+                element={
+                  <ProtectedRoute requireAdmin={true}>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
