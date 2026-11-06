@@ -1,0 +1,295 @@
+import { prisma } from '../config/db.js';
+import crypto from 'crypto';
+
+// Initial default courses seed for in-memory dev/testing fallback
+const initialCourses = [
+  {
+    id: 'course-1',
+    title: 'Full-Stack Web Development Bootcamp (React, Node, Postgres)',
+    slug: 'fullstack-web-development-bootcamp',
+    description: 'Master frontend and backend development from ground zero. Build and deploy production-grade SaaS platforms with React, Node.js, Express, and PostgreSQL.',
+    thumbnail: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80',
+    price: 3999,
+    discountedPrice: 1999,
+    category: 'Web Development',
+    duration: '45 Hours',
+    status: 'PUBLISHED',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    modules: [
+      {
+        id: 'mod-1',
+        title: 'Module 1: Modern Web Foundations & Architecture',
+        description: 'Understand the client-server model, HTTP protocols, and full-stack system boundaries.',
+        order: 1,
+        lessons: [
+          {
+            id: 'les-1',
+            title: 'Welcome to Grofinity & Course Roadmap',
+            description: 'Introduction to what we will build throughout this bootcamp.',
+            duration: 480,
+            isPreview: true,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-welcome-video',
+            order: 1
+          },
+          {
+            id: 'les-2',
+            title: 'Modern Client-Server System Architecture',
+            description: 'How modern SPAs talk to REST APIs, manage sessions, and handle CORS.',
+            duration: 1200,
+            isPreview: true,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-architecture-video',
+            order: 2
+          },
+          {
+            id: 'les-3',
+            title: 'Development Environment & Monorepo Setup',
+            description: 'Setting up Node.js, Vite, Git version control, and workspace configurations.',
+            duration: 900,
+            isPreview: false,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-env-video',
+            order: 3
+          }
+        ]
+      },
+      {
+        id: 'mod-2',
+        title: 'Module 2: Relational Databases with PostgreSQL & Prisma',
+        description: 'Data modeling, foreign keys, migrations, and ACID transactions.',
+        order: 2,
+        lessons: [
+          {
+            id: 'les-4',
+            title: 'Relational Database Principles & Normalization',
+            description: 'Designing clean relational entities, one-to-many, and many-to-many tables.',
+            duration: 1500,
+            isPreview: false,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-sql-video',
+            order: 1
+          },
+          {
+            id: 'les-5',
+            title: 'Type-Safe ORM with Prisma',
+            description: 'Schema modeling, migrations, seeding, and building custom query services.',
+            duration: 1800,
+            isPreview: false,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-prisma-video',
+            order: 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'course-2',
+    title: 'Python for Data Science & Machine Learning Masterclass',
+    slug: 'python-data-science-machine-learning',
+    description: 'Dive deep into NumPy, Pandas, Scikit-Learn, and Neural Networks with real financial and business datasets.',
+    thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80',
+    price: 4499,
+    discountedPrice: 2499,
+    category: 'Data Science & AI',
+    duration: '38 Hours',
+    status: 'PUBLISHED',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    modules: [
+      {
+        id: 'mod-3',
+        title: 'Module 1: Python Data Foundations (NumPy & Pandas)',
+        description: 'Matrix operations, vectorized computation, and structured dataframes.',
+        order: 1,
+        lessons: [
+          {
+            id: 'les-6',
+            title: 'Overview of the Modern AI / ML Landscape',
+            description: 'Understanding data engineering vs model training vs LLM inference.',
+            duration: 600,
+            isPreview: true,
+            videoProvider: 'BUNNY_STREAM',
+            videoId: 'demo-ai-intro',
+            order: 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'course-3',
+    title: 'Cloud DevOps Engineering: Docker, Kubernetes & AWS Pipelines',
+    slug: 'cloud-devops-docker-kubernetes-aws',
+    description: 'Learn modern infrastructure automation, CI/CD pipelines, container orchestration, and cloud architecture.',
+    thumbnail: 'https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=800&auto=format&fit=crop&q=80',
+    price: 4999,
+    discountedPrice: 2799,
+    category: 'Cloud & DevOps',
+    duration: '32 Hours',
+    status: 'PUBLISHED',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    modules: []
+  }
+];
+
+// In-memory courses store
+let memoryCourses = JSON.parse(JSON.stringify(initialCourses));
+let isPrismaAvailable = null;
+
+async function checkDatabaseAvailability() {
+  if (isPrismaAvailable !== null) return isPrismaAvailable;
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    isPrismaAvailable = true;
+  } catch (err) {
+    isPrismaAvailable = false;
+  }
+  return isPrismaAvailable;
+}
+
+export const courseService = {
+  /**
+   * Get all published courses with search, category filtering and sorting
+   */
+  async getPublishedCourses({ search = '', category = '', sort = 'featured' } = {}) {
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      const where = {
+        status: 'PUBLISHED',
+        ...(category && category !== 'All' ? { category } : {}),
+        ...(search ? {
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { description: { contains: search, mode: 'insensitive' } }
+          ]
+        } : {})
+      };
+
+      let orderBy = { createdAt: 'desc' };
+      if (sort === 'price-low') orderBy = { price: 'asc' };
+      if (sort === 'price-high') orderBy = { price: 'desc' };
+
+      return await prisma.course.findMany({
+        where,
+        orderBy,
+        include: {
+          modules: {
+            select: { id: true }
+          }
+        }
+      });
+    }
+
+    // In-memory fallback
+    return memoryCourses
+      .filter((c) => {
+        if (c.status !== 'PUBLISHED') return false;
+        if (category && category !== 'All' && c.category !== category) return false;
+        if (search) {
+          const q = search.toLowerCase();
+          const matchTitle = c.title.toLowerCase().includes(q);
+          const matchDesc = c.description.toLowerCase().includes(q);
+          if (!matchTitle && !matchDesc) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const priceA = a.discountedPrice || a.price;
+        const priceB = b.discountedPrice || b.price;
+        if (sort === 'price-low') return priceA - priceB;
+        if (sort === 'price-high') return priceB - priceA;
+        return 0;
+      });
+  },
+
+  /**
+   * Find single course by its unique slug, including full curriculum
+   */
+  async getBySlug(slug) {
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      return await prisma.course.findUnique({
+        where: { slug },
+        include: {
+          modules: {
+            orderBy: { order: 'asc' },
+            include: {
+              lessons: {
+                orderBy: { order: 'asc' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // In-memory fallback
+    return memoryCourses.find((c) => c.slug === slug) || null;
+  },
+
+  /**
+   * Find course by ID
+   */
+  async getById(id) {
+    const usePrisma = await checkDatabaseAvailability();
+    if (usePrisma) {
+      return await prisma.course.findUnique({ where: { id } });
+    }
+    return memoryCourses.find((c) => c.id === id) || null;
+  },
+
+  /**
+   * Create a new course (Admin only)
+   */
+  async create(data) {
+    const slug = data.slug || data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      return await prisma.course.create({
+        data: {
+          title: data.title,
+          slug,
+          description: data.description,
+          thumbnail: data.thumbnail,
+          price: parseFloat(data.price),
+          discountedPrice: data.discountedPrice ? parseFloat(data.discountedPrice) : null,
+          category: data.category,
+          duration: data.duration,
+          status: data.status || 'DRAFT'
+        }
+      });
+    }
+
+    const newCourse = {
+      id: crypto.randomUUID(),
+      title: data.title,
+      slug,
+      description: data.description,
+      thumbnail: data.thumbnail,
+      price: parseFloat(data.price),
+      discountedPrice: data.discountedPrice ? parseFloat(data.discountedPrice) : null,
+      category: data.category,
+      duration: data.duration,
+      status: data.status || 'DRAFT',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      modules: []
+    };
+    memoryCourses.unshift(newCourse);
+    return newCourse;
+  },
+
+  /**
+   * Reset in-memory courses to initial seed (for clean testing)
+   */
+  resetMemoryStore() {
+    memoryCourses = JSON.parse(JSON.stringify(initialCourses));
+  }
+};

@@ -238,3 +238,4 @@ test('Grofinity API - Authentication & RBAC Suite', async (t) => {
     assert.equal(data.admin.role, 'ADMIN');
   });
 });
+

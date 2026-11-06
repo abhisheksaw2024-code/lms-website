@@ -26,3 +26,4 @@ export const ProtectedRoute = ({ children, requireAdmin = false }) => {
 
   return children;
 };
+

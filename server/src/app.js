@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { ENV } from './config/env.js';
 import { healthRouter } from './routes/healthRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
+import { courseRouter } from './routes/courseRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
@@ -26,6 +27,7 @@ export const createApp = () => {
   // API Routes
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/courses', courseRouter);
 
   // 404 Handler
   app.use('*', (req, res) => {

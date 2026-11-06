@@ -20,3 +20,4 @@ authRouter.get('/admin-check', requireAuth, requireAdmin, (req, res) => {
     admin: req.user
   });
 });
+

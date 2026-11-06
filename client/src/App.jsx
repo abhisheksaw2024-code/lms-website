@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/public/Home';
 import { CoursesCatalog } from './pages/public/CoursesCatalog';
+import { CourseDetails } from './pages/public/CourseDetails';
 import { Login } from './pages/auth/Login';
 import { Register } from './pages/auth/Register';
 import { NotFound } from './pages/public/NotFound';
@@ -34,7 +35,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/courses" element={<CoursesCatalog />} />
-              <Route path="/courses/:slug" element={<CoursesCatalog />} />
+              <Route path="/courses/:slug" element={<CourseDetails />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="*" element={<NotFound />} />

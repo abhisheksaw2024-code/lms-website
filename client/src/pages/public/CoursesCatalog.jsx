@@ -1,101 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { courseApi } from '../../services/courseApi';
 import { CourseCard } from '../../components/course/CourseCard';
 import { Input } from '../../components/common/Input';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { Search, Filter, Compass, BookOpen } from 'lucide-react';
+import { Search, Compass, BookOpen, Loader2 } from 'lucide-react';
 
 export const CoursesCatalog = () => {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
 
-  const allCourses = [
-    {
-      id: '1',
-      slug: 'fullstack-web-development-bootcamp',
-      title: 'Full-Stack Web Development Bootcamp (React, Node, Postgres)',
-      description: 'Master frontend and backend development from ground zero. Build and deploy production-grade SaaS platforms.',
-      price: 3999,
-      discountedPrice: 1999,
-      category: 'Web Development',
-      duration: '45 Hours',
-      modulesCount: 12
-    },
-    {
-      id: '2',
-      slug: 'python-data-science-machine-learning',
-      title: 'Python for Data Science & Machine Learning Masterclass',
-      description: 'Dive deep into NumPy, Pandas, Scikit-Learn, and Neural Networks with real financial and business datasets.',
-      price: 4499,
-      discountedPrice: 2499,
-      category: 'Data Science & AI',
-      duration: '38 Hours',
-      modulesCount: 10
-    },
-    {
-      id: '3',
-      slug: 'cloud-devops-docker-kubernetes-aws',
-      title: 'Cloud DevOps Engineering: Docker, Kubernetes & AWS Pipelines',
-      description: 'Learn modern infrastructure automation, CI/CD pipelines, container orchestration, and cloud architecture.',
-      price: 4999,
-      discountedPrice: 2799,
-      category: 'Cloud & DevOps',
-      duration: '32 Hours',
-      modulesCount: 9
-    },
-    {
-      id: '4',
-      slug: 'react-native-cross-platform-apps',
-      title: 'React Native & Expo: Build iOS & Android Apps from Scratch',
-      description: 'Create native-feeling mobile applications with a single TypeScript codebase, native APIs, and deployment to App Stores.',
-      price: 3499,
-      discountedPrice: 1799,
-      category: 'Mobile Apps',
-      duration: '28 Hours',
-      modulesCount: 8
-    },
-    {
-      id: '5',
-      slug: 'system-design-backend-scalability',
-      title: 'System Design & High-Scalability Architectures for Engineers',
-      description: 'Master caching, database sharding, microservices, message queues, and high availability system patterns.',
-      price: 5499,
-      discountedPrice: 2999,
-      category: 'System Design',
-      duration: '30 Hours',
-      modulesCount: 11
-    },
-    {
-      id: '6',
-      slug: 'mastering-typescript-modern-javascript',
-      title: 'Mastering TypeScript & Modern JavaScript for Enterprise',
-      description: 'Level up your JavaScript mastery with advanced TypeScript generics, design patterns, and robust type safety.',
-      price: 2999,
-      discountedPrice: 1499,
-      category: 'Web Development',
-      duration: '20 Hours',
-      modulesCount: 7
-    }
-  ];
-
   const categories = ['All', 'Web Development', 'Data Science & AI', 'Cloud & DevOps', 'Mobile Apps', 'System Design'];
 
-  // Filter & Search Logic
-  const filteredCourses = allCourses
-    .filter((course) => {
-      const matchesCategory = selectedCategory === 'All' || course.category === selectedCategory;
-      const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            course.description.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesCategory && matchesSearch;
-    })
-    .sort((a, b) => {
-      const priceA = a.discountedPrice || a.price;
-      const priceB = b.discountedPrice || b.price;
-      if (sortBy === 'price-low') return priceA - priceB;
-      if (sortBy === 'price-high') return priceB - priceA;
-      return 0;
-    });
+  const fetchCourses = async () => {
+    setLoading(true);
+    try {
+      const data = await courseApi.getCourses({
+        search: searchTerm,
+        category: selectedCategory,
+        sort: sortBy
+      });
+      if (data.success) {
+        setCourses(data.courses || []);
+      }
+    } catch (err) {
+      console.error('Failed to load courses from API:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchCourses();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [searchTerm, selectedCategory, sortBy]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -156,7 +99,7 @@ export const CoursesCatalog = () => {
 
       {/* Results Header */}
       <div className="flex items-center justify-between text-xs text-slate-400 font-medium">
-        <span>Showing {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'}</span>
+        <span>Showing {courses.length} {courses.length === 1 ? 'course' : 'courses'}</span>
         {searchTerm && (
           <button 
             onClick={() => setSearchTerm('')} 
@@ -167,10 +110,15 @@ export const CoursesCatalog = () => {
         )}
       </div>
 
-      {/* Courses Grid */}
-      {filteredCourses.length > 0 ? (
+      {/* Courses Grid / Loading State */}
+      {loading ? (
+        <div className="py-20 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-8 h-8 animate-spin text-growBlue-400" />
+          <span className="text-xs text-slate-400">Loading courses from GrowFinity API...</span>
+        </div>
+      ) : courses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((course) => (
+          {courses.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>
@@ -193,4 +141,3 @@ export const CoursesCatalog = () => {
     </div>
   );
 };
-
