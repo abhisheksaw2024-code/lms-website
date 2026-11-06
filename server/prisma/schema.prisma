@@ -1,4 +1,5 @@
-// Prisma configuration file for Grofinity LMS
+// Prisma Schema for Grofinity LMS
+// Matches Section 11 of the Grofinity Master Specification
 
 generator client {
   provider = "prisma-client-js"
@@ -9,21 +10,157 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// User model for Authentication & Roles (expanded in Phase 2)
-model User {
-  id           String       @id @default(uuid())
-  email        String       @unique
-  passwordHash String
-  fullName     String
-  role         Role         @default(STUDENT)
-  avatarUrl    String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-}
-
 enum Role {
   STUDENT
-  INSTRUCTOR
   ADMIN
 }
 
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PurchaseStatus {
+  COMPLETED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  SUCCESS
+  PENDING
+  FAILED
+}
+
+// 1. User Entity
+model User {
+  id            String          @id @default(uuid())
+  name          String
+  email         String          @unique
+  passwordHash  String
+  role          Role            @default(STUDENT)
+  accountStatus AccountStatus   @default(ACTIVE)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // Relationships
+  purchases     Purchase[]
+  progress      LessonProgress[]
+
+  @@map("users")
+}
+
+// 2. Course Entity
+model Course {
+  id              String        @id @default(uuid())
+  title           String
+  slug            String        @unique
+  description     String
+  thumbnail       String?
+  price           Float
+  discountedPrice Float?
+  category        String
+  duration        String?
+  status          CourseStatus  @default(DRAFT)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relationships
+  modules         Module[]
+  purchases       Purchase[]
+
+  @@map("courses")
+}
+
+// 3. Module Entity (Course curriculum sections)
+model Module {
+  id          String    @id @default(uuid())
+  courseId    String
+  title       String
+  description String?
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  // Relationships
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@map("modules")
+}
+
+// 4. Lesson Entity (Videos and content inside modules)
+model Lesson {
+  id            String           @id @default(uuid())
+  moduleId      String
+  title         String
+  description   String?
+  videoProvider String?          // e.g. "BUNNY_STREAM", "CLOUDFLARE_STREAM"
+  videoId       String?          // Video provider internal GUID
+  duration      Int?             // Duration in seconds
+  isPreview     Boolean          @default(false)
+  order         Int              @default(0)
+  createdAt     DateTime         @default(now())
+
+  // Relationships
+  module        Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress      LessonProgress[]
+
+  @@map("lessons")
+}
+
+// 5. Purchase Entity (Single source of truth for course entitlement)
+model Purchase {
+  id          String         @id @default(uuid())
+  userId      String
+  courseId    String
+  amount      Float
+  status      PurchaseStatus @default(COMPLETED)
+  purchasedAt DateTime       @default(now())
+
+  // Relationships
+  user        User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  payment     Payment?
+
+  @@unique([userId, courseId])
+  @@map("purchases")
+}
+
+// 6. Payment Entity (Gateway transaction logs)
+model Payment {
+  id               String        @id @default(uuid())
+  purchaseId       String        @unique
+  gateway          String        @default("RAZORPAY")
+  gatewayOrderId   String
+  gatewayPaymentId String?
+  amount           Float
+  currency         String        @default("INR")
+  status           PaymentStatus @default(PENDING)
+  createdAt        DateTime      @default(now())
+
+  // Relationships
+  purchase         Purchase      @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+// 7. LessonProgress Entity (Tracks student video completion)
+model LessonProgress {
+  id           String    @id @default(uuid())
+  userId       String
+  lessonId     String
+  completed    Boolean   @default(false)
+  lastWatchedAt DateTime @default(now())
+
+  // Relationships
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson       Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
