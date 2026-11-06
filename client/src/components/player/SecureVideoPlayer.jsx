@@ -287,3 +287,4 @@ export const SecureVideoPlayer = ({ lessonId, onComplete }) => {
     </div>
   );
 };
+

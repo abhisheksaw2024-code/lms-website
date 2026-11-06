@@ -18,3 +18,4 @@ export const videoApi = {
     return response.data;
   }
 };
+

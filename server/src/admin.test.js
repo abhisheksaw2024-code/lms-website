@@ -167,3 +167,4 @@ test('Grofinity API - Admin Dashboard & Management Suite', async (t) => {
     assert.equal(data.lesson.title, 'CI/CD Pipeline Setup with GitHub Actions');
   });
 });
+

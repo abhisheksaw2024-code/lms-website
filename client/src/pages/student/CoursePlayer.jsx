@@ -310,3 +310,4 @@ export const CoursePlayer = () => {
     </div>
   );
 };
+
