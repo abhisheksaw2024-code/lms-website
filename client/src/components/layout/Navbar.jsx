@@ -14,7 +14,8 @@ import {
   HelpCircle,
   LogOut,
   User,
-  ShieldCheck
+  ShieldCheck,
+  GraduationCap
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -79,6 +80,21 @@ export const Navbar = () => {
               );
             })}
 
+            {/* Authenticated Student Dashboard Link */}
+            {isAuthenticated && (
+              <Link
+                to="/dashboard"
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${
+                  isActive('/dashboard')
+                    ? 'text-growGreen-400 bg-growGreen-500/10 border border-growGreen-500/30'
+                    : 'text-growGreen-400/90 hover:text-growGreen-300 hover:bg-growGreen-500/10'
+                }`}
+              >
+                <GraduationCap className="w-4 h-4 text-growGreen-400" />
+                <span>My Courses</span>
+              </Link>
+            )}
+
             {/* Admin Exclusive Link */}
             {isAdmin && (
               <Link
@@ -99,7 +115,7 @@ export const Navbar = () => {
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-growNavy-900 border border-slate-800 text-xs">
+                <Link to="/dashboard" className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-growNavy-900 border border-slate-800 text-xs hover:border-slate-700 transition">
                   <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-300 font-bold">
                     {user?.name?.[0]?.toUpperCase() || <User className="w-3.5 h-3.5" />}
                   </div>
@@ -107,7 +123,7 @@ export const Navbar = () => {
                   <Badge variant={isAdmin ? 'warning' : 'success'} size="xs">
                     {user?.role}
                   </Badge>
-                </div>
+                </Link>
 
                 <Button 
                   variant="outline" 
@@ -169,6 +185,17 @@ export const Navbar = () => {
                 </Link>
               );
             })}
+
+            {isAuthenticated && (
+              <Link
+                to="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growGreen-500/10 text-growGreen-400 border border-growGreen-500/20"
+              >
+                <GraduationCap className="w-4 h-4 text-growGreen-400" />
+                <span>My Enrolled Courses</span>
+              </Link>
+            )}
 
             {isAdmin && (
               <Link

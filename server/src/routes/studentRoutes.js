@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { studentController } from '../controllers/studentController.js';
 import { videoController } from '../controllers/videoController.js';
+import { requireAuth } from '../middlewares/authMiddleware.js';
 import { verifyToken } from '../utils/auth.js';
 import { userService } from '../services/userService.js';
 
@@ -27,5 +29,12 @@ const optionalAuth = async (req, res, next) => {
   next();
 };
 
-// Signed video playback authorization
+// Public/Preview playback endpoint
 studentRouter.get('/lessons/:lessonId/playback', optionalAuth, videoController.getPlaybackAuthorization);
+
+// Authenticated Student Protected Endpoints
+studentRouter.get('/profile', requireAuth, studentController.getProfile);
+studentRouter.put('/profile', requireAuth, studentController.updateProfile);
+studentRouter.get('/my-courses', requireAuth, studentController.getMyCourses);
+studentRouter.get('/courses/:courseId', requireAuth, studentController.getCourseLearningData);
+studentRouter.post('/lessons/:lessonId/progress', requireAuth, studentController.toggleLessonProgress);

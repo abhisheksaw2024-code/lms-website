@@ -8,6 +8,8 @@ import { CoursesCatalog } from './pages/public/CoursesCatalog';
 import { CourseDetails } from './pages/public/CourseDetails';
 import { Login } from './pages/auth/Login';
 import { Register } from './pages/auth/Register';
+import { StudentDashboard } from './pages/student/StudentDashboard';
+import { CoursePlayer } from './pages/student/CoursePlayer';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { NotFound } from './pages/public/NotFound';
@@ -35,12 +37,31 @@ function App() {
           {/* Dynamic Route Pages */}
           <main className="flex-1">
             <Routes>
+              {/* Public Routes */}
               <Route path="/" element={<Home />} />
               <Route path="/courses" element={<CoursesCatalog />} />
               <Route path="/courses/:slug" element={<CourseDetails />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               
+              {/* Student Authenticated Routes */}
+              <Route 
+                path="/dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <StudentDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/learn/:courseId" 
+                element={
+                  <ProtectedRoute>
+                    <CoursePlayer />
+                  </ProtectedRoute>
+                } 
+              />
+
               {/* Admin Protected Route */}
               <Route 
                 path="/admin" 
@@ -51,6 +72,7 @@ function App() {
                 } 
               />
 
+              {/* Catch-all 404 Route */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
