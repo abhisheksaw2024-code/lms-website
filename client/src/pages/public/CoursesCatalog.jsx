@@ -193,3 +193,4 @@ export const CoursesCatalog = () => {
     </div>
   );
 };
+

@@ -1,9 +1,12 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/public/Home';
 import { CoursesCatalog } from './pages/public/CoursesCatalog';
+import { Login } from './pages/auth/Login';
+import { Register } from './pages/auth/Register';
 import { NotFound } from './pages/public/NotFound';
 
 // Helper component to auto-scroll to top on route change
@@ -19,26 +22,30 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-growNavy-950 text-slate-100 font-sans selection:bg-growBlue-500 selection:text-white">
-        {/* Global Navigation */}
-        <Navbar />
+    <AuthProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <div className="min-h-screen flex flex-col bg-growNavy-950 text-slate-100 font-sans selection:bg-growBlue-500 selection:text-white">
+          {/* Global Navigation */}
+          <Navbar />
 
-        {/* Dynamic Route Pages */}
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/courses" element={<CoursesCatalog />} />
-            <Route path="/courses/:slug" element={<CoursesCatalog />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
+          {/* Dynamic Route Pages */}
+          <main className="flex-1">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/courses" element={<CoursesCatalog />} />
+              <Route path="/courses/:slug" element={<CoursesCatalog />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
 
-        {/* Global Footer */}
-        <Footer />
-      </div>
-    </BrowserRouter>
+          {/* Global Footer */}
+          <Footer />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

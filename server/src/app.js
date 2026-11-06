@@ -1,8 +1,10 @@
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
 import { ENV } from './config/env.js';
 import { healthRouter } from './routes/healthRoutes.js';
+import { authRouter } from './routes/authRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
@@ -13,6 +15,7 @@ export const createApp = () => {
     origin: [ENV.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
     credentials: true
   }));
+  app.use(cookieParser());
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
@@ -22,6 +25,7 @@ export const createApp = () => {
 
   // API Routes
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
 
   // 404 Handler
   app.use('*', (req, res) => {
@@ -38,4 +42,3 @@ export const createApp = () => {
 
   return app;
 };
-

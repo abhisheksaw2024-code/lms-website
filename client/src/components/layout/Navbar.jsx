@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
 import { 
   Menu, 
   X, 
@@ -10,11 +12,14 @@ import {
   UserPlus, 
   Compass, 
   HelpCircle,
-  ExternalLink
+  LogOut,
+  User,
+  ShieldAlert
 } from 'lucide-react';
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const location = useLocation();
 
   const navLinks = [
@@ -77,16 +82,41 @@ export const Navbar = () => {
 
           {/* Desktop Right CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <Link to="/login">
-              <Button variant="ghost" size="sm" icon={LogIn}>
-                Log In
-              </Button>
-            </Link>
-            <Link to="/register">
-              <Button variant="primary" size="sm" icon={UserPlus}>
-                Get Started
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-growNavy-900 border border-slate-800 text-xs">
+                  <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-300 font-bold">
+                    {user?.name?.[0]?.toUpperCase() || <User className="w-3.5 h-3.5" />}
+                  </div>
+                  <span className="text-white font-semibold">{user?.name}</span>
+                  <Badge variant={isAdmin ? 'warning' : 'success'} size="xs">
+                    {user?.role}
+                  </Badge>
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={logout}
+                  icon={LogOut}
+                >
+                  Log Out
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" size="sm" icon={LogIn}>
+                    Log In
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary" size="sm" icon={UserPlus}>
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Hamburger Button */}
@@ -127,16 +157,44 @@ export const Navbar = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-800 flex flex-col gap-2.5">
-            <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full">
-              <Button variant="outline" size="md" className="w-full justify-center" icon={LogIn}>
-                Log In
-              </Button>
-            </Link>
-            <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full">
-              <Button variant="primary" size="md" className="w-full justify-center" icon={UserPlus}>
-                Get Started
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-growNavy-900 border border-slate-800">
+                  <div className="w-8 h-8 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-300 font-bold">
+                    {user?.name?.[0]?.toUpperCase()}
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-bold text-white">{user?.name}</span>
+                    <span className="text-xs text-slate-400">{user?.email}</span>
+                  </div>
+                  <Badge variant={isAdmin ? 'warning' : 'success'} size="xs" className="ml-auto">
+                    {user?.role}
+                  </Badge>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="md" 
+                  onClick={() => { logout(); setMobileMenuOpen(false); }}
+                  className="w-full justify-center"
+                  icon={LogOut}
+                >
+                  Log Out
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full">
+                  <Button variant="outline" size="md" className="w-full justify-center" icon={LogIn}>
+                    Log In
+                  </Button>
+                </Link>
+                <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full">
+                  <Button variant="primary" size="md" className="w-full justify-center" icon={UserPlus}>
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

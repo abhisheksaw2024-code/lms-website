@@ -12,14 +12,11 @@ async function checkDatabaseAvailability() {
   if (isPrismaAvailable !== null) return isPrismaAvailable;
 
   try {
-    // Quick probe query with timeout
+    // Quick query probe
     await prisma.$queryRaw`SELECT 1`;
     isPrismaAvailable = true;
-    console.log('✅ PostgreSQL connected via Prisma');
   } catch (error) {
     isPrismaAvailable = false;
-    console.warn('⚠️  PostgreSQL not reachable at DATABASE_URL. Using development in-memory store.');
-    console.warn('💡 To use real PostgreSQL, update DATABASE_URL in server/.env with a valid connection string.');
   }
 
   return isPrismaAvailable;
@@ -30,6 +27,7 @@ export const userService = {
    * Find a user by email (case-insensitive)
    */
   async findByEmail(email) {
+    if (!email) return null;
     const normalizedEmail = email.toLowerCase().trim();
     const usePrisma = await checkDatabaseAvailability();
 
@@ -52,6 +50,7 @@ export const userService = {
    * Find a user by their unique ID
    */
   async findById(id) {
+    if (!id) return null;
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
@@ -67,18 +66,18 @@ export const userService = {
   /**
    * Create a new user record
    */
-  async create({ email, passwordHash, fullName, role = 'STUDENT', avatarUrl = null }) {
+  async create({ name, email, passwordHash, role = 'STUDENT', accountStatus = 'ACTIVE' }) {
     const normalizedEmail = email.toLowerCase().trim();
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
       return await prisma.user.create({
         data: {
+          name,
           email: normalizedEmail,
           passwordHash,
-          fullName,
           role,
-          avatarUrl
+          accountStatus
         }
       });
     }
@@ -87,11 +86,11 @@ export const userService = {
     const id = crypto.randomUUID();
     const newUser = {
       id,
+      name,
       email: normalizedEmail,
       passwordHash,
-      fullName,
       role,
-      avatarUrl,
+      accountStatus,
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -101,10 +100,9 @@ export const userService = {
   },
 
   /**
-   * Clear in-memory store (useful for clean test isolation)
+   * Clear in-memory store (for automated test isolation)
    */
   clearMemoryStore() {
     memoryUsers.clear();
   }
 };
-
