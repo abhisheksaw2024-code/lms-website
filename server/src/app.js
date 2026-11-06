@@ -7,6 +7,7 @@ import { healthRouter } from './routes/healthRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
 import { courseRouter } from './routes/courseRoutes.js';
 import { adminRouter } from './routes/adminRoutes.js';
+import { studentRouter } from './routes/studentRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
@@ -30,6 +31,7 @@ export const createApp = () => {
   app.use('/api/auth', authRouter);
   app.use('/api/courses', courseRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/student', studentRouter);
 
   // 404 Handler
   app.use('*', (req, res) => {

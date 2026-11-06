@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { courseApi } from '../../services/courseApi';
+import { SecureVideoPlayer } from '../../components/player/SecureVideoPlayer';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Card } from '../../components/common/Card';
@@ -13,7 +14,6 @@ import {
   ShieldCheck, 
   Award, 
   ArrowLeft, 
-  Share2, 
   Lock, 
   X,
   CreditCard,
@@ -26,7 +26,7 @@ export const CourseDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [expandedModules, setExpandedModules] = useState({ 0: true });
-  const [previewVideo, setPreviewVideo] = useState(null); // Lesson object for preview modal
+  const [previewLesson, setPreviewLesson] = useState(null); // Active lesson for player modal
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -224,11 +224,11 @@ export const CourseDetails = () => {
                               <div>
                                 {lesson.isPreview ? (
                                   <button
-                                    onClick={() => setPreviewVideo(lesson)}
+                                    onClick={() => setPreviewLesson(lesson)}
                                     className="px-2.5 py-1 rounded-lg bg-growGreen-500/10 text-growGreen-400 border border-growGreen-500/30 text-[11px] font-bold hover:bg-growGreen-500/20 transition flex items-center gap-1.5"
                                   >
                                     <PlayCircle className="w-3 h-3" />
-                                    <span>Free Preview</span>
+                                    <span>Watch Preview</span>
                                   </button>
                                 ) : (
                                   <span className="text-[10px] uppercase font-bold text-slate-600 tracking-wider">
@@ -290,7 +290,7 @@ export const CourseDetails = () => {
                   size="lg" 
                   className="w-full justify-center shadow-xl shadow-growBlue-600/30"
                   icon={CreditCard}
-                  onClick={() => alert(`Enrolling in "${course.title}". Razorpay payment integration activates in Phase 8!`)}
+                  onClick={() => alert(`Enrolling in "${course.title}". Razorpay payment activates in Phase 8!`)}
                 >
                   Buy Now & Start Learning
                 </Button>
@@ -320,43 +320,33 @@ export const CourseDetails = () => {
         </div>
       </section>
 
-      {/* Free Preview Video Modal */}
-      {previewVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-growNavy-900 border border-slate-700 max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl">
-            <div className="p-4 sm:p-5 flex items-center justify-between border-b border-slate-800">
+      {/* Free Preview Video Modal with Secure Player */}
+      {previewLesson && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-growNavy-900 border border-slate-700 max-w-3xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <Badge variant="success" size="xs">Free Preview</Badge>
+                <Badge variant="success" size="xs">Free Preview Stream</Badge>
                 <h4 className="font-bold text-sm text-white truncate max-w-md">
-                  {previewVideo.title}
+                  {previewLesson.title}
                 </h4>
               </div>
               <button 
-                onClick={() => setPreviewVideo(null)}
+                onClick={() => setPreviewLesson(null)}
                 className="p-1 rounded-lg text-slate-400 hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Video Player Mock */}
-            <div className="aspect-video bg-black flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-growBlue-500/20 border border-growBlue-400/50 flex items-center justify-center text-growBlue-300 mb-3 shadow-lg">
-                <PlayCircle className="w-8 h-8" />
-              </div>
-              <span className="text-sm font-semibold text-white">
-                Streaming Preview: {previewVideo.title}
-              </span>
-              <span className="text-xs text-slate-400 mt-1">
-                Video Provider: {previewVideo.videoProvider || 'Bunny Stream'} • Token Verified
-              </span>
-            </div>
+            {/* Secure Video Player Component */}
+            <SecureVideoPlayer lessonId={previewLesson.id} />
 
-            <div className="p-4 bg-growNavy-950/60 flex items-center justify-between text-xs">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <span className="text-slate-400">
-                Enjoyed the preview? Enroll in the full course for complete project modules.
+                Enjoyed the preview? Enroll today to unlock all {totalLessons} curriculum lessons.
               </span>
-              <Button variant="secondary" size="sm" onClick={() => setPreviewVideo(null)}>
+              <Button variant="secondary" size="sm" onClick={() => setPreviewLesson(null)}>
                 Close Preview
               </Button>
             </div>
