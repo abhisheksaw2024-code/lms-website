@@ -7,17 +7,40 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
-          900: '#14532d',
+        growNavy: {
+          950: '#070D18',
+          900: '#0B1528',
+          800: '#112240',
+          700: '#1D3557',
+        },
+        growBlue: {
+          50: '#F0F9FF',
+          100: '#E0F2FE',
+          500: '#0EA5E9',
+          600: '#0284C7',
+          700: '#0369A1',
+        },
+        growGreen: {
+          50: '#ECFDF5',
+          100: '#D1FAE5',
+          500: '#10B981',
+          600: '#059669',
+          700: '#047857',
+        },
+        growAmber: {
+          400: '#FBBF24',
+          500: '#F59E0B',
+          600: '#D97706',
         }
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+      },
+      backgroundImage: {
+        'brand-gradient': 'linear-gradient(135deg, #0284C7 0%, #10B981 100%)',
+        'hero-gradient': 'radial-gradient(ellipse at top, #112240 0%, #070D18 70%)',
       }
     },
   },
   plugins: [],
 }
-
