@@ -39,18 +39,20 @@ enum PaymentStatus {
 
 // 1. User Entity
 model User {
-  id            String          @id @default(uuid())
-  name          String
-  email         String          @unique
-  passwordHash  String
-  role          Role            @default(STUDENT)
-  accountStatus AccountStatus   @default(ACTIVE)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id                String          @id @default(uuid())
+  name              String
+  email             String          @unique
+  passwordHash      String
+  role              Role            @default(STUDENT)
+  accountStatus     AccountStatus   @default(ACTIVE)
+  isEmailVerified   Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   // Relationships
-  purchases     Purchase[]
-  progress      LessonProgress[]
+  purchases      Purchase[]
+  progress       LessonProgress[]
+  securityTokens SecurityToken[]
 
   @@map("users")
 }
@@ -164,3 +166,39 @@ model LessonProgress {
   @@unique([userId, lessonId])
   @@map("lesson_progress")
 }
+
+enum TokenType {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
+// 8. Security Token Entity (Persistent, hashed tokens for password resets and email verifications)
+model SecurityToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  type      TokenType
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  // Relationships
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("security_tokens")
+}
+
+// 9. Contact Message Entity (Contact form submissions & persistent rate limiting)
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  ipAddress String
+  createdAt DateTime @default(now())
+
+  @@index([ipAddress, createdAt])
+  @@map("contact_messages")
+}
+

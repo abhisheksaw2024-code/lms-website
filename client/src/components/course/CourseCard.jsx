@@ -16,8 +16,12 @@ export const CourseCard = ({ course }) => {
     discountedPrice,
     category,
     duration = '12 Hours',
-    modulesCount = 8
+    modules
   } = course;
+  // Compute modules count cleanly without assuming any fake default
+  const modulesCount = typeof course.modulesCount === 'number'
+    ? course.modulesCount
+    : (Array.isArray(modules) ? modules.length : null);
 
   const hasDiscount = discountedPrice && discountedPrice < price;
   const discountPercent = hasDiscount ? Math.round(((price - discountedPrice) / price) * 100) : 0;
@@ -66,11 +70,15 @@ export const CourseCard = ({ course }) => {
               <Clock className="w-3.5 h-3.5 text-slate-500" />
               {duration}
             </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-              {modulesCount} Modules
-            </span>
+            {typeof modulesCount === 'number' && modulesCount > 0 && (
+              <>
+                <span>•</span>
+                <span className="flex items-center gap-1">
+                  <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                  {modulesCount} {modulesCount === 1 ? 'Module' : 'Modules'}
+                </span>
+              </>
+            )}
           </div>
 
           <h3 className="font-bold text-white text-base leading-snug line-clamp-2 group-hover:text-growBlue-300 transition-colors">

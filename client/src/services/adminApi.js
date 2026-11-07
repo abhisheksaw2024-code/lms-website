@@ -34,10 +34,18 @@ export const adminApi = {
   },
 
   /**
-   * Toggle course publish status (DRAFT vs PUBLISHED)
+   * Get all courses for Admin (DRAFT, PUBLISHED, ARCHIVED)
    */
-  async toggleCoursePublish(courseId) {
-    const response = await api.patch(`/admin/courses/${courseId}/publish`);
+  async getAllCourses() {
+    const response = await api.get('/admin/courses');
+    return response.data;
+  },
+
+  /**
+   * Get single course with full curriculum by ID
+   */
+  async getCourseById(courseId) {
+    const response = await api.get(`/admin/courses/${courseId}`);
     return response.data;
   },
 
@@ -50,10 +58,58 @@ export const adminApi = {
   },
 
   /**
+   * Update course details
+   */
+  async updateCourse(courseId, data) {
+    const response = await api.put(`/admin/courses/${courseId}`, data);
+    return response.data;
+  },
+
+  /**
+   * Delete or archive a course
+   */
+  async deleteCourse(courseId) {
+    const response = await api.delete(`/admin/courses/${courseId}`);
+    return response.data;
+  },
+
+  /**
+   * Toggle course publish status (DRAFT vs PUBLISHED)
+   */
+  async toggleCoursePublish(courseId) {
+    const response = await api.patch(`/admin/courses/${courseId}/publish`);
+    return response.data;
+  },
+
+  /**
    * Add a curriculum module to a course
    */
   async addModule(courseId, data) {
     const response = await api.post(`/admin/courses/${courseId}/modules`, data);
+    return response.data;
+  },
+
+  /**
+   * Update an existing module
+   */
+  async updateModule(moduleId, data) {
+    const response = await api.put(`/admin/modules/${moduleId}`, data);
+    return response.data;
+  },
+
+  /**
+   * Delete an existing module
+   */
+  async deleteModule(moduleId) {
+    const response = await api.delete(`/admin/modules/${moduleId}`);
+    return response.data;
+  },
+
+  /**
+   * Reorder modules in a course
+   */
+  async reorderModules(courseId, moduleIds) {
+    const response = await api.patch(`/admin/courses/${courseId}/modules/reorder`, { moduleIds });
     return response.data;
   },
 
@@ -63,6 +119,29 @@ export const adminApi = {
   async addLesson(moduleId, data) {
     const response = await api.post(`/admin/modules/${moduleId}/lessons`, data);
     return response.data;
+  },
+
+  /**
+   * Update an existing lesson
+   */
+  async updateLesson(lessonId, data) {
+    const response = await api.put(`/admin/lessons/${lessonId}`, data);
+    return response.data;
+  },
+
+  /**
+   * Delete an existing lesson
+   */
+  async deleteLesson(lessonId) {
+    const response = await api.delete(`/admin/lessons/${lessonId}`);
+    return response.data;
+  },
+
+  /**
+   * Reorder lessons in a module
+   */
+  async reorderLessons(moduleId, lessonIds) {
+    const response = await api.patch(`/admin/modules/${moduleId}/lessons/reorder`, { lessonIds });
+    return response.data;
   }
 };
-

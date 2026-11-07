@@ -7,13 +7,24 @@ export const courseController = {
    */
   async getAll(req, res, next) {
     try {
-      const { search, category, sort } = req.query;
-      const courses = await courseService.getPublishedCourses({ search, category, sort });
+      const { search, category, sort, maxPrice, minPrice } = req.query;
+      const courses = await courseService.getPublishedCourses({ 
+        search, 
+        category, 
+        sort, 
+        maxPrice, 
+        minPrice 
+      });
+
+      const formattedCourses = courses.map((course) => ({
+        ...course,
+        modulesCount: course.modulesCount ?? (Array.isArray(course.modules) ? course.modules.length : 0)
+      }));
 
       res.status(200).json({
         success: true,
-        count: courses.length,
-        courses
+        count: formattedCourses.length,
+        courses: formattedCourses
       });
     } catch (error) {
       next(error);

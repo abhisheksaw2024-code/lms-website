@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { courseApi } from '../../services/courseApi';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Card } from '../../components/common/Card';
@@ -19,49 +20,35 @@ import {
   Code2, 
   Rocket, 
   Users,
-  Compass
+  Compass,
+  Loader2
 } from 'lucide-react';
 
 export const Home = () => {
-  // Sample initial courses for the showcase
-  const featuredCourses = [
-    {
-      id: '1',
-      slug: 'fullstack-web-development-bootcamp',
-      title: 'Full-Stack Web Development Bootcamp (React, Node, Postgres)',
-      description: 'Master frontend and backend development from ground zero. Build and deploy production-grade SaaS platforms.',
-      price: 3999,
-      discountedPrice: 1999,
-      category: 'Web Development',
-      duration: '45 Hours',
-      modulesCount: 12
-    },
-    {
-      id: '2',
-      slug: 'python-data-science-machine-learning',
-      title: 'Python for Data Science & Machine Learning Masterclass',
-      description: 'Dive deep into NumPy, Pandas, Scikit-Learn, and Neural Networks with real financial and business datasets.',
-      price: 4499,
-      discountedPrice: 2499,
-      category: 'Data Science & AI',
-      duration: '38 Hours',
-      modulesCount: 10
-    },
-    {
-      id: '3',
-      slug: 'cloud-devops-docker-kubernetes-aws',
-      title: 'Cloud DevOps Engineering: Docker, Kubernetes & AWS Pipelines',
-      description: 'Learn modern infrastructure automation, CI/CD pipelines, container orchestration, and cloud architecture.',
-      price: 4999,
-      discountedPrice: 2799,
-      category: 'Cloud & DevOps',
-      duration: '32 Hours',
-      modulesCount: 9
-    }
-  ];
+  const [courses, setCourses] = useState([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
 
   // FAQ state
   const [openFaq, setOpenFaq] = useState(0);
+
+  // Fetch published courses from API
+  useEffect(() => {
+    let isMounted = true;
+    const fetchFeatured = async () => {
+      try {
+        const data = await courseApi.getCourses({ sort: 'featured' });
+        if (isMounted && data.success && Array.isArray(data.courses) && data.courses.length > 0) {
+          setCourses(data.courses.slice(0, 3));
+        }
+      } catch (err) {
+        console.error('Failed to load featured courses for homepage:', err);
+      } finally {
+        if (isMounted) setLoadingCourses(false);
+      }
+    };
+    fetchFeatured();
+    return () => { isMounted = false; };
+  }, []);
 
   const faqs = [
     {
@@ -73,8 +60,8 @@ export const Home = () => {
       answer: "Absolutely. Once you purchase any course, you enjoy lifetime unlimited access to all video lessons, project source code, downloadable resources, and all future curriculum updates."
     },
     {
-      question: "Will I receive a verified certificate upon completion?",
-      answer: "Yes, once you complete all modules, lessons, and submit your project requirements, a verified GrowFinity Certificate of Completion is issued directly to your student dashboard."
+      question: "Are course updates and additions included?",
+      answer: "Yes! All future curriculum updates, new lessons, and revised project files are included with your lifetime access at no extra cost."
     },
     {
       question: "How do payments work?",
@@ -104,7 +91,7 @@ export const Home = () => {
                 <span className="text-growBlue-400">Next-Gen LMS</span>
               </div>
 
-              <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
                 Master In-Demand <br className="hidden sm:inline" />
                 <span className="text-transparent bg-clip-text bg-brand-gradient">
                   Technical Skills
@@ -182,7 +169,7 @@ export const Home = () => {
                       Interactive Video Learning Interface
                     </span>
                     <span className="text-[11px] text-slate-400 mt-1">
-                      Adaptive HLS Streaming • Progress Checklist
+                      HD Video Streaming • Progress Checklist
                     </span>
                   </div>
 
@@ -273,12 +260,12 @@ export const Home = () => {
             </div>
             <h3 className="text-xl font-bold text-white">3. Grow</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Earn verified completion certificates, unlock lifetime curriculum updates, and develop the competence required to excel in real developer roles.
+              Build real-world portfolio projects, unlock lifetime curriculum updates, and develop the competence required to excel in real developer roles.
             </p>
             <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400" />
-                Verified completion credential
+                Portfolio-ready capstone projects
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400" />
@@ -308,11 +295,22 @@ export const Home = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredCourses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
+        {loadingCourses ? (
+          <div className="py-16 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-8 h-8 animate-spin text-growBlue-400" />
+            <span className="text-xs text-slate-400">Loading curriculum courses...</span>
+          </div>
+        ) : courses.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {courses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+        ) : (
+          <div className="py-12 text-center text-slate-400 text-xs">
+            New courses are currently being uploaded by our instructors. Check back shortly!
+          </div>
+        )}
       </section>
 
       {/* 4. WHY CHOOSE GROWFINITY */}
@@ -346,10 +344,10 @@ export const Home = () => {
             </div>
 
             <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
-              <Award className="w-6 h-6 text-growAmber-400" />
-              <h4 className="font-bold text-white text-base">Verified Credentials</h4>
+              <Sparkles className="w-6 h-6 text-growAmber-400" />
+              <h4 className="font-bold text-white text-base">Lifetime Curriculum Updates</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Earn shareable certificates with unique verification IDs to showcase on LinkedIn and your resume.
+                Gain ongoing access to updated project repositories, lesson enhancements, and new material as technologies evolve.
               </p>
             </div>
 
@@ -412,7 +410,7 @@ export const Home = () => {
               Ready to Accelerate Your Career?
             </h2>
             <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-              Join students mastering modern technology with practical projects, verified certificates, and lifetime course access.
+              Join students mastering modern technology with practical projects, production-ready code, and lifetime course access.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/register" className="w-full sm:w-auto">

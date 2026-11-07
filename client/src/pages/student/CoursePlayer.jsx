@@ -29,7 +29,16 @@ export const CoursePlayer = () => {
   const [activeLesson, setActiveLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
+
+  const handleSelectLesson = (lesson) => {
+    setActiveLesson(lesson);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
 
   // Load course learning data
   useEffect(() => {
@@ -250,14 +259,37 @@ export const CoursePlayer = () => {
           )}
         </div>
 
+        {/* Mobile Backdrop Overlay */}
+        <div 
+          className={`fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ease-in-out ${
+            sidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+
         {/* Right Sidebar: Curriculum Syllabus Navigation */}
-        {sidebarOpen && (
-          <aside className="w-full lg:w-96 border-l border-slate-800 bg-growNavy-950 p-4 sm:p-5 overflow-y-auto space-y-5">
-            <div>
-              <h3 className="font-bold text-white text-sm">Course Content</h3>
-              <span className="text-xs text-slate-400">
-                {course.modules?.length || 0} modules • {allLessons.length} lessons
-              </span>
+        <aside
+          className={`fixed inset-y-0 right-0 z-50 w-full max-w-xs sm:max-w-sm border-l border-slate-800 bg-growNavy-950 p-4 sm:p-5 overflow-y-auto space-y-5 shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-96 lg:shadow-none ${
+            sidebarOpen
+              ? 'translate-x-0'
+              : 'translate-x-full pointer-events-none lg:hidden'
+          }`}
+        >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800 lg:border-none lg:pb-0">
+              <div>
+                <h3 className="font-bold text-white text-sm">Course Content</h3>
+                <span className="text-xs text-slate-400">
+                  {course.modules?.length || 0} modules • {allLessons.length} lessons
+                </span>
+              </div>
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white lg:hidden"
+                aria-label="Close Curriculum"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -275,7 +307,7 @@ export const CoursePlayer = () => {
                       return (
                         <button
                           key={lesson.id || lIdx}
-                          onClick={() => setActiveLesson(lesson)}
+                          onClick={() => handleSelectLesson(lesson)}
                           className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition-all ${
                             isActive
                               ? 'bg-growBlue-600/20 text-white border border-growBlue-500/50'
@@ -305,7 +337,6 @@ export const CoursePlayer = () => {
               ))}
             </div>
           </aside>
-        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ShieldCheck, Mail, Sparkles, Heart } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export const Footer = () => {
   return (
@@ -26,9 +26,6 @@ export const Footer = () => {
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-growBlue-500/10 text-growBlue-300 border border-growBlue-500/20 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-growAmber-400" /> Learn • Build • Grow
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-growGreen-500/10 text-growGreen-400 border border-growGreen-500/20 text-xs font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" /> Verified Certifications
-              </span>
             </div>
           </div>
 
@@ -40,13 +37,16 @@ export const Footer = () => {
                 <Link to="/courses" className="hover:text-white transition">All Courses</Link>
               </li>
               <li>
-                <a href="#why-us" className="hover:text-white transition">Why GrowFinity</a>
+                <Link to="/about" className="hover:text-white transition">About GrowFinity</Link>
               </li>
               <li>
-                <a href="#pillars" className="hover:text-white transition">Learning Pillars</a>
+                <a href="/#why-us" className="hover:text-white transition">Why GrowFinity</a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-white transition">Student FAQs</a>
+                <a href="/#pillars" className="hover:text-white transition">Learning Pillars</a>
+              </li>
+              <li>
+                <a href="/#faq" className="hover:text-white transition">Student FAQs</a>
               </li>
             </ul>
           </div>
@@ -56,16 +56,16 @@ export const Footer = () => {
             <h4 className="text-white font-bold text-sm tracking-wider uppercase text-xs">Categories</h4>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link to="/courses?cat=web-development" className="hover:text-white transition">Web Development</Link>
+                <Link to="/courses?category=Web+Development" className="hover:text-white transition">Web Development</Link>
               </li>
               <li>
-                <Link to="/courses?cat=data-science" className="hover:text-white transition">Data Science & AI</Link>
+                <Link to="/courses?category=Data+Science+%26+AI" className="hover:text-white transition">Data Science & AI</Link>
               </li>
               <li>
-                <Link to="/courses?cat=cloud-devops" className="hover:text-white transition">Cloud & DevOps</Link>
+                <Link to="/courses?category=Cloud+%26+DevOps" className="hover:text-white transition">Cloud & DevOps</Link>
               </li>
               <li>
-                <Link to="/courses?cat=mobile-dev" className="hover:text-white transition">Mobile Apps</Link>
+                <Link to="/courses?category=Mobile+Apps" className="hover:text-white transition">Mobile Apps</Link>
               </li>
             </ul>
           </div>

@@ -50,14 +50,32 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  /**
+   * Mark current user as email-verified in local context state.
+   * Called after the VerifyEmail page receives a success response.
+   */
+  const markEmailVerified = () => {
+    setUser((prev) => (prev ? { ...prev, isEmailVerified: true } : prev));
+  };
+
+  /**
+   * Request a fresh verification email (must be logged in).
+   */
+  const resendVerification = async () => {
+    return await authApi.resendVerification();
+  };
+
   const value = {
     user,
     loading,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'ADMIN',
+    isEmailVerified: user?.isEmailVerified ?? false,
     login,
     register,
-    logout
+    logout,
+    markEmailVerified,
+    resendVerification
   };
 
   return (
@@ -74,4 +92,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

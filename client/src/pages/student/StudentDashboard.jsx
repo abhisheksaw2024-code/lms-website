@@ -114,10 +114,10 @@ export const StudentDashboard = () => {
       </div>
 
       {/* Dashboard Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+      <div className="flex items-center gap-2 border-b border-slate-800 pb-3 overflow-x-auto scrollbar-none whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
         <button
           onClick={() => setActiveTab('courses')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition flex-shrink-0 ${
             activeTab === 'courses'
               ? 'bg-growBlue-600 text-white shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
@@ -129,7 +129,7 @@ export const StudentDashboard = () => {
 
         <button
           onClick={() => setActiveTab('profile')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition flex-shrink-0 ${
             activeTab === 'profile'
               ? 'bg-growBlue-600 text-white shadow-md'
               : 'text-slate-400 hover:text-white hover:bg-slate-800/60'

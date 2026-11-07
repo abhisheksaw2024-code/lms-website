@@ -12,8 +12,8 @@ async function checkDatabaseAvailability() {
   if (isPrismaAvailable !== null) return isPrismaAvailable;
 
   try {
-    // Quick query probe
-    await prisma.$queryRaw`SELECT 1`;
+    // Verify database is reachable AND tables have been migrated
+    await prisma.$queryRaw`SELECT 1 FROM "users" LIMIT 1`;
     isPrismaAvailable = true;
   } catch (error) {
     isPrismaAvailable = false;
@@ -66,7 +66,7 @@ export const userService = {
   /**
    * Create a new user record
    */
-  async create({ name, email, passwordHash, role = 'STUDENT', accountStatus = 'ACTIVE' }) {
+  async create({ name, email, passwordHash, role = 'STUDENT', accountStatus = 'ACTIVE', isEmailVerified = false }) {
     const normalizedEmail = email.toLowerCase().trim();
     const usePrisma = await checkDatabaseAvailability();
 
@@ -91,12 +91,61 @@ export const userService = {
       passwordHash,
       role,
       accountStatus,
+      isEmailVerified: Boolean(isEmailVerified),
       createdAt: new Date(),
       updatedAt: new Date()
     };
 
     memoryUsers.set(id, newUser);
     return newUser;
+  },
+
+  /**
+   * Mark a user's email address as verified
+   */
+  async setEmailVerified(id) {
+    if (!id) return null;
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      return await prisma.user.update({
+        where: { id },
+        data: { isEmailVerified: true }
+      });
+    }
+
+    // Fallback in-memory
+    const user = memoryUsers.get(id);
+    if (user) {
+      user.isEmailVerified = true;
+      user.updatedAt = new Date();
+      return user;
+    }
+    return null;
+  },
+
+  /**
+   * Update a user's password hash
+   */
+  async updatePassword(id, passwordHash) {
+    if (!id || !passwordHash) return null;
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      return await prisma.user.update({
+        where: { id },
+        data: { passwordHash }
+      });
+    }
+
+    // Fallback in-memory
+    const user = memoryUsers.get(id);
+    if (user) {
+      user.passwordHash = passwordHash;
+      user.updatedAt = new Date();
+      return user;
+    }
+    return null;
   },
 
   /**

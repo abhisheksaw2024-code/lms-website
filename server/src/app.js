@@ -9,33 +9,72 @@ import { courseRouter } from './routes/courseRoutes.js';
 import { adminRouter } from './routes/adminRoutes.js';
 import { studentRouter } from './routes/studentRoutes.js';
 import { paymentRouter } from './routes/paymentRoutes.js';
+import { contactRouter } from './routes/contactRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
   const app = express();
 
-  // Middleware setup
+  // 1. Disable Express fingerprinting
+  app.disable('x-powered-by');
+
+  // 2. HTTP Security Headers
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-XSS-Protection', '0');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (ENV.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  // 3. CORS Configuration
+  const allowedOrigins = [ENV.CLIENT_URL];
+  if (ENV.NODE_ENV !== 'production') {
+    allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
+  }
+
   app.use(cors({
-    origin: [ENV.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: (origin, callback) => {
+      // Allow non-browser requests or same-origin requests (e.g., cURL, server-side fetch)
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/$/, '');
+      const isAllowed = allowedOrigins.some(o => o && o.replace(/\/$/, '') === normalizedOrigin);
+      if (isAllowed || ENV.NODE_ENV === 'test') {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS error: Origin ${origin} not permitted`));
+      }
+    },
     credentials: true
   }));
+
+  // 4. Cookie parser & Body parsers (with rawBody capture for webhook signature verification)
   app.use(cookieParser());
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json({
+    limit: '2mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    }
+  }));
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
   if (ENV.NODE_ENV === 'development') {
     app.use(morgan('dev'));
   }
 
-  // API Routes
+  // 5. API Routes
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/courses', courseRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/student', studentRouter);
   app.use('/api/payments', paymentRouter);
+  app.use('/api/contact', contactRouter);
 
-  // 404 Handler
+  // 6. 404 Handler
   app.use('*', (req, res) => {
     res.status(404).json({
       success: false,
@@ -45,7 +84,7 @@ export const createApp = () => {
     });
   });
 
-  // Global Error Handler
+  // 7. Global Centralized Error Handler
   app.use(errorHandler);
 
   return app;

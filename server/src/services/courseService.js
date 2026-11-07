@@ -29,8 +29,8 @@ const initialCourses = [
             description: 'Introduction to what we will build throughout this bootcamp.',
             duration: 480,
             isPreview: true,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-welcome-video',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 1
           },
           {
@@ -39,8 +39,8 @@ const initialCourses = [
             description: 'How modern SPAs talk to REST APIs, manage sessions, and handle CORS.',
             duration: 1200,
             isPreview: true,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-architecture-video',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 2
           },
           {
@@ -49,8 +49,8 @@ const initialCourses = [
             description: 'Setting up Node.js, Vite, Git version control, and workspace configurations.',
             duration: 900,
             isPreview: false,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-env-video',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 3
           }
         ]
@@ -67,8 +67,8 @@ const initialCourses = [
             description: 'Designing clean relational entities, one-to-many, and many-to-many tables.',
             duration: 1500,
             isPreview: false,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-sql-video',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 1
           },
           {
@@ -77,8 +77,8 @@ const initialCourses = [
             description: 'Schema modeling, migrations, seeding, and building custom query services.',
             duration: 1800,
             isPreview: false,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-prisma-video',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 2
           }
         ]
@@ -111,8 +111,8 @@ const initialCourses = [
             description: 'Understanding data engineering vs model training vs LLM inference.',
             duration: 600,
             isPreview: true,
-            videoProvider: 'BUNNY_STREAM',
-            videoId: 'demo-ai-intro',
+            videoProvider: 'VIMEO',
+            videoId: '',
             order: 1
           }
         ]
@@ -143,7 +143,7 @@ let isPrismaAvailable = null;
 async function checkDatabaseAvailability() {
   if (isPrismaAvailable !== null) return isPrismaAvailable;
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$queryRaw`SELECT 1 FROM "courses" LIMIT 1`;
     isPrismaAvailable = true;
   } catch (err) {
     isPrismaAvailable = false;
@@ -155,7 +155,7 @@ export const courseService = {
   /**
    * Get all published courses with search, category filtering and sorting
    */
-  async getPublishedCourses({ search = '', category = '', sort = 'featured' } = {}) {
+  async getPublishedCourses({ search = '', category = '', sort = 'featured', maxPrice, minPrice } = {}) {
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
@@ -170,9 +170,25 @@ export const courseService = {
         } : {})
       };
 
+      if (maxPrice !== undefined && maxPrice !== null && maxPrice !== '') {
+        const parsedMax = Number(maxPrice);
+        if (!isNaN(parsedMax)) {
+          where.discountedPrice = { ...(where.discountedPrice || {}), lte: parsedMax };
+        }
+      }
+
+      if (minPrice !== undefined && minPrice !== null && minPrice !== '') {
+        const parsedMin = Number(minPrice);
+        if (!isNaN(parsedMin)) {
+          where.discountedPrice = { ...(where.discountedPrice || {}), gte: parsedMin };
+        }
+      }
+
       let orderBy = { createdAt: 'desc' };
-      if (sort === 'price-low') orderBy = { price: 'asc' };
-      if (sort === 'price-high') orderBy = { price: 'desc' };
+      if (sort === 'newest') orderBy = { createdAt: 'desc' };
+      if (sort === 'price-low') orderBy = { discountedPrice: 'asc' };
+      if (sort === 'price-high') orderBy = { discountedPrice: 'desc' };
+      if (sort === 'featured') orderBy = { createdAt: 'asc' };
 
       return await prisma.course.findMany({
         where,
@@ -196,6 +212,17 @@ export const courseService = {
           const matchDesc = c.description.toLowerCase().includes(q);
           if (!matchTitle && !matchDesc) return false;
         }
+
+        const effectivePrice = c.discountedPrice || c.price;
+        if (maxPrice !== undefined && maxPrice !== null && maxPrice !== '') {
+          const parsedMax = Number(maxPrice);
+          if (!isNaN(parsedMax) && effectivePrice > parsedMax) return false;
+        }
+        if (minPrice !== undefined && minPrice !== null && minPrice !== '') {
+          const parsedMin = Number(minPrice);
+          if (!isNaN(parsedMin) && effectivePrice < parsedMin) return false;
+        }
+
         return true;
       })
       .sort((a, b) => {
@@ -203,6 +230,9 @@ export const courseService = {
         const priceB = b.discountedPrice || b.price;
         if (sort === 'price-low') return priceA - priceB;
         if (sort === 'price-high') return priceB - priceA;
+        if (sort === 'newest') {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
         return 0;
       });
   },
@@ -284,6 +314,13 @@ export const courseService = {
     };
     memoryCourses.unshift(newCourse);
     return newCourse;
+  },
+
+  /**
+   * Get raw memory store reference (for in-memory admin management)
+   */
+  getMemoryStore() {
+    return memoryCourses;
   },
 
   /**

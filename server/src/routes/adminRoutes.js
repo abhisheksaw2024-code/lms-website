@@ -18,10 +18,24 @@ adminRouter.patch('/users/:id/status', adminController.toggleUserStatus);
 // Purchase & revenue records
 adminRouter.get('/purchases', adminController.getPurchases);
 
-// Course curriculum management
+// Course management (Admin)
+adminRouter.get('/courses', adminController.getAllCourses);
+adminRouter.get('/courses/:id', adminController.getCourseById);
+adminRouter.put('/courses/:id', adminController.updateCourse);
+adminRouter.delete('/courses/:id', adminController.deleteCourse);
 adminRouter.patch('/courses/:id/publish', adminController.toggleCoursePublish);
+
+// Curriculum - Module management
 adminRouter.post('/courses/:courseId/modules', adminController.addModule);
+adminRouter.put('/modules/:id', adminController.updateModule);
+adminRouter.delete('/modules/:id', adminController.deleteModule);
+adminRouter.patch('/courses/:courseId/modules/reorder', adminController.reorderModules);
+
+// Curriculum - Lesson management
 adminRouter.post('/modules/:moduleId/lessons', adminController.addLesson);
+adminRouter.put('/lessons/:id', adminController.updateLesson);
+adminRouter.delete('/lessons/:id', adminController.deleteLesson);
+adminRouter.patch('/modules/:moduleId/lessons/reorder', adminController.reorderLessons);
 
 // Secure Video Direct Upload Authorization (Section 9 & 12)
 adminRouter.post('/videos/upload-authorisation', videoController.getUploadAuthorization);

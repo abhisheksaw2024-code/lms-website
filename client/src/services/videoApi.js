@@ -2,8 +2,8 @@ import { api } from './api';
 
 export const videoApi = {
   /**
-   * Request signed playback authorization for a lesson
-   * Validates course entitlement and returns short-lived streaming URL
+   * Request playback authorization for a lesson
+   * Validates course entitlement and returns authorized Vimeo video player configuration
    */
   async getPlaybackAuthorization(lessonId) {
     const response = await api.get(`/student/lessons/${lessonId}/playback`);
@@ -11,7 +11,7 @@ export const videoApi = {
   },
 
   /**
-   * Admin: Obtain direct-upload authorization for MP4 video
+   * Admin: Obtain guidance for Vimeo video hosting
    */
   async getUploadAuthorization(data) {
     const response = await api.post('/admin/videos/upload-authorisation', data);

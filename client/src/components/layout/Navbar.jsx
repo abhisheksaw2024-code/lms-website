@@ -15,7 +15,8 @@ import {
   LogOut,
   User,
   ShieldCheck,
-  GraduationCap
+  GraduationCap,
+  Mail
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -25,8 +26,8 @@ export const Navbar = () => {
 
   const navLinks = [
     { name: 'All Courses', href: '/courses', icon: Compass },
-    { name: 'Why GrowFinity', href: '/#why-us', icon: Sparkles },
-    { name: 'Pillars', href: '/#pillars', icon: BookOpen },
+    { name: 'About', href: '/about', icon: Sparkles },
+    { name: 'Contact', href: '/contact', icon: Mail },
     { name: 'FAQ', href: '/#faq', icon: HelpCircle },
   ];
 

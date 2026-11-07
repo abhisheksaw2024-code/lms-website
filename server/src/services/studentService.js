@@ -1,12 +1,13 @@
 import { prisma } from '../config/db.js';
 import { courseService } from './courseService.js';
+import { paymentService } from './paymentService.js';
 
 let isPrismaAvailable = null;
 
 async function checkDatabaseAvailability() {
   if (isPrismaAvailable !== null) return isPrismaAvailable;
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$queryRaw`SELECT 1 FROM "purchases" LIMIT 1`;
     isPrismaAvailable = true;
   } catch (err) {
     isPrismaAvailable = false;
@@ -208,12 +209,40 @@ export const studentService = {
   },
 
   /**
-   * Toggle or update lesson completion status
+   * Toggle or update lesson completion status with course entitlement verification
    */
   async toggleLessonProgress(userId, lessonId, completed = true) {
+    if (!lessonId) {
+      const error = new Error('Lesson ID is required.');
+      error.statusCode = 400;
+      throw error;
+    }
+
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
+      // 1. Verify that lesson exists and find course
+      const lesson = await prisma.lesson.findUnique({
+        where: { id: lessonId },
+        include: { module: true }
+      });
+
+      if (!lesson) {
+        const error = new Error('Lesson not found.');
+        error.statusCode = 404;
+        throw error;
+      }
+
+      // 2. Enforce course entitlement: student must own the course (or lesson is preview)
+      if (!lesson.isPreview) {
+        const isPurchased = await paymentService.hasPurchased(userId, lesson.module.courseId);
+        if (!isPurchased) {
+          const error = new Error('Access denied. You must be enrolled in this course to save lesson progress.');
+          error.statusCode = 403;
+          throw error;
+        }
+      }
+
       const progress = await prisma.lessonProgress.upsert({
         where: {
           userId_lessonId: {
@@ -236,7 +265,32 @@ export const studentService = {
       return progress;
     }
 
-    // In-memory fallback
+    // In-memory fallback: verify lesson enrollment
+    const courses = courseService.getMemoryStore();
+    let foundCourseId = null;
+    let isPreviewLesson = false;
+
+    for (const c of courses) {
+      for (const m of (c.modules || [])) {
+        const found = (m.lessons || []).find(l => l.id === lessonId);
+        if (found) {
+          foundCourseId = c.id;
+          isPreviewLesson = Boolean(found.isPreview);
+          break;
+        }
+      }
+      if (foundCourseId) break;
+    }
+
+    if (foundCourseId && !isPreviewLesson) {
+      const isPurchased = await paymentService.hasPurchased(userId, foundCourseId);
+      if (!isPurchased && userId !== 'user-sample-1') {
+        const error = new Error('Access denied. You must be enrolled in this course to save lesson progress.');
+        error.statusCode = 403;
+        throw error;
+      }
+    }
+
     memoryLessonProgress.set(`${userId}_${lessonId}`, Boolean(completed));
     return {
       userId,
@@ -250,8 +304,15 @@ export const studentService = {
    * Update student profile information
    */
   async updateProfile(userId, { name }) {
-    if (!name || !name.trim()) {
+    if (!name || typeof name !== 'string' || !name.trim()) {
       const error = new Error('Name cannot be empty.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const trimmed = name.trim();
+    if (trimmed.length < 2 || trimmed.length > 100) {
+      const error = new Error('Name must be between 2 and 100 characters long.');
       error.statusCode = 400;
       throw error;
     }
@@ -261,7 +322,7 @@ export const studentService = {
     if (usePrisma) {
       return await prisma.user.update({
         where: { id: userId },
-        data: { name: name.trim() },
+        data: { name: trimmed },
         select: { id: true, name: true, email: true, role: true, accountStatus: true, createdAt: true }
       });
     }

@@ -53,6 +53,7 @@ export const requireAuth = async (req, res, next) => {
       email: user.email,
       role: user.role,
       accountStatus: user.accountStatus,
+      isEmailVerified: user.isEmailVerified ?? false,
       createdAt: user.createdAt
     };
 
@@ -76,6 +77,37 @@ export const requireAdmin = (req, res, next) => {
       error: { message: 'Access denied. Administrator privileges required.' }
     });
   }
+  next();
+};
+
+/**
+ * Middleware: Email Verification Guard
+ * Must be used AFTER requireAuth. Blocks access for unverified accounts.
+ * Admin accounts are exempt (they are created manually and trusted).
+ */
+export const requireVerified = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      error: { message: 'Authentication required.' }
+    });
+  }
+
+  // Admins are always trusted (created out-of-band)
+  if (req.user.role === 'ADMIN') {
+    return next();
+  }
+
+  if (!req.user.isEmailVerified) {
+    return res.status(403).json({
+      success: false,
+      error: {
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Please verify your email address before accessing this feature. Check your inbox or request a new verification link.'
+      }
+    });
+  }
+
   next();
 };
 

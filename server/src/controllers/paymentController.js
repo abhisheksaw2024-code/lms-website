@@ -62,7 +62,7 @@ export const paymentController = {
     try {
       const signature = req.headers['x-razorpay-signature'];
       await paymentService.handleWebhook({
-        body: req.body,
+        body: req.rawBody || req.body,
         signature
       });
 
