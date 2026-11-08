@@ -25,6 +25,10 @@ test('Grofinity API - Video Hosting & Secure Streaming Suite', async (t) => {
   });
 
   t.before(async () => {
+    // Clean up any leftover test users from previous runs (live DB is shared)
+    await userService.deleteByEmail('video-admin@grofinity.com');
+    await userService.deleteByEmail('unenrolled@example.com');
+
     // Admin user
     const adminPass = await hashPassword('AdminPass123!');
     const admin = await userService.create({

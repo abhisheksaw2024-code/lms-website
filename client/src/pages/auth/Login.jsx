@@ -49,12 +49,12 @@ export const Login = () => {
           <Link to="/" className="inline-block">
             <img 
               src="/logo.png" 
-              alt="GrowFinity Logo" 
+              alt="Growfinty Logo" 
               className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
             />
           </Link>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Welcome Back to <span className="text-transparent bg-clip-text bg-brand-gradient">GrowFinity</span>
+            Welcome Back to <span className="text-transparent bg-clip-text bg-brand-gradient">Growfinty</span>
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm">
             Sign in to access your purchased courses and learning progress.
@@ -120,7 +120,7 @@ export const Login = () => {
               isLoading={loading}
               icon={LogIn}
             >
-              Sign In to GrowFinity
+              Sign In to Growfinty
             </Button>
           </form>
 

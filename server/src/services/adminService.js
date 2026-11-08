@@ -166,7 +166,7 @@ export const adminService = {
       { id: 'user-sample-1', name: 'Rohan Sharma', email: 'rohan@example.com', role: 'STUDENT', accountStatus: 'ACTIVE', createdAt: new Date(), purchasesCount: 1 },
       { id: 'user-sample-2', name: 'Priya Patel', email: 'priya@example.com', role: 'STUDENT', accountStatus: 'ACTIVE', createdAt: new Date(), purchasesCount: 1 },
       { id: 'user-sample-3', name: 'Vikram Singh', email: 'vikram@example.com', role: 'STUDENT', accountStatus: 'SUSPENDED', createdAt: new Date(), purchasesCount: 0 },
-      { id: 'user-admin-1', name: 'System Administrator', email: 'admin@grofinity.com', role: 'ADMIN', accountStatus: 'ACTIVE', createdAt: new Date(), purchasesCount: 0 }
+      { id: 'user-admin-1', name: 'System Administrator', email: 'admin@growfinty.com', role: 'ADMIN', accountStatus: 'ACTIVE', createdAt: new Date(), purchasesCount: 0 }
     ];
 
     if (!search) return sampleUsers;

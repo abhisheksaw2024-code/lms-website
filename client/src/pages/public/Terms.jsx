@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
-import { FileText, ShieldAlert, ArrowLeft } from 'lucide-react';
+import { FileText, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Terms = () => {
@@ -19,20 +19,9 @@ export const Terms = () => {
             Terms & Conditions
           </h1>
           <p className="text-xs text-slate-400">
-            Last Updated: <strong className="text-slate-200">[DATE - e.g. November 2026]</strong> • Effective immediately upon account registration or purchase.
+            Last Updated: <strong className="text-slate-200">November 2026</strong> • Effective immediately upon account registration or purchase.
           </p>
         </div>
-      </div>
-
-      {/* Client Notice Card */}
-      <div className="p-4 rounded-2xl bg-growAmber-500/10 border border-growAmber-500/30 text-xs text-growAmber-300 space-y-1">
-        <div className="flex items-center gap-2 font-bold text-growAmber-400">
-          <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-          <span>Notice to Platform Owner</span>
-        </div>
-        <p className="text-slate-300">
-          This document represents a structured standard terms-of-service template tailored for online learning and digital course sales. All bracketed items marked <span className="font-mono text-growAmber-300 font-bold">[LIKE THIS]</span> must be reviewed, confirmed, and approved by the platform business owner or legal counsel.
-        </p>
       </div>
 
       {/* Main Legal Content Card */}
@@ -41,7 +30,7 @@ export const Terms = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-white">1. Acceptance of Terms & Eligibility</h2>
           <p>
-            Welcome to <strong>GrowFinity</strong> (referred to as "Platform", "we", "us", or "our"), operated by <strong>GrowFinity Resource</strong>. By accessing our website, creating an account, or purchasing any online course, you agree to comply with and be bound by these Terms and Conditions.
+            Welcome to <strong>Growfinty</strong> (referred to as "Platform", "we", "us", or "our"), operated by <strong>Growfinty Resource</strong>. By accessing our website, creating an account, or purchasing any online course, you agree to comply with and be bound by these Terms and Conditions.
           </p>
           <p>
             You must be at least 18 years of age (or the legal age of majority in your jurisdiction) to make purchases. If you are under 18, you may access the platform only under the direct supervision of a parent or legal guardian who agrees to these terms.
@@ -60,7 +49,7 @@ export const Terms = () => {
             <li>Promptly notify us of any unauthorized use or security breach of your account.</li>
           </ul>
           <p>
-            Account credentials are non-transferable. You may not share your account or login details with another individual. GrowFinity reserves the right to suspend or terminate accounts found violating this policy.
+            Account credentials are non-transferable. You may not share your account or login details with another individual. Growfinty reserves the right to suspend or terminate accounts found violating this policy.
           </p>
         </section>
 
@@ -71,7 +60,7 @@ export const Terms = () => {
             Upon successful payment verification, you receive a non-exclusive, non-transferable, revocable license to access the specific course content for personal, non-commercial educational use.
           </p>
           <p>
-            All video lectures, syllabus structures, code examples, written materials, graphic design, trademarks, and branding are the exclusive intellectual property of GrowFinity and its licensors. You strictly agree not to:
+            All video lectures, syllabus structures, code examples, written materials, graphic design, trademarks, and branding are the exclusive intellectual property of Growfinty and its licensors. You strictly agree not to:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-slate-400">
             <li>Record, download (except where expressly provided), capture, rip, or redistribute video streams.</li>
@@ -103,10 +92,10 @@ export const Terms = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-white">6. Disclaimers & Limitation of Liability</h2>
           <p>
-            Our courses are educational resources designed to teach practical programming and technical skills. GrowFinity does not make any guarantees regarding employment, salary increases, or commercial results from completing any course.
+            Our courses are educational resources designed to teach practical programming and technical skills. Growfinty does not make any guarantees regarding employment, salary increases, or commercial results from completing any course.
           </p>
           <p>
-            To the maximum extent permitted by applicable law, GrowFinity shall not be liable for any indirect, incidental, special, or consequential damages resulting from your use of or inability to use the platform.
+            To the maximum extent permitted by applicable law, Growfinty shall not be liable for any indirect, incidental, special, or consequential damages resulting from your use of or inability to use the platform.
           </p>
         </section>
 
@@ -114,7 +103,7 @@ export const Terms = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-white">7. Governing Law & Jurisdiction</h2>
           <p>
-            These Terms shall be governed by and construed in accordance with the laws of <strong>[GOVERNING JURISDICTION - e.g. India]</strong>, without regard to its conflict of law provisions. Any disputes arising out of these Terms shall be subject to the exclusive jurisdiction of the competent courts in <strong>[COURT LOCATION - e.g. Bengaluru, Karnataka, India]</strong>.
+            These Terms shall be governed by and construed in accordance with the laws of <strong>India</strong>, without regard to its conflict of law provisions. Any disputes arising out of or in connection with these Terms shall be subject to the exclusive jurisdiction of the competent courts in <strong>India</strong>.
           </p>
         </section>
 
@@ -125,9 +114,9 @@ export const Terms = () => {
             In accordance with the Information Technology Act, 2000 and applicable rules, you may contact our designated Grievance Officer at:
           </p>
           <div className="p-4 rounded-xl bg-growNavy-950 border border-slate-800 text-xs font-mono space-y-1">
-            <p className="text-slate-300">Grievance Support: <strong className="text-white">GrowFinity Resource Grievance Cell</strong></p>
-            <p className="text-slate-300">Entity: <strong className="text-white">GrowFinity Resource</strong></p>
-            <p className="text-slate-300">Email: <strong className="text-growBlue-400">support@grofinity.com</strong></p>
+            <p className="text-slate-300">Grievance Support: <strong className="text-white">Growfinty Resource Grievance Cell</strong></p>
+            <p className="text-slate-300">Entity: <strong className="text-white">Growfinty Resource</strong></p>
+            <p className="text-slate-300">Email: <strong className="text-growBlue-400">support@growfinty.com</strong></p>
             <p className="text-slate-300">Location: <strong className="text-white">India</strong></p>
           </div>
         </section>

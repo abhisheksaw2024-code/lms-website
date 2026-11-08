@@ -1,5 +1,15 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// 1. Load from current working directory
 dotenv.config();
+// 2. Load from server root (relative to this file) so it resolves regardless of invocation cwd
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 // Fail safely in production if critical security secrets are using defaults
 if (process.env.NODE_ENV === 'production') {
@@ -16,12 +26,12 @@ export const ENV = {
   JWT_SECRET: process.env.JWT_SECRET || 'fallback_secret_change_in_production',
   
   // Razorpay Gateway Configurations (Test / Production)
-  RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || '',
-  RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || '',
-  RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+  RAZORPAY_KEY_ID: (process.env.RAZORPAY_KEY_ID || '').trim(),
+  RAZORPAY_KEY_SECRET: (process.env.RAZORPAY_KEY_SECRET || '').trim(),
+  RAZORPAY_WEBHOOK_SECRET: (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim(),
 
   // Resend / Transactional Email Configurations
-  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
-  EMAIL_FROM: process.env.EMAIL_FROM || 'GrowFinity <onboarding@resend.dev>',
-  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'support@grofinity.com'
+  RESEND_API_KEY: (process.env.RESEND_API_KEY || '').trim(),
+  EMAIL_FROM: process.env.EMAIL_FROM || 'Growfinty <onboarding@resend.dev>',
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'support@growfinty.com'
 };

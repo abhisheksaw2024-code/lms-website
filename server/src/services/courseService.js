@@ -25,7 +25,7 @@ const initialCourses = [
         lessons: [
           {
             id: 'les-1',
-            title: 'Welcome to Grofinity & Course Roadmap',
+            title: 'Welcome to Growfinty & Course Roadmap',
             description: 'Introduction to what we will build throughout this bootcamp.',
             duration: 480,
             isPreview: true,

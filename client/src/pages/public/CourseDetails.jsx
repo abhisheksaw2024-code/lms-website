@@ -103,15 +103,9 @@ export const CourseDetails = () => {
    *           the Purchase record. Only then is the student enrolled.
    */
   const handleBuyNow = useCallback(async () => {
-    // Guard 1: Must be logged in
+    // Guard: Must be logged in
     if (!isAuthenticated) {
       navigate('/login', { state: { from: `/courses/${slug}` } });
-      return;
-    }
-
-    // Guard 2: Email must be verified (admins exempt)
-    if (user?.role !== 'ADMIN' && !isEmailVerified) {
-      navigate('/verify-email', { state: { from: `/courses/${slug}` } });
       return;
     }
 
@@ -127,19 +121,30 @@ export const CourseDetails = () => {
 
       // ── Step 2: Create order on our backend ──────────────────────────────
       // Backend fetches the verified price from DB (never trust the frontend for price!)
-      const orderData = await createOrder(course.id);
-      // orderData = { orderId, amount (in paise), currency, keyId }
+      const orderResponse = await createOrder(course.id);
+      const orderData = orderResponse.order || orderResponse;
+      const keyId = orderData.keyId || orderResponse.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      const orderId = orderData.orderId || orderResponse.orderId;
+      const amount = orderData.amount || orderResponse.amount;
+      const currency = orderData.currency || orderResponse.currency || 'INR';
+
+      if (!keyId) {
+        throw new Error('Payment gateway configuration error: Razorpay Key ID was not provided. Please ensure RAZORPAY_KEY_ID is configured.');
+      }
+      if (!orderId) {
+        throw new Error('Payment gateway error: Razorpay Order ID was not received from the server.');
+      }
 
       // ── Step 3: Open Razorpay Checkout Modal ─────────────────────────────
       await new Promise((resolve, reject) => {
         const options = {
-          key: orderData.keyId,              // Razorpay Test/Live Key ID (from backend)
-          amount: orderData.amount,          // Amount in paise (e.g. 99900 = ₹999)
-          currency: orderData.currency,
-          name: 'GrowFinity',
+          key: keyId,                        // Razorpay Test/Live Key ID (from backend)
+          amount: amount,                    // Amount in paise (e.g. 99900 = ₹999)
+          currency: currency,
+          name: 'Growfinty',
           description: `Enroll: ${course.title}`,
           image: '/logo.png',
-          order_id: orderData.orderId,
+          order_id: orderId,
 
           // ── Payment Handler (called on success) ────────────────────────
           handler: async (razorpayResponse) => {
@@ -204,7 +209,7 @@ export const CourseDetails = () => {
     } finally {
       setPaymentLoading(false);
     }
-  }, [course, isAuthenticated, isEmailVerified, navigate, slug, user]);
+  }, [course, isAuthenticated, navigate, slug, user]);
 
   // ── Loading / Error states ─────────────────────────────────────────────────
   if (loading) {

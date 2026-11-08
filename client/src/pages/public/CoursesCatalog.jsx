@@ -17,15 +17,6 @@ import {
   ArrowUpDown
 } from 'lucide-react';
 
-const CATEGORIES = [
-  'All',
-  'Web Development',
-  'Data Science & AI',
-  'Cloud & DevOps',
-  'Mobile Apps',
-  'System Design'
-];
-
 const PRICE_FILTERS = [
   { label: 'All Prices', max: '', min: '' },
   { label: 'Under ₹2,000', max: '2000', min: '' },
@@ -48,6 +39,25 @@ export const CoursesCatalog = () => {
   const [sortBy, setSortBy] = useState(initialSort);
   const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
   const [minPrice, setMinPrice] = useState(initialMinPrice);
+  const [allCategories, setAllCategories] = useState(['All']);
+
+  // Fetch initial dynamic category list from actual published courses
+  useEffect(() => {
+    let isMounted = true;
+    const fetchCategoryList = async () => {
+      try {
+        const data = await courseApi.getCourses();
+        if (isMounted && data.success && Array.isArray(data.courses)) {
+          const unique = Array.from(new Set(data.courses.map((c) => c.category).filter(Boolean)));
+          setAllCategories(['All', ...unique]);
+        }
+      } catch (err) {
+        console.error('Failed to load category list:', err);
+      }
+    };
+    fetchCategoryList();
+    return () => { isMounted = false; };
+  }, []);
 
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -214,9 +224,9 @@ export const CoursesCatalog = () => {
           </div>
         </div>
 
-        {/* ── Category Pills (Horizontal Scrollable on Mobile) ── */}
+        {/* ── Dynamic Category Pills (from real course data) ── */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-          {CATEGORIES.map((cat) => {
+          {allCategories.map((cat) => {
             const isSelected = selectedCategory === cat;
             return (
               <button

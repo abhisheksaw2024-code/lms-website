@@ -56,7 +56,7 @@ export const ForgotPassword = () => {
           <Link to="/" className="inline-block">
             <img
               src="/logo.png"
-              alt="GrowFinity Logo"
+              alt="Growfinty Logo"
               className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
             />
           </Link>
@@ -78,7 +78,7 @@ export const ForgotPassword = () => {
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-white">Check Your Inbox</h2>
                 <p className="text-xs text-slate-300 max-w-xs mx-auto">
-                  If <span className="text-white font-semibold">{email}</span> is linked to a GrowFinity account, a password reset link has been generated and sent.
+                  If <span className="text-white font-semibold">{email}</span> is linked to a Growfinty account, a password reset link has been generated and sent.
                 </p>
               </div>
               <p className="text-xs text-slate-500">

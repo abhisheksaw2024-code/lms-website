@@ -35,6 +35,9 @@ test('Grofinity API - Razorpay Payment System Suite', async (t) => {
   });
 
   t.before(async () => {
+    // Clean up any leftover test users from previous runs (live DB is shared)
+    await userService.deleteByEmail('paying-student@example.com');
+
     const studentPass = await hashPassword('StudentPay123!');
     const student = await userService.create({
       name: 'Paying Student',
@@ -79,7 +82,9 @@ test('Grofinity API - Razorpay Payment System Suite', async (t) => {
     assert.equal(res.status, 401);
   });
 
-  await t.test('POST /api/payments/create-order - Blocks unverified student (403)', async () => {
+  await t.test('POST /api/payments/create-order - Authenticated student (regardless of email verification) can initiate order', async () => {
+    // Email verification is no longer required — any authenticated student can purchase
+    await userService.deleteByEmail('unverified-student@example.com');
     const unverifiedPass = await hashPassword('Unverified123!');
     const unverifiedStudent = await userService.create({
       name: 'Unverified Student',
@@ -100,9 +105,10 @@ test('Grofinity API - Razorpay Payment System Suite', async (t) => {
       body: JSON.stringify({ courseId: testCourse.id })
     });
 
-    assert.equal(res.status, 403);
+    // Should not be blocked by email verification (was 403 EMAIL_NOT_VERIFIED, now allowed through)
+    assert.notEqual(res.status, 403);
     const data = await res.json();
-    assert.equal(data.error.code, 'EMAIL_NOT_VERIFIED');
+    assert.notEqual(data.error?.code, 'EMAIL_NOT_VERIFIED');
   });
 
   await t.test('POST /api/payments/verify - Rejects forged/invalid HMAC signature (400)', async () => {

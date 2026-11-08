@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from './app.js';
 
-test('Grofinity API - Core Endpoints', async (t) => {
+test('Growfinty API - Core Endpoints', async (t) => {
   const app = createApp();
   let server;
   let baseUrl;
@@ -40,4 +40,3 @@ test('Grofinity API - Core Endpoints', async (t) => {
     assert.match(data.error.message, /Endpoint \/api\/unknown-endpoint not found/);
   });
 });
-

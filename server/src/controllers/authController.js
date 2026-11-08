@@ -90,48 +90,38 @@ export const authController = {
       // 6. Hash password securely
       const hashedPassword = await hashPassword(password);
 
-      // 7. Create user with role strictly forced to STUDENT
+      // 7. Create user with role strictly forced to STUDENT and isEmailVerified active
       const newUser = await userService.create({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         passwordHash: hashedPassword,
         role: 'STUDENT',
-        accountStatus: 'ACTIVE'
+        accountStatus: 'ACTIVE',
+        isEmailVerified: true
       });
 
-      // 8. Generate email verification token and send link
-      const { rawToken: verifyRawToken } = await emailVerificationService.createToken(newUser.id, newUser.email);
-      const clientUrl = ENV.CLIENT_URL || 'http://localhost:5173';
-      const verifyUrl = `${clientUrl}/verify-email?token=${verifyRawToken}`;
-
-      const verifyEmailResult = await emailService.sendVerificationEmail({
-        email: newUser.email,
-        name: newUser.name,
-        verifyUrl
-      });
-
-      // 9. Generate JWT token (session starts but email not yet verified)
+      // 8. Generate JWT token for immediate access
       const token = generateToken({
         id: newUser.id,
         email: newUser.email,
         role: newUser.role
       });
 
-      // 10. Set HttpOnly session cookie
+      // 9. Set HttpOnly session cookie
       res.cookie(COOKIE_NAME, token, COOKIE_OPTIONS);
 
-      // 11. Return user info (excluding password hash and excluding security tokens)
+      // 10. Return user info with immediate access enabled
       res.status(201).json({
         success: true,
-        message: 'Account registered successfully. Please verify your email address to unlock course access.',
-        emailVerificationRequired: true,
+        message: 'Account registered successfully. Welcome to Growfinty!',
+        emailVerificationRequired: false,
         user: {
           id: newUser.id,
           name: newUser.name,
           email: newUser.email,
           role: newUser.role,
           accountStatus: newUser.accountStatus,
-          isEmailVerified: false,
+          isEmailVerified: true,
           createdAt: newUser.createdAt
         },
         token

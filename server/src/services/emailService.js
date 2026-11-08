@@ -28,7 +28,7 @@ async function dispatchResend({ to, subject, html, text, replyTo }) {
   }
 
   const payload = {
-    from: ENV.EMAIL_FROM || 'GrowFinity <onboarding@resend.dev>',
+    from: ENV.EMAIL_FROM || 'Growfinty <onboarding@resend.dev>',
     to: Array.isArray(to) ? to : [to],
     subject,
     html,
@@ -83,9 +83,9 @@ export const emailService = {
 
     if (!configured) {
       console.info('\n============================================================');
-      console.info('[GROWFINITY EMAIL SERVICE] (Delivery Unconfigured - Development Mode)');
+      console.info('[GROWFINTY EMAIL SERVICE] (Delivery Unconfigured - Development Mode)');
       console.info(`To: ${email} (${name})`);
-      console.info('Subject: Reset Your GrowFinity Password');
+      console.info('Subject: Reset Your Growfinty Password');
       console.info(`Reset Link: ${resetUrl}`);
       console.info('Token Validity: 20 Minutes (Single-Use)');
       console.info('To enable real email dispatch, set RESEND_API_KEY in server/.env');
@@ -100,7 +100,7 @@ export const emailService = {
     }
 
     const safeName = escapeHtml(name);
-    const subject = 'Reset Your GrowFinity Password';
+    const subject = 'Reset Your Growfinty Password';
 
     const html = `
 <!DOCTYPE html>
@@ -129,12 +129,12 @@ export const emailService = {
 <body>
   <div class="container">
     <div class="header">
-      <div class="brand">Grow<span style="color: #4ade80;">Finity</span></div>
+      <div class="brand">Grow<span style="color: #4ade80;">finty</span></div>
       <div class="tagline">Learn • Build • Grow</div>
     </div>
     <div class="content">
       <div class="greeting">Hello, ${safeName}!</div>
-      <p class="text">We received a request to reset your password for your GrowFinity account. Click the button below to choose a new password:</p>
+      <p class="text">We received a request to reset your password for your Growfinty account. Click the button below to choose a new password:</p>
       
       <div class="button-container">
         <a href="${resetUrl}" class="button" target="_blank" rel="noopener noreferrer">Reset Password</a>
@@ -150,7 +150,7 @@ export const emailService = {
       </div>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} GrowFinity LMS. All rights reserved.<br>
+      © ${new Date().getFullYear()} Growfinty LMS. All rights reserved.<br>
       Empowering curious minds to build real software.
     </div>
   </div>
@@ -158,7 +158,7 @@ export const emailService = {
 </html>
 `;
 
-    const text = `Hello ${name},\n\nWe received a request to reset your password for your GrowFinity account.\n\nUse the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 20 minutes and can only be used once.\n\nIf you did not request this, you can safely ignore this email.\n\nBest regards,\nGrowFinity Team`;
+    const text = `Hello ${name},\n\nWe received a request to reset your password for your Growfinty account.\n\nUse the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 20 minutes and can only be used once.\n\nIf you did not request this, you can safely ignore this email.\n\nBest regards,\nGrowfinty Team`;
 
     const result = await dispatchResend({
       to: email,
@@ -189,9 +189,9 @@ export const emailService = {
 
     if (!configured) {
       console.info('\n============================================================');
-      console.info('[GROWFINITY EMAIL SERVICE] (Delivery Unconfigured - Development Mode)');
+      console.info('[GROWFINTY EMAIL SERVICE] (Delivery Unconfigured - Development Mode)');
       console.info(`To: ${email} (${name})`);
-      console.info('Subject: Verify Your GrowFinity Account');
+      console.info('Subject: Verify Your Growfinty Account');
       console.info(`Verification Link: ${verifyUrl}`);
       console.info('Token Validity: 24 Hours (Single-Use)');
       console.info('To enable real email dispatch, set RESEND_API_KEY in server/.env');
@@ -206,7 +206,7 @@ export const emailService = {
     }
 
     const safeName = escapeHtml(name);
-    const subject = 'Verify Your GrowFinity Account';
+    const subject = 'Verify Your Growfinty Account';
 
     const html = `
 <!DOCTYPE html>
@@ -235,11 +235,11 @@ export const emailService = {
 <body>
   <div class="container">
     <div class="header">
-      <div class="brand">Grow<span style="color: #4ade80;">Finity</span></div>
+      <div class="brand">Grow<span style="color: #4ade80;">finty</span></div>
       <div class="tagline">Learn • Build • Grow</div>
     </div>
     <div class="content">
-      <div class="greeting">Welcome to GrowFinity, ${safeName}!</div>
+      <div class="greeting">Welcome to Growfinty, ${safeName}!</div>
       <p class="text">Thank you for joining our community of builders. To unlock full access to your student dashboard, purchased courses, and verified certificates, please confirm your email address:</p>
       
       <div class="button-container">
@@ -247,7 +247,7 @@ export const emailService = {
       </div>
 
       <div class="notice">
-        <strong>Validity:</strong> This verification link is valid for <strong>24 hours</strong>. If you did not create a GrowFinity account, you can disregard this email.
+        <strong>Validity:</strong> This verification link is valid for <strong>24 hours</strong>. If you did not create a Growfinty account, you can disregard this email.
       </div>
 
       <div class="link-fallback">
@@ -256,7 +256,7 @@ export const emailService = {
       </div>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} GrowFinity LMS. All rights reserved.<br>
+      © ${new Date().getFullYear()} Growfinty LMS. All rights reserved.<br>
       Empowering curious minds to build real software.
     </div>
   </div>
@@ -264,7 +264,7 @@ export const emailService = {
 </html>
 `;
 
-    const text = `Welcome to GrowFinity, ${name}!\n\nPlease verify your email address to unlock course access and learning features:\n${verifyUrl}\n\nThis link is valid for 24 hours.\n\nBest regards,\nGrowFinity Team`;
+    const text = `Welcome to Growfinty, ${name}!\n\nPlease verify your email address to unlock course access and learning features:\n${verifyUrl}\n\nThis link is valid for 24 hours.\n\nBest regards,\nGrowfinty Team`;
 
     const result = await dispatchResend({
       to: email,
@@ -293,12 +293,12 @@ export const emailService = {
    * @returns {Promise<{ sent: boolean, simulated: boolean, message: string, id?: string }>}
    */
   async sendContactInquiryEmail({ name, email, subject, message, ip }) {
-    const adminEmail = ENV.ADMIN_EMAIL || 'support@grofinity.com';
+    const adminEmail = ENV.ADMIN_EMAIL || 'support@growfinty.com';
     const configured = this.isConfigured();
 
     if (!configured) {
       console.info('\n============================================================');
-      console.info('[GROWFINITY CONTACT SERVICE] (Delivery Unconfigured - Development Mode)');
+      console.info('[GROWFINTY CONTACT SERVICE] (Delivery Unconfigured - Development Mode)');
       console.info(`From: ${name} <${email}>`);
       console.info(`To (Admin): ${adminEmail}`);
       console.info(`Subject: [Inquiry] ${subject}`);
@@ -318,7 +318,7 @@ export const emailService = {
     const safeEmail = escapeHtml(email);
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
-    const emailSubject = `[GrowFinity Contact] ${subject}`;
+    const emailSubject = `[Growfinty Contact] ${subject}`;
 
     const html = `
 <!DOCTYPE html>
@@ -369,7 +369,7 @@ export const emailService = {
       <div class="message-box">${safeMessage}</div>
     </div>
     <div class="footer">
-      This inquiry was submitted via the public GrowFinity contact form.<br>
+      This inquiry was submitted via the public Growfinty contact form.<br>
       Reply directly to this email to respond to ${safeName} (${safeEmail}).
     </div>
   </div>
@@ -377,7 +377,7 @@ export const emailService = {
 </html>
 `;
 
-    const text = `New Contact Inquiry from GrowFinity:\n\nFrom: ${name} (${email})\nSubject: ${subject}\nDate: ${new Date().toISOString()}\n\nMessage:\n${message}\n\n(Reply directly to this email to reach the inquirer)`;
+    const text = `New Contact Inquiry from Growfinty:\n\nFrom: ${name} (${email})\nSubject: ${subject}\nDate: ${new Date().toISOString()}\n\nMessage:\n${message}\n\n(Reply directly to this email to reach the inquirer)`;
 
     const result = await dispatchResend({
       to: adminEmail,

@@ -90,7 +90,7 @@ export const Contact = () => {
           Get In Touch
         </Badge>
         <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-          Contact GrowFinity Support
+          Contact Growfinty Support
         </h1>
         <p className="text-slate-400 text-xs sm:text-sm">
           Have questions about our curriculums, course access, or enrollment? We are here to help.
@@ -109,7 +109,7 @@ export const Contact = () => {
                 <div className="space-y-1">
                   <h3 className="text-xl font-bold text-white">Message Sent Successfully!</h3>
                   <p className="text-xs text-slate-300 max-w-md mx-auto">
-                    Thank you, <strong className="text-white">{formData.name}</strong>. Your inquiry regarding "<em>{formData.subject}</em>" has been submitted to the GrowFinity support team.
+                    Thank you, <strong className="text-white">{formData.name}</strong>. Your inquiry regarding "<em>{formData.subject}</em>" has been submitted to the Growfinty support team.
                   </p>
                   <p className="text-xs text-slate-400">
                     We will respond directly to <span className="text-growBlue-400 font-semibold">{formData.email}</span> within 24–48 business hours.

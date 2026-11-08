@@ -24,6 +24,12 @@ test('Grofinity API - Course Catalog & Management Suite', async (t) => {
     userService.clearMemoryStore();
   });
 
+  // Clean up test-fixture emails before the suite runs (live DB is shared across runs)
+  t.before(async () => {
+    await userService.deleteByEmail('student-course@example.com');
+    await userService.deleteByEmail('admin-course@example.com');
+  });
+
   t.beforeEach(() => {
     courseService.resetMemoryStore();
     userService.clearMemoryStore();

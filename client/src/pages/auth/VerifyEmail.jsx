@@ -115,7 +115,7 @@ export const VerifyEmail = () => {
           <Link to="/" className="inline-block">
             <img
               src="/logo.png"
-              alt="GrowFinity Logo"
+              alt="Growfinty Logo"
               className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
             />
           </Link>
@@ -226,7 +226,7 @@ export const VerifyEmail = () => {
                 <p className="text-xs text-slate-400 max-w-xs mx-auto">
                   {user
                     ? <>A verification link was sent to <strong className="text-white">{user.email}</strong>. Click the link in your inbox to unlock your courses.</>
-                    : 'Check your registered email inbox for the GrowFinity verification link.'
+                    : 'Check your registered email inbox for the Growfinty verification link.'
                   }
                 </p>
               </div>

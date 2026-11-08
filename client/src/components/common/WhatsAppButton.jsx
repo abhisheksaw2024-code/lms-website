@@ -33,7 +33,7 @@ export const WhatsAppButton = () => {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Grofinity on WhatsApp"
+        aria-label="Chat with Growfinty on WhatsApp"
         className="group flex items-center gap-2.5 px-3.5 py-3.5 sm:px-4 sm:py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 ring-1 ring-emerald-300/30 transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-growNavy-950"
       >
         <WhatsAppIcon className="w-6 h-6 flex-shrink-0 animate-pulse group-hover:animate-none" />

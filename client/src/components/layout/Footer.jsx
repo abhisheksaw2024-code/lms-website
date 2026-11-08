@@ -1,8 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
+import { courseApi } from '../../services/courseApi';
 
 export const Footer = () => {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchCategories = async () => {
+      try {
+        const data = await courseApi.getCourses();
+        if (isMounted && data.success && Array.isArray(data.courses)) {
+          const unique = Array.from(new Set(data.courses.map((c) => c.category).filter(Boolean)));
+          setCategories(unique.slice(0, 5));
+        }
+      } catch (err) {
+        // Silent fallback
+      }
+    };
+    fetchCategories();
+    return () => { isMounted = false; };
+  }, []);
   return (
     <footer className="bg-growNavy-950 border-t border-slate-800/80 text-slate-400 text-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -12,11 +31,11 @@ export const Footer = () => {
             <Link to="/" className="flex items-center gap-3 group">
               <img 
                 src="/logo.png" 
-                alt="GrowFinity Logo" 
+                alt="Growfinty Logo" 
                 className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
               />
               <span className="text-2xl font-black text-white tracking-tight">
-                Grow<span className="text-growGreen-400">Finity</span>
+                Grow<span className="text-growGreen-400">finty</span>
               </span>
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
@@ -37,10 +56,10 @@ export const Footer = () => {
                 <Link to="/courses" className="hover:text-white transition">All Courses</Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-white transition">About GrowFinity</Link>
+                <Link to="/about" className="hover:text-white transition">About Growfinty</Link>
               </li>
               <li>
-                <a href="/#why-us" className="hover:text-white transition">Why GrowFinity</a>
+                <a href="/#why-us" className="hover:text-white transition">Why Growfinty</a>
               </li>
               <li>
                 <a href="/#pillars" className="hover:text-white transition">Learning Pillars</a>
@@ -51,22 +70,23 @@ export const Footer = () => {
             </ul>
           </div>
 
-          {/* Top Categories */}
+          {/* Dynamic Categories */}
           <div className="space-y-3">
             <h4 className="text-white font-bold text-sm tracking-wider uppercase text-xs">Categories</h4>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/courses?category=Web+Development" className="hover:text-white transition">Web Development</Link>
-              </li>
-              <li>
-                <Link to="/courses?category=Data+Science+%26+AI" className="hover:text-white transition">Data Science & AI</Link>
-              </li>
-              <li>
-                <Link to="/courses?category=Cloud+%26+DevOps" className="hover:text-white transition">Cloud & DevOps</Link>
-              </li>
-              <li>
-                <Link to="/courses?category=Mobile+Apps" className="hover:text-white transition">Mobile Apps</Link>
-              </li>
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat}>
+                    <Link to={`/courses?category=${encodeURIComponent(cat)}`} className="hover:text-white transition">
+                      {cat}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <Link to="/courses" className="hover:text-white transition">All Curriculums</Link>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -92,7 +112,7 @@ export const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} GrowFinity Resource. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Growfinty Resource. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
             Designed for curious minds everywhere
           </p>

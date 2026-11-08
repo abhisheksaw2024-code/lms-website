@@ -66,7 +66,7 @@ export const userService = {
   /**
    * Create a new user record
    */
-  async create({ name, email, passwordHash, role = 'STUDENT', accountStatus = 'ACTIVE', isEmailVerified = false }) {
+  async create({ name, email, passwordHash, role = 'STUDENT', accountStatus = 'ACTIVE', isEmailVerified = true }) {
     const normalizedEmail = email.toLowerCase().trim();
     const usePrisma = await checkDatabaseAvailability();
 
@@ -77,7 +77,8 @@ export const userService = {
           email: normalizedEmail,
           passwordHash,
           role,
-          accountStatus
+          accountStatus,
+          isEmailVerified: Boolean(isEmailVerified)
         }
       });
     }
@@ -146,6 +147,32 @@ export const userService = {
       return user;
     }
     return null;
+  },
+
+  /**
+   * Delete a user by email — used exclusively by test suites for idempotent fixture setup.
+   * Safe no-op if the email does not exist.
+   * Refused unconditionally in production to prevent accidental data loss.
+   */
+  async deleteByEmail(email) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('deleteByEmail() is disabled in production. This method is for test fixture cleanup only.');
+    }
+    if (!email) return;
+    const normalizedEmail = email.toLowerCase().trim();
+    const usePrisma = await checkDatabaseAvailability();
+
+    if (usePrisma) {
+      await prisma.user.deleteMany({ where: { email: normalizedEmail } });
+      return;
+    }
+
+    // Fallback in-memory
+    for (const [id, user] of memoryUsers.entries()) {
+      if (user.email.toLowerCase() === normalizedEmail) {
+        memoryUsers.delete(id);
+      }
+    }
   },
 
   /**

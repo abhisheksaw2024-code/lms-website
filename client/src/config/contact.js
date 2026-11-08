@@ -1,18 +1,18 @@
 /**
- * Central contact and communication configuration for Grofinity LMS.
+ * Central contact and communication configuration for Growfinty LMS.
  * Edit values here to update across the entire client application.
  */
 export const CONTACT_CONFIG = {
   WHATSAPP: {
     // International format without + or spaces (e.g., 916205679891)
     PHONE_NUMBER: '916205679891',
-    DEFAULT_MESSAGE: 'Hi, I need help with Grofinity courses.',
+    DEFAULT_MESSAGE: 'Hi, I need help with Growfinty courses.',
     DISPLAY_PHONE: '+91 62056 79891',
     TOOLTIP: 'Need help? Chat with us'
   },
-  SUPPORT_EMAIL: 'support@grofinity.com',
-  COMPANY_NAME: 'GrowFinity Resource',
-  COMPANY_LEGAL_NAME: 'GrowFinity Resource Private Limited',
+  SUPPORT_EMAIL: 'support@growfinty.com',
+  COMPANY_NAME: 'Growfinty Resource',
+  COMPANY_LEGAL_NAME: 'Growfinty Resource Private Limited',
   COMPANY_LOCATION: 'India'
 };
 

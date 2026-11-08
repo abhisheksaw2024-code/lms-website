@@ -42,14 +42,14 @@ export const Navbar = () => {
             <div className="relative">
               <img 
                 src="/logo.png" 
-                alt="GrowFinity Logo" 
+                alt="Growfinty Logo" 
                 className="w-12 h-12 object-contain rounded-full ring-2 ring-growBlue-500/30 group-hover:ring-growGreen-500/60 transition-all duration-300 shadow-lg shadow-growBlue-500/10"
               />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="text-xl sm:text-2xl font-black tracking-tight text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-brand-gradient transition-all duration-300">
-                  Grow<span className="text-growGreen-400">Finity</span>
+                  Grow<span className="text-growGreen-400">finty</span>
                 </span>
                 <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-md bg-growBlue-500/10 text-growBlue-300 border border-growBlue-500/20">
                   Resource

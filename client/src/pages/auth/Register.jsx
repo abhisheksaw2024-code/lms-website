@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -8,6 +8,7 @@ import { User, Mail, Lock, UserPlus, AlertCircle, ShieldCheck } from 'lucide-rea
 
 export const Register = () => {
   const { register } = useAuth();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -63,12 +64,17 @@ export const Register = () => {
         password: formData.password,
         confirmPassword: formData.confirmPassword
       });
-      // Show email verification prompt instead of navigating away immediately
-      setRegisteredEmail(formData.email);
-      if (data.debug?.verifyUrl) {
-        setDebugVerifyUrl(data.debug.verifyUrl);
+      // Backend now returns emailVerificationRequired: false — navigate directly to dashboard
+      if (data.emailVerificationRequired === false) {
+        navigate('/dashboard');
+      } else {
+        // Legacy path: future optional verification flow
+        setRegisteredEmail(formData.email);
+        if (data.debug?.verifyUrl) {
+          setDebugVerifyUrl(data.debug.verifyUrl);
+        }
+        setRegistered(true);
       }
-      setRegistered(true);
     } catch (err) {
       const msg = err.response?.data?.error?.message || 'Registration failed. Please try again.';
       setError(msg);
@@ -85,7 +91,7 @@ export const Register = () => {
           <Link to="/" className="inline-block">
             <img 
               src="/logo.png" 
-              alt="GrowFinity Logo" 
+              alt="Growfinty Logo" 
               className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
             />
           </Link>
@@ -93,7 +99,7 @@ export const Register = () => {
             Create Your Account
           </h1>
           <p className="text-slate-400 text-xs sm:text-sm">
-            Join GrowFinity to master technical skills through action.
+            Join Growfinty to master technical skills through action.
           </p>
         </div>
 

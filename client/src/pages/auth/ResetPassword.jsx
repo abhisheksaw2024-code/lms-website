@@ -106,7 +106,7 @@ export const ResetPassword = () => {
           <Link to="/" className="inline-block">
             <img
               src="/logo.png"
-              alt="GrowFinity Logo"
+              alt="Growfinty Logo"
               className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
             />
           </Link>

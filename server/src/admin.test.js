@@ -5,7 +5,7 @@ import { userService } from './services/userService.js';
 import { courseService } from './services/courseService.js';
 import { generateToken, hashPassword } from './utils/auth.js';
 
-test('Grofinity API - Admin Dashboard & Management Suite', async (t) => {
+test('Growfinty API - Admin Dashboard & Management Suite', async (t) => {
   const app = createApp();
   let server;
   let baseUrl;
@@ -28,6 +28,10 @@ test('Grofinity API - Admin Dashboard & Management Suite', async (t) => {
   });
 
   t.before(async () => {
+    // Clean up any leftover test users from previous runs (live DB is shared)
+    await userService.deleteByEmail('admin-panel@grofinity.com');
+    await userService.deleteByEmail('student-panel@example.com');
+
     // Create an Admin user
     const adminPass = await hashPassword('AdminPass123!');
     const admin = await userService.create({

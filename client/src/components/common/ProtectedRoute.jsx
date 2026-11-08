@@ -8,12 +8,10 @@ import { Loader2 } from 'lucide-react';
  *
  * Guards:
  *  1. Unauthenticated users → /login
- *  2. Authenticated but email-unverified students → /verify-email
- *     (Admin accounts are exempt from email verification)
- *  3. Non-admin users on admin-only routes → /
+ *  2. Non-admin users on admin-only routes → /
  */
 export const ProtectedRoute = ({ children, requireAdmin = false }) => {
-  const { user, loading, isAuthenticated, isAdmin, isEmailVerified } = useAuth();
+  const { user, loading, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -30,12 +28,7 @@ export const ProtectedRoute = ({ children, requireAdmin = false }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Guard 2: student must have verified email (admins bypass)
-  if (!requireAdmin && user?.role !== 'ADMIN' && !isEmailVerified) {
-    return <Navigate to="/verify-email" state={{ from: location }} replace />;
-  }
-
-  // Guard 3: admin-only routes
+  // Guard 2: admin-only routes
   if (requireAdmin && !isAdmin) {
     return <Navigate to="/" replace />;
   }

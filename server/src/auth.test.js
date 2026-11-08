@@ -23,6 +23,22 @@ test('Grofinity API - Authentication & RBAC Suite', async (t) => {
     userService.clearMemoryStore();
   });
 
+  // Clean up all test-fixture emails before the suite runs (live DB is shared across runs)
+  t.before(async () => {
+    const testEmails = [
+      'alex@example.com',
+      'duplicate@example.com',
+      'login@example.com',
+      'wrongpass@example.com',
+      'protected@example.com',
+      'student@example.com',
+      'admin@grofinity.com'
+    ];
+    for (const email of testEmails) {
+      await userService.deleteByEmail(email);
+    }
+  });
+
   t.beforeEach(() => {
     userService.clearMemoryStore();
   });

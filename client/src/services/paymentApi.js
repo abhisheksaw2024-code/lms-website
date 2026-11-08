@@ -20,7 +20,18 @@ import { api } from './api';
  */
 export const createOrder = async (courseId) => {
   const { data } = await api.post('/payments/create-order', { courseId });
-  return data; // { orderId, amount, currency, keyId }
+  const orderDetails = data.order || data;
+  return {
+    ...orderDetails,
+    orderId: orderDetails.orderId || data.orderId,
+    amount: orderDetails.amount || data.amount,
+    currency: orderDetails.currency || data.currency || 'INR',
+    keyId: orderDetails.keyId || data.keyId,
+    courseTitle: orderDetails.courseTitle || data.courseTitle,
+    courseId: orderDetails.courseId || data.courseId,
+    order: data.order || orderDetails,
+    success: data.success !== false
+  };
 };
 
 /**

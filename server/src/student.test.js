@@ -26,6 +26,9 @@ test('Grofinity API - Student Dashboard & Learning Interface Suite', async (t) =
   });
 
   t.before(async () => {
+    // Clean up any leftover test users from previous runs (live DB is shared)
+    await userService.deleteByEmail('rohan-student@example.com');
+
     const studentPass = await hashPassword('Student123!');
     const student = await userService.create({
       name: 'Rohan Sharma',

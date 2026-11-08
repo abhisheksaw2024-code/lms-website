@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { courseApi } from '../../services/courseApi';
 import { Button } from '../../components/common/Button';
@@ -21,11 +21,13 @@ import {
   Rocket, 
   Users,
   Compass,
-  Loader2
+  Loader2,
+  FolderOpen
 } from 'lucide-react';
 
 export const Home = () => {
   const [courses, setCourses] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [loadingCourses, setLoadingCourses] = useState(true);
 
   // FAQ state
@@ -34,21 +36,38 @@ export const Home = () => {
   // Fetch published courses from API
   useEffect(() => {
     let isMounted = true;
-    const fetchFeatured = async () => {
+    const fetchCourses = async () => {
       try {
-        const data = await courseApi.getCourses({ sort: 'featured' });
-        if (isMounted && data.success && Array.isArray(data.courses) && data.courses.length > 0) {
-          setCourses(data.courses.slice(0, 3));
+        const data = await courseApi.getCourses();
+        if (isMounted && data.success && Array.isArray(data.courses)) {
+          setCourses(data.courses);
         }
       } catch (err) {
-        console.error('Failed to load featured courses for homepage:', err);
+        console.error('Failed to load courses for homepage:', err);
       } finally {
         if (isMounted) setLoadingCourses(false);
       }
     };
-    fetchFeatured();
+    fetchCourses();
     return () => { isMounted = false; };
   }, []);
+
+  // Compute unique categories dynamically from actual published courses
+  const categories = useMemo(() => {
+    const counts = {};
+    courses.forEach((c) => {
+      if (c.category) {
+        counts[c.category] = (counts[c.category] || 0) + 1;
+      }
+    });
+    return Object.entries(counts).map(([name, count]) => ({ name, count }));
+  }, [courses]);
+
+  // Filter courses by category on homepage
+  const displayedCourses = useMemo(() => {
+    if (!selectedCategory || selectedCategory === 'All') return courses.slice(0, 6);
+    return courses.filter((c) => c.category === selectedCategory);
+  }, [courses, selectedCategory]);
 
   const faqs = [
     {
@@ -69,7 +88,7 @@ export const Home = () => {
     },
     {
       question: "Can I watch course videos on my mobile phone or tablet?",
-      answer: "Yes, the GrowFinity learning interface is fully responsive. You can seamlessly switch between desktop, tablet, and mobile browsers without losing your place."
+      answer: "Yes, the Growfinty learning interface is fully responsive. You can seamlessly switch between desktop, tablet, and mobile browsers without losing your place."
     }
   ];
 
@@ -100,7 +119,7 @@ export const Home = () => {
               </h1>
 
               <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Step beyond passive tutorials. GrowFinity provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
+                Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
               </p>
 
               {/* Action Buttons */}
@@ -134,63 +153,110 @@ export const Home = () => {
               </div>
             </div>
 
-            {/* Right Column: Hero Visual Card */}
+            {/* Right Column: Hero Visual Card (Dynamic from real course data) */}
             <div className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Glowing border card */}
                 <div className="relative rounded-3xl bg-growNavy-900/90 border border-slate-700/80 p-6 shadow-2xl backdrop-blur-xl">
-                  {/* Card Header */}
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                    <div className="flex items-center gap-3">
-                      <img 
-                        src="/logo.png" 
-                        alt="GrowFinity Logo" 
-                        className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
-                      />
-                      <div>
-                        <div className="text-sm font-bold text-white">GrowFinity Studio</div>
-                        <div className="text-xs text-growGreen-400 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400 animate-ping" />
-                          Curriculum Preview
+                  {courses.length > 0 ? (
+                    <>
+                      {/* Card Header */}
+                      <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                        <div className="flex items-center gap-3">
+                          <img 
+                            src="/logo.png" 
+                            alt="Growfinty Logo" 
+                            className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
+                          />
+                          <div>
+                            <div className="text-sm font-bold text-white line-clamp-1">{courses[0].title}</div>
+                            <div className="text-xs text-growGreen-400 flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400" />
+                              {courses[0].category || 'Featured Curriculum'}
+                            </div>
+                          </div>
+                        </div>
+                        <Badge variant="success" size="xs">
+                          Active Course
+                        </Badge>
+                      </div>
+
+                      {/* Course Visual Card */}
+                      <Link 
+                        to={`/courses/${courses[0].slug}`}
+                        className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group block"
+                      >
+                        {courses[0].thumbnail && (
+                          <img 
+                            src={courses[0].thumbnail} 
+                            alt={courses[0].title} 
+                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-growNavy-950/60 backdrop-blur-[2px]" />
+                        <div className="relative z-10 w-14 h-14 rounded-full bg-growBlue-500/30 border border-growBlue-400/50 flex items-center justify-center text-growBlue-200 shadow-xl group-hover:scale-110 transition-transform">
+                          <Play className="w-6 h-6 ml-0.5 fill-current" />
+                        </div>
+                        <span className="relative z-10 text-xs font-semibold text-white mt-3 line-clamp-1 px-4">
+                          {courses[0].title}
+                        </span>
+                        <span className="relative z-10 text-[11px] text-slate-300 mt-1">
+                          HD Video Curriculum • Lifetime Access
+                        </span>
+                      </Link>
+
+                      {/* Real Pricing & Action Details */}
+                      <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
+                        <div>
+                          <div className="text-xs text-slate-400">One-Time Enrollment</div>
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-lg font-black text-white">
+                              ₹{courses[0].discountedPrice || courses[0].price}
+                            </span>
+                            {courses[0].discountedPrice && courses[0].price > courses[0].discountedPrice && (
+                              <span className="text-xs text-slate-500 line-through">
+                                ₹{courses[0].price}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <Link to={`/courses/${courses[0].slug}`}>
+                          <Button variant="primary" size="sm" icon={ArrowRight}>
+                            View Syllabus
+                          </Button>
+                        </Link>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
+                        <img 
+                          src="/logo.png" 
+                          alt="Growfinty Logo" 
+                          className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
+                        />
+                        <div>
+                          <div className="text-sm font-bold text-white">Growfinty Learning Room</div>
+                          <div className="text-xs text-growBlue-400">Project-Based Engineering Platform</div>
                         </div>
                       </div>
-                    </div>
-                    <Badge variant="warning" size="xs">
-                      Hot Release
-                    </Badge>
-                  </div>
-
-                  {/* Visual Preview Graphic */}
-                  <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group">
-                    <div className="w-14 h-14 rounded-full bg-growBlue-500/20 border border-growBlue-400/40 flex items-center justify-center text-growBlue-300 shadow-lg group-hover:scale-110 transition-transform">
-                      <Play className="w-6 h-6 ml-0.5 fill-current" />
-                    </div>
-                    <span className="text-xs font-semibold text-white mt-3">
-                      Interactive Video Learning Interface
-                    </span>
-                    <span className="text-[11px] text-slate-400 mt-1">
-                      HD Video Streaming • Progress Checklist
-                    </span>
-                  </div>
-
-                  {/* Modules Progress Mock */}
-                  <div className="mt-5 space-y-3">
-                    <div className="p-3 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Code2 className="w-4 h-4 text-growBlue-400" />
-                        <span className="text-xs font-medium text-slate-200">Module 1: Real-World Architecture</span>
+                      <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                        <Compass className="w-10 h-10 text-growBlue-400 mb-2" />
+                        <span className="text-xs font-semibold text-white">
+                          Professional Technical Curriculums
+                        </span>
+                        <span className="text-[11px] text-slate-400 mt-1">
+                          Learn through action with real-world software projects
+                        </span>
                       </div>
-                      <span className="text-[11px] font-bold text-growGreen-400">100%</span>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Terminal className="w-4 h-4 text-growGreen-400" />
-                        <span className="text-xs font-medium text-slate-200">Module 2: Database Design with Prisma</span>
+                      <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 text-center">
+                        <Link to="/courses">
+                          <Button variant="outline" size="sm" className="w-full justify-center" icon={Compass}>
+                            Explore Available Courses
+                          </Button>
+                        </Link>
                       </div>
-                      <span className="text-[11px] font-bold text-growAmber-400">In Progress</span>
-                    </div>
-                  </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -203,7 +269,7 @@ export const Home = () => {
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-14">
           <Badge variant="primary">Our Core Philosophy</Badge>
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-            How You Succeed With GrowFinity
+            How You Succeed With Growfinty
           </h2>
           <p className="text-slate-400 text-sm sm:text-base">
             Structured in 3 interconnected pillars so you never get stuck in tutorial loops.
@@ -276,9 +342,53 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 3. FEATURED COURSES SHELF */}
+      {/* 3. DYNAMIC CATEGORIES SECTION (Generated from actual course data) */}
+      {categories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <Badge variant="primary" icon={FolderOpen}>Curriculum Domains</Badge>
+              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2">
+                Explore by Category
+              </h2>
+              <p className="text-slate-400 text-sm mt-1">
+                Browse our practical curriculums organized by domain.
+              </p>
+            </div>
+            <Link to="/courses">
+              <Button variant="ghost" size="sm" icon={ArrowRight}>
+                View All Courses
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {categories.map(({ name, count }) => (
+              <Link
+                key={name}
+                to={`/courses?category=${encodeURIComponent(name)}`}
+                className="p-6 rounded-2xl bg-growNavy-900/80 border border-slate-800 hover:border-growBlue-500/50 hover:bg-growNavy-900 transition-all duration-200 group flex items-center justify-between"
+              >
+                <div className="space-y-1">
+                  <h3 className="font-bold text-white text-base group-hover:text-growBlue-400 transition">
+                    {name}
+                  </h3>
+                  <span className="text-xs text-slate-400">
+                    {count} {count === 1 ? 'Course Available' : 'Courses Available'}
+                  </span>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-growNavy-950 border border-slate-800 flex items-center justify-center text-slate-400 group-hover:text-growBlue-400 group-hover:border-growBlue-500/40 transition">
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 4. FEATURED COURSES SHELF (With dynamic category filtering) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-6">
           <div>
             <Badge variant="warning">Explore & Upskill</Badge>
             <h2 className="text-3xl font-black text-white tracking-tight mt-2">
@@ -295,31 +405,60 @@ export const Home = () => {
           </Link>
         </div>
 
+        {/* Dynamic Category Filter Pills */}
+        {categories.length > 1 && (
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-8">
+            <button
+              onClick={() => setSelectedCategory('All')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                selectedCategory === 'All'
+                  ? 'bg-growBlue-500 text-white shadow-lg shadow-growBlue-500/25'
+                  : 'bg-growNavy-900/90 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              All Courses ({courses.length})
+            </button>
+            {categories.map(({ name, count }) => (
+              <button
+                key={name}
+                onClick={() => setSelectedCategory(name)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  selectedCategory === name
+                    ? 'bg-growBlue-500 text-white shadow-lg shadow-growBlue-500/25'
+                    : 'bg-growNavy-900/90 text-slate-400 hover:text-white border border-slate-800'
+                }`}
+              >
+                {name} ({count})
+              </button>
+            ))}
+          </div>
+        )}
+
         {loadingCourses ? (
           <div className="py-16 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 animate-spin text-growBlue-400" />
             <span className="text-xs text-slate-400">Loading curriculum courses...</span>
           </div>
-        ) : courses.length > 0 ? (
+        ) : displayedCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.map((course) => (
+            {displayedCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>
         ) : (
           <div className="py-12 text-center text-slate-400 text-xs">
-            New courses are currently being uploaded by our instructors. Check back shortly!
+            No courses found in this category. Check back shortly!
           </div>
         )}
       </section>
 
-      {/* 4. WHY CHOOSE GROWFINITY */}
+      {/* 5. WHY CHOOSE GROWFINTY */}
       <section id="why-us" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-b from-growNavy-900 to-growNavy-950 border border-slate-800 p-8 sm:p-14 relative overflow-hidden">
           <div className="max-w-3xl space-y-4 mb-12">
             <Badge variant="brand">Engineered For Quality</Badge>
             <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-              Why Choose GrowFinity For Your Learning?
+              Why Choose Growfinty For Your Learning?
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
               We focus on substance over hype. Our platform is built specifically for students and engineers who want practical competence.
@@ -362,7 +501,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 5. FREQUENTLY ASKED QUESTIONS */}
+      {/* 6. FREQUENTLY ASKED QUESTIONS */}
       <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-3 mb-12">
           <Badge variant="primary">Got Questions?</Badge>
@@ -402,7 +541,7 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 6. CALL TO ACTION SECTION */}
+      {/* 7. CALL TO ACTION SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div className="rounded-3xl bg-gradient-to-r from-growBlue-900 via-growNavy-900 to-growGreen-950 border border-growBlue-500/30 p-10 sm:p-16 text-center relative overflow-hidden shadow-2xl">
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">

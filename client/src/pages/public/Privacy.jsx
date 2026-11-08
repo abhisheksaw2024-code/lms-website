@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
-import { ShieldCheck, ShieldAlert, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Privacy = () => {
@@ -19,20 +19,9 @@ export const Privacy = () => {
             Privacy Policy
           </h1>
           <p className="text-xs text-slate-400">
-            Last Updated: <strong className="text-slate-200">[DATE - e.g. November 2026]</strong> • Compliant with applicable Information Technology & Data Privacy Standards.
+            Last Updated: <strong className="text-slate-200">November 2026</strong> • Compliant with applicable Information Technology & Data Privacy Standards.
           </p>
         </div>
-      </div>
-
-      {/* Client Notice Card */}
-      <div className="p-4 rounded-2xl bg-growAmber-500/10 border border-growAmber-500/30 text-xs text-growAmber-300 space-y-1">
-        <div className="flex items-center gap-2 font-bold text-growAmber-400">
-          <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-          <span>Notice to Platform Owner</span>
-        </div>
-        <p className="text-slate-300">
-          This privacy policy describes data collection, password encryption, cookie usage, and payment gateway interactions on GrowFinity. All bracketed text <span className="font-mono text-growAmber-300 font-bold">[LIKE THIS]</span> must be reviewed and confirmed by the business administrator.
-        </p>
       </div>
 
       {/* Main Privacy Policy Card */}
@@ -41,7 +30,7 @@ export const Privacy = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-white">1. Overview</h2>
           <p>
-            <strong>GrowFinity</strong> (operated by <strong>GrowFinity Resource</strong>) respects your personal privacy. This Privacy Policy details how we collect, use, safeguard, and disclose information when you visit our website, register for an account, or purchase our educational services.
+            <strong>Growfinty</strong> (operated by <strong>Growfinty Resource</strong>) respects your personal privacy. This Privacy Policy details how we collect, use, safeguard, and disclose information when you visit our website, register for an account, or purchase our educational services.
           </p>
         </section>
 
@@ -82,7 +71,7 @@ export const Privacy = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-white">4. Cookies & Session Storage</h2>
           <p>
-            GrowFinity uses secure, <code>HttpOnly</code> session cookies to authenticate logged-in students. These cookies protect authentication tokens from client-side script interception (XSS). We do not deploy third-party advertising trackers.
+            Growfinty uses secure, <code>HttpOnly</code> session cookies to authenticate logged-in students. These cookies protect authentication tokens from client-side script interception (XSS). We do not deploy third-party advertising trackers.
           </p>
         </section>
 
@@ -117,8 +106,8 @@ export const Privacy = () => {
             For privacy inquiries or data protection requests, please contact our Data Protection representative:
           </p>
           <div className="p-4 rounded-xl bg-growNavy-950 border border-slate-800 text-xs font-mono space-y-1">
-            <p className="text-slate-300">Entity: <strong className="text-white">GrowFinity Resource</strong></p>
-            <p className="text-slate-300">Privacy Inquiries: <strong className="text-growBlue-400">support@grofinity.com</strong></p>
+            <p className="text-slate-300">Entity: <strong className="text-white">Growfinty Resource</strong></p>
+            <p className="text-slate-300">Privacy Inquiries: <strong className="text-growBlue-400">support@growfinty.com</strong></p>
             <p className="text-slate-300">Physical Address: <strong className="text-white">India</strong></p>
           </div>
         </section>

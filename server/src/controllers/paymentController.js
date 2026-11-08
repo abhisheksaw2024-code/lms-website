@@ -22,7 +22,14 @@ export const paymentController = {
 
       res.status(200).json({
         success: true,
-        order: orderData
+        order: orderData,
+        orderId: orderData.orderId,
+        amount: orderData.amount,
+        amountINR: orderData.amountINR,
+        currency: orderData.currency,
+        keyId: orderData.keyId,
+        courseTitle: orderData.courseTitle,
+        courseId: orderData.courseId
       });
     } catch (error) {
       next(error);

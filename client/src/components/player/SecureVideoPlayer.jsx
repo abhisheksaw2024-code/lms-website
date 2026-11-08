@@ -238,7 +238,7 @@ export const SecureVideoPlayer = ({ lessonId, onComplete }) => {
       <iframe
         ref={iframeRef}
         src={playbackData.embedUrl}
-        title={playbackData.title || "Grofinity Course Lesson"}
+        title={playbackData.title || "Growfinty Course Lesson"}
         className="w-full h-full border-0 absolute inset-0"
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
@@ -246,7 +246,7 @@ export const SecureVideoPlayer = ({ lessonId, onComplete }) => {
 
       {/* Security Watermark (subtly deters screen recording) */}
       <div className="absolute top-3 right-3 pointer-events-none select-none opacity-20 text-[10px] font-mono text-white tracking-widest uppercase z-10">
-        {user?.email || 'Grofinity Student'} • {user?.id?.slice(0, 8) || 'student'}
+        {user?.email || 'Growfinty Student'} • {user?.id?.slice(0, 8) || 'student'}
       </div>
 
       {/* Vimeo Provider & Preview Badges */}

@@ -433,7 +433,7 @@ export const AdminDashboard = () => {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-1">
-            GrowFinity Administration
+            Growfinty Administration
           </h1>
         </div>
 
@@ -646,7 +646,7 @@ export const AdminDashboard = () => {
             <div>
               <h3 className="font-bold text-white text-lg">Course & Curriculum Studio</h3>
               <p className="text-xs text-slate-400">
-                Manage metadata, edit syllabus, and reorder lessons for all Grofinity courses.
+                Manage metadata, edit syllabus, and reorder lessons for all Growfinty courses.
               </p>
             </div>
             <Button variant="primary" size="sm" icon={Plus} onClick={() => setIsCourseModalOpen(true)}>

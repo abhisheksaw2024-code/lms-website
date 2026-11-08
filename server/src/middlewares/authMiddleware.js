@@ -82,8 +82,8 @@ export const requireAdmin = (req, res, next) => {
 
 /**
  * Middleware: Email Verification Guard
- * Must be used AFTER requireAuth. Blocks access for unverified accounts.
- * Admin accounts are exempt (they are created manually and trusted).
+ * Previously blocked unverified users. Email verification is now optional/non-blocking
+ * so all authenticated students can immediately access courses and dashboard.
  */
 export const requireVerified = (req, res, next) => {
   if (!req.user) {
@@ -93,21 +93,7 @@ export const requireVerified = (req, res, next) => {
     });
   }
 
-  // Admins are always trusted (created out-of-band)
-  if (req.user.role === 'ADMIN') {
-    return next();
-  }
-
-  if (!req.user.isEmailVerified) {
-    return res.status(403).json({
-      success: false,
-      error: {
-        code: 'EMAIL_NOT_VERIFIED',
-        message: 'Please verify your email address before accessing this feature. Check your inbox or request a new verification link.'
-      }
-    });
-  }
-
+  // Non-blocking pass-through
   next();
 };
 

@@ -25,7 +25,7 @@ export const About = () => {
       {/* 1. HERO SECTION */}
       <section className="text-center max-w-3xl mx-auto space-y-4 pt-6">
         <Badge variant="primary" icon={Sparkles}>
-          About GrowFinity
+          About Growfinty
         </Badge>
         <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
           Empowering Builders Through <br className="hidden sm:inline" />
@@ -34,7 +34,7 @@ export const About = () => {
           </span>
         </h1>
         <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-          GrowFinity is an online Learning Management System created to bridge the divide between theoretical computer science concepts and industry-ready full-stack software engineering.
+          Growfinty is an online Learning Management System created to bridge the divide between theoretical computer science concepts and industry-ready full-stack software engineering.
         </p>
       </section>
 
@@ -84,7 +84,7 @@ export const About = () => {
       {/* 3. THE THREE PILLARS PHILOSOPHY */}
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <Badge variant="warning">The GrowFinity Method</Badge>
+          <Badge variant="warning">The Growfinty Method</Badge>
           <h2 className="text-2xl sm:text-3xl font-black text-white">
             Learn • Build • Grow
           </h2>
@@ -138,7 +138,7 @@ export const About = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs text-slate-300">
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
             <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Operating Entity</span>
-            <p className="font-semibold text-white">GrowFinity Resource</p>
+            <p className="font-semibold text-white">Growfinty Resource</p>
           </div>
 
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
@@ -149,7 +149,7 @@ export const About = () => {
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
             <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Official Support Email</span>
             <p className="font-semibold text-growBlue-400">
-              <a href="mailto:support@grofinity.com" className="hover:underline">support@grofinity.com</a>
+              <a href="mailto:support@growfinty.com" className="hover:underline">support@growfinty.com</a>
             </p>
           </div>
         </div>
