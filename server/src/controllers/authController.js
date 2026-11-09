@@ -266,7 +266,7 @@ export const authController = {
         // Generate secure 32-byte single-use token and store ONLY hash
         const { rawToken } = await passwordResetService.createResetToken(user.id, user.email);
 
-        const clientUrl = ENV.CLIENT_URL || 'http://localhost:5173';
+        const clientUrl = (ENV.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
         const resetUrl = `${clientUrl}/reset-password?token=${rawToken}`;
 
         // Dispatch or log email
@@ -484,7 +484,7 @@ export const authController = {
       const name = user?.name || 'Student';
       const { rawToken } = await emailVerificationService.createToken(userId, userEmail);
 
-      const clientUrl = ENV.CLIENT_URL || 'http://localhost:5173';
+      const clientUrl = (ENV.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
       const verifyUrl = `${clientUrl}/verify-email?token=${rawToken}`;
 
       const emailResult = await emailService.sendVerificationEmail({

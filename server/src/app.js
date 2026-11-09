@@ -32,7 +32,11 @@ export const createApp = () => {
   });
 
   // 3. CORS Configuration
-  const allowedOrigins = [ENV.CLIENT_URL];
+  const configuredOrigins = (ENV.CLIENT_URL || '')
+    .split(',')
+    .map(url => url.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+  const allowedOrigins = [...configuredOrigins];
   if (ENV.NODE_ENV !== 'production') {
     allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
   }
@@ -42,7 +46,7 @@ export const createApp = () => {
       // Allow non-browser requests or same-origin requests (e.g., cURL, server-side fetch)
       if (!origin) return callback(null, true);
       const normalizedOrigin = origin.replace(/\/$/, '');
-      const isAllowed = allowedOrigins.some(o => o && o.replace(/\/$/, '') === normalizedOrigin);
+      const isAllowed = allowedOrigins.some(o => o && o === normalizedOrigin);
       if (isAllowed || ENV.NODE_ENV === 'test') {
         callback(null, true);
       } else {
