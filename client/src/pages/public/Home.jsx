@@ -66,16 +66,16 @@ export const Home = () => {
     return () => { isMounted = false; };
   }, []);
 
-  // Auto-rotate slides every 5 seconds (paused on hover)
+  // Auto-rotate slides every 4.5 seconds (paused when interacting)
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
 
     const interval = setInterval(() => {
       setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
-    }, 5000);
+    }, 4500);
 
     return () => clearInterval(interval);
-  }, [slides.length, isPaused, currentSlideIndex]);
+  }, [slides.length, isPaused]);
 
   // Carousel navigation handlers
   const handleNextSlide = (e) => {
@@ -187,14 +187,24 @@ export const Home = () => {
     }
   ];
 
+  // Helper to determine slide slot in 3-card carousel: 'center' | 'left' | 'right' | 'hidden'
+  const getSlidePosition = (index, current, total) => {
+    if (total <= 1) return 'center';
+    const diff = (index - current + total) % total;
+    if (diff === 0) return 'center';
+    if (diff === 1 || (total === 2 && diff === 1)) return 'right';
+    if (diff === total - 1) return 'left';
+    return 'hidden';
+  };
+
   // Helper to render responsive slide with optional clickable destination link
-  const renderSlideContent = (slide, index) => {
+  const renderSlideContent = (slide, index, isCenter) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
 
     const innerContent = (
-      <div className="relative w-full h-full overflow-hidden select-none">
-        {/* Slide Image */}
+      <div className="relative w-full h-full overflow-hidden select-none bg-slate-950">
+        {/* Slide Image - strict object-cover and controlled proportions */}
         <img
           src={slide.imageUrl}
           alt={slide.title || `Hero Slide ${index + 1}`}
@@ -203,22 +213,22 @@ export const Home = () => {
         />
 
         {/* Dark Vignette / Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-        {/* Slide Info & Title */}
-        {slide.title && (
-          <div className="absolute bottom-5 sm:bottom-8 left-5 sm:left-8 right-5 sm:right-8 z-20 space-y-2 pointer-events-none hero-slide-caption">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-growBlue-300 shadow">
+        {/* Slide Caption - only shown on center slide */}
+        {slide.title && isCenter && (
+          <div className="absolute bottom-3 sm:bottom-5 left-4 sm:left-6 right-4 sm:right-6 z-20 space-y-1 sm:space-y-1.5 pointer-events-none hero-slide-caption">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-semibold text-growBlue-300 shadow">
               <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400 animate-pulse" />
               <span>Featured Program</span>
             </div>
-            <h2 className="text-lg sm:text-2xl lg:text-3xl font-black !text-white max-w-3xl drop-shadow-lg line-clamp-2 leading-tight">
+            <h2 className="text-sm sm:text-lg lg:text-xl font-black !text-white max-w-2xl drop-shadow-lg line-clamp-2 leading-tight">
               {slide.title}
             </h2>
             {hasLink && (
-              <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-growBlue-300 drop-shadow">
+              <div className="pt-0.5 flex items-center gap-1 text-[11px] sm:text-xs font-bold text-growBlue-300 drop-shadow">
                 <span>Explore Program</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3 h-3" />
               </div>
             )}
           </div>
@@ -226,7 +236,7 @@ export const Home = () => {
       </div>
     );
 
-    if (!hasLink) {
+    if (!isCenter || !hasLink) {
       return innerContent;
     }
 
@@ -254,105 +264,98 @@ export const Home = () => {
   };
 
   return (
-    <div className="space-y-24 sm:space-y-32">
-      {/* 1. HERO SECTION — 3-PANEL PEEK CAROUSEL (or fallback) */}
+    <div className="space-y-14 sm:space-y-20">
+      {/* 1. HERO SLIDER — COMPACT 3-CARD CAROUSEL (Directly below navbar) */}
 
-      {/* Loading skeleton — always shown as the very first element below navbar */}
+      {/* Loading Skeleton */}
       {loadingSlides ? (
-        <section className="relative pt-6 sm:pt-10 pb-4 overflow-hidden">
-          <div className="relative overflow-hidden px-[6%] sm:px-[8%]">
-            <div className="flex gap-4">
-              {/* Fake side peek left */}
-              <div className="flex-shrink-0 w-[12%] opacity-40 rounded-2xl bg-slate-200 dark:bg-growNavy-900/80 h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] animate-pulse" />
-              {/* Main skeleton */}
-              <div className="flex-shrink-0 w-[76%] rounded-2xl bg-slate-200/80 dark:bg-growNavy-900/90 border border-slate-300 dark:border-slate-800 animate-pulse flex items-center justify-center h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px]">
-                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs">
-                  <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
-                  <span>Loading Hero Slider...</span>
-                </div>
+        <section className="relative pt-4 sm:pt-6 pb-2 overflow-hidden">
+          <div className="relative w-full max-w-6xl mx-auto px-4 h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] flex items-center justify-center">
+            {/* Fake left peek */}
+            <div className="absolute left-0 sm:left-[2%] md:left-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
+            {/* Center main skeleton */}
+            <div className="absolute left-1/2 -translate-x-1/2 w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200 dark:bg-growNavy-900 border border-slate-300 dark:border-slate-800 shadow-xl flex items-center justify-center animate-pulse z-20">
+              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold">
+                <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
+                <span>Loading Featured Curriculums...</span>
               </div>
-              {/* Fake side peek right */}
-              <div className="flex-shrink-0 w-[12%] opacity-40 rounded-2xl bg-slate-200 dark:bg-growNavy-900/80 h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] animate-pulse" />
             </div>
+            {/* Fake right peek */}
+            <div className="absolute right-0 sm:right-[2%] md:right-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
           </div>
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="relative pt-6 sm:pt-10 pb-4 overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
+          className="relative pt-3 sm:pt-6 pb-2 overflow-hidden"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
         >
-          {/* Ambient glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-gradient-to-tr from-growBlue-600/15 via-growGreen-500/10 to-transparent blur-[160px] pointer-events-none rounded-full" />
+          {/* Ambient Glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-tr from-growBlue-600/15 via-growGreen-500/10 to-transparent blur-[120px] pointer-events-none rounded-full" />
 
-          {/*
-            Outer: overflow-hidden clips the peeking slides
-            px-[6%] pushes track inward so side slides partially poke in
-          */}
-          <div className="relative overflow-hidden px-[6%] sm:px-[8%]">
-            {/* Track — flex row, slides are 76% wide each so side ones peek */}
-            <div
-              className="flex transition-transform duration-500 ease-in-out"
-              style={{
-                transform: `translateX(calc(-${currentSlideIndex * 76}% - ${currentSlideIndex * 1}rem + 12%))`,
-              }}
-            >
-              {slides.map((slide, index) => {
-                const isCenter = index === currentSlideIndex;
-                const isPrev = index === (currentSlideIndex - 1 + slides.length) % slides.length;
-                const isNext = index === (currentSlideIndex + 1) % slides.length;
-                return (
-                  <div
-                    key={slide.id || index}
-                    className="flex-shrink-0 px-2"
-                    style={{ width: '76%' }}
-                  >
-                    <div
-                      className={`relative rounded-2xl overflow-hidden h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] transition-all duration-500 shadow-xl ${
-                        isCenter
-                          ? 'opacity-100 scale-100 ring-2 ring-growBlue-500/40'
-                          : 'opacity-50 scale-[0.97]'
-                      }`}
-                      style={{ background: '#0f172a' }}
-                    >
-                      {renderSlideContent(slide, index)}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {/* 3-Card Carousel Track Container - Controlled Compact Height */}
+          <div
+            className="relative w-full max-w-6xl mx-auto px-2 sm:px-4 md:px-6 h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px]"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            {slides.map((slide, index) => {
+              const pos = getSlidePosition(index, currentSlideIndex, slides.length);
+              const isCenter = pos === 'center';
+              const isLeft = pos === 'left';
+              const isRight = pos === 'right';
 
-            {/* Left Arrow */}
+              let posClasses = '';
+              if (isCenter) {
+                posClasses = 'left-1/2 -translate-x-1/2 scale-100 opacity-100 z-20 shadow-2xl ring-1 ring-white/15 pointer-events-auto';
+              } else if (isLeft) {
+                posClasses = 'left-0 sm:left-[2%] md:left-[4%] translate-x-0 scale-[0.88] sm:scale-[0.92] opacity-50 sm:opacity-60 hover:opacity-85 z-10 cursor-pointer pointer-events-auto';
+              } else if (isRight) {
+                posClasses = 'right-0 sm:right-[2%] md:right-[4%] translate-x-0 scale-[0.88] sm:scale-[0.92] opacity-50 sm:opacity-60 hover:opacity-85 z-10 cursor-pointer pointer-events-auto';
+              } else {
+                posClasses = 'left-1/2 -translate-x-1/2 scale-75 opacity-0 z-0 pointer-events-none';
+              }
+
+              return (
+                <div
+                  key={slide.id || index}
+                  onClick={isLeft ? handlePrevSlide : isRight ? handleNextSlide : undefined}
+                  className={`absolute top-0 bottom-0 w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] transition-all duration-500 ease-out rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-700/40 dark:border-slate-800 ${posClasses}`}
+                >
+                  {renderSlideContent(slide, index, isCenter)}
+                </div>
+              );
+            })}
+
+            {/* Left Navigation Arrow */}
             {slides.length > 1 && (
               <button
                 type="button"
                 onClick={handlePrevSlide}
-                className="absolute left-[8%] sm:left-[9%] top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
+                className="absolute left-1 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
                 aria-label="Previous slide"
               >
-                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
 
-            {/* Right Arrow */}
+            {/* Right Navigation Arrow */}
             {slides.length > 1 && (
               <button
                 type="button"
                 onClick={handleNextSlide}
-                className="absolute right-[8%] sm:right-[9%] top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
+                className="absolute right-1 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
                 aria-label="Next slide"
               >
-                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
           </div>
 
-          {/* Dot Indicators — below the carousel strip */}
+          {/* Dot Indicators */}
           {slides.length > 1 && (
-            <div className="mt-4 flex items-center justify-center gap-2">
+            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-1.5 sm:gap-2">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
@@ -360,7 +363,7 @@ export const Home = () => {
                   onClick={(e) => handleDotClick(idx, e)}
                   className={`transition-all duration-300 rounded-full h-2 cursor-pointer ${
                     idx === currentSlideIndex
-                      ? 'w-8 bg-growBlue-500 shadow-md shadow-growBlue-500/50'
+                      ? 'w-7 bg-growBlue-500 shadow-md shadow-growBlue-500/50'
                       : 'w-2 bg-slate-400/60 dark:bg-slate-600 hover:bg-slate-500 dark:hover:bg-slate-400'
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
@@ -371,25 +374,23 @@ export const Home = () => {
         </section>
       ) : null}
 
-      {/* ── HEADLINE + CTA — below the carousel (or below the loading skeleton) ── */}
+      {/* ── 2. HEADLINE + CTA + TRUST METRICS (Positioned naturally below the slider) ── */}
       {!loadingSlides && slides.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-20">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
-                <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
-                <span className="text-slate-400">|</span>
-                <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
-              </div>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
-              </h1>
-              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto md:mx-0 leading-relaxed">
-                Step beyond passive tutorials. Growfinty provides high-impact online courses designed to take you from foundational concepts to building real-world projects.
-              </p>
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-2">
+          <div className="space-y-4 max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
+              <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
+              <span className="text-slate-400">|</span>
+              <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
             </div>
-            <div className="flex items-center gap-3 flex-shrink-0">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+              Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
+            </h1>
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+              Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link to="/courses">
                 <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
                   Explore All Courses
@@ -404,7 +405,7 @@ export const Home = () => {
           </div>
 
           {/* Trust Metrics Bar */}
-          <div className="mt-6 pt-6 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
+          <div className="mt-8 pt-6 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
             <div>
               <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">100%</div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
