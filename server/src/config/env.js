@@ -11,6 +11,24 @@ dotenv.config();
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
+// 3. Parse CLOUDINARY_URL if individual vars are absent (Cloudinary add-ons use this format)
+//    Format: cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+if (
+  process.env.CLOUDINARY_URL &&
+  (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET)
+) {
+  try {
+    const match = process.env.CLOUDINARY_URL.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+    if (match) {
+      process.env.CLOUDINARY_API_KEY     = process.env.CLOUDINARY_API_KEY     || match[1];
+      process.env.CLOUDINARY_API_SECRET  = process.env.CLOUDINARY_API_SECRET  || match[2];
+      process.env.CLOUDINARY_CLOUD_NAME  = process.env.CLOUDINARY_CLOUD_NAME  || match[3];
+    }
+  } catch {
+    // Non-fatal — credentials will simply remain unconfigured
+  }
+}
+
 // Fail safely in production if critical security secrets are using defaults
 if (process.env.NODE_ENV === 'production') {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'fallback_secret_change_in_production') {
@@ -36,6 +54,7 @@ export const ENV = {
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'abhisheksaw2024@gmail.com',
 
   // Cloudinary Configurations (Homepage Slider & Media Storage)
+  // Can be supplied as three separate vars OR as a single CLOUDINARY_URL (parsed above)
   CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
   CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || '').trim(),
   CLOUDINARY_API_SECRET: (process.env.CLOUDINARY_API_SECRET || '').trim()

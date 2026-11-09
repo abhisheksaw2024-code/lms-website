@@ -1,23 +1,28 @@
 import { v2 as cloudinary } from 'cloudinary';
 import { ENV } from './env.js';
 
-// Configure Cloudinary with environment variables
-cloudinary.config({
-  cloud_name: ENV.CLOUDINARY_CLOUD_NAME,
-  api_key: ENV.CLOUDINARY_API_KEY,
-  api_secret: ENV.CLOUDINARY_API_SECRET,
-  secure: true
-});
+// Configure Cloudinary with environment variables.
+// If individual vars are set, use them. If CLOUDINARY_URL is set, the
+// cloudinary SDK can also auto-configure from it via cloudinary.config(true).
+if (ENV.CLOUDINARY_CLOUD_NAME && ENV.CLOUDINARY_API_KEY && ENV.CLOUDINARY_API_SECRET) {
+  cloudinary.config({
+    cloud_name: ENV.CLOUDINARY_CLOUD_NAME,
+    api_key: ENV.CLOUDINARY_API_KEY,
+    api_secret: ENV.CLOUDINARY_API_SECRET,
+    secure: true
+  });
+} else if (process.env.CLOUDINARY_URL) {
+  // Let the SDK parse the CLOUDINARY_URL itself (cloudinary://key:secret@cloud_name)
+  cloudinary.config(true);
+  cloudinary.config({ secure: true });
+}
 
 /**
  * Check whether Cloudinary credentials are fully configured
  */
 export const isCloudinaryConfigured = () => {
-  return Boolean(
-    ENV.CLOUDINARY_CLOUD_NAME &&
-    ENV.CLOUDINARY_API_KEY &&
-    ENV.CLOUDINARY_API_SECRET
-  );
+  const cfg = cloudinary.config();
+  return Boolean(cfg.cloud_name && cfg.api_key && cfg.api_secret);
 };
 
 /**
@@ -38,7 +43,13 @@ export const uploadImageBuffer = (buffer, options = {}) => {
           publicId: mockPublicId
         });
       }
-      return reject(new Error('Cloudinary credentials are not configured in environment variables.'));
+      const credErr = new Error(
+        'Cloudinary credentials are not configured. ' +
+        'Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET ' +
+        '(or CLOUDINARY_URL) in your Render environment variables.'
+      );
+      credErr.statusCode = 503;
+      return reject(credErr);
     }
 
     const uploadStream = cloudinary.uploader.upload_stream(
@@ -54,7 +65,9 @@ export const uploadImageBuffer = (buffer, options = {}) => {
       },
       (error, result) => {
         if (error) {
-          return reject(new Error(`Cloudinary upload failed: ${error.message}`));
+          const uploadErr = new Error(`Cloudinary upload failed: ${error.message}`);
+          uploadErr.statusCode = 502;
+          return reject(uploadErr);
         }
         resolve({
           url: result.secure_url,

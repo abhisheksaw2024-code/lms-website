@@ -45,8 +45,10 @@ adminRouter.post('/videos/upload-authorisation', videoController.getUploadAuthor
 // Homepage Hero Slider management (Admin)
 adminRouter.get('/slides', slideController.getAllSlides);
 adminRouter.post('/slides', uploadSlideImage('image'), slideController.createSlide);
+// IMPORTANT: /slides/reorder MUST be registered before /slides/:id routes
+// otherwise Express matches "reorder" as the :id parameter
+adminRouter.patch('/slides/reorder', slideController.reorderSlides);
 adminRouter.put('/slides/:id', uploadSlideImage('image'), slideController.updateSlide);
 adminRouter.patch('/slides/:id/status', slideController.toggleStatus);
-adminRouter.patch('/slides/reorder', slideController.reorderSlides);
 adminRouter.delete('/slides/:id', slideController.deleteSlide);
 

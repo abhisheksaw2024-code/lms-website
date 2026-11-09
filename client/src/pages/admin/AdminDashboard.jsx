@@ -322,7 +322,20 @@ export const AdminDashboard = () => {
         }
       }
     } catch (err) {
-      const msg = err.response?.data?.error?.message || 'Failed to save hero slide.';
+      // Surface the real server error message; fall back to a helpful prompt
+      const serverMsg = err.response?.data?.error?.message;
+      const httpStatus = err.response?.status;
+      let msg;
+      if (serverMsg && serverMsg !== 'An unexpected internal error occurred. Please try again later.') {
+        msg = serverMsg;
+      } else if (httpStatus === 503) {
+        msg = 'Image upload service is not configured on the server. Please add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to your Render environment variables.';
+      } else if (httpStatus === 502) {
+        msg = 'Cloudinary rejected the upload. Please verify your Cloudinary credentials in Render.';
+      } else {
+        msg = serverMsg || 'Failed to save hero slide. Check server logs for details.';
+      }
+      console.error('[SlideUpload] Error:', httpStatus, err.response?.data);
       setSlideFormErrors(prev => ({ ...prev, general: msg }));
     } finally {
       setSavingSlide(false);
