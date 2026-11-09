@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../services/adminApi';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
@@ -40,7 +41,24 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'courses' | 'users' | 'purchases'
+  const [searchParams, setSearchParams] = useSearchParams();
+  const validTabs = ['overview', 'courses', 'slides', 'users', 'purchases'];
+  const tabFromUrl = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(
+    validTabs.includes(tabFromUrl) ? tabFromUrl : 'overview'
+  );
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'overview' ? {} : { tab });
+  };
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [courses, setCourses] = useState([]);
@@ -671,7 +689,7 @@ export const AdminDashboard = () => {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <Button 
             variant="outline" 
             size="sm" 
@@ -679,6 +697,23 @@ export const AdminDashboard = () => {
             icon={RefreshCw}
           >
             Refresh Data
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            icon={ImageIcon}
+            onClick={() => handleTabChange('slides')}
+            className={activeTab === 'slides' ? 'border-growBlue-500 text-growBlue-400 bg-growBlue-500/10' : ''}
+          >
+            Hero Slider ({slides.length})
+          </Button>
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            icon={Plus}
+            onClick={openAddSlideModal}
+          >
+            Upload Slide
           </Button>
           <Button 
             variant="primary" 
@@ -708,13 +743,13 @@ export const AdminDashboard = () => {
       )}
 
       {/* Tabs Bar */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-3 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
         <button
-          onClick={() => setActiveTab('overview')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          onClick={() => handleTabChange('overview')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
             activeTab === 'overview'
-              ? 'bg-growBlue-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500'
+              : 'text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-growNavy-900/60 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800/80'
           }`}
         >
           <TrendingUp className="w-4 h-4" />
@@ -722,35 +757,42 @@ export const AdminDashboard = () => {
         </button>
 
         <button
-          onClick={() => setActiveTab('courses')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          onClick={() => handleTabChange('courses')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
             activeTab === 'courses'
-              ? 'bg-growBlue-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500'
+              : 'text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-growNavy-900/60 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800/80'
           }`}
         >
           <BookOpen className="w-4 h-4" />
-          <span>Course & Curriculum Studio ({courses.length})</span>
+          <span>Course Studio ({courses.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('slides')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          onClick={() => handleTabChange('slides')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
             activeTab === 'slides'
-              ? 'bg-growBlue-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500 ring-2 ring-growBlue-500/20'
+              : 'text-slate-700 dark:text-slate-300 bg-growBlue-50/60 dark:bg-growNavy-900/60 border-growBlue-200 dark:border-slate-800 hover:text-growBlue-600 dark:hover:text-white hover:bg-growBlue-100/80 dark:hover:bg-slate-800/80'
           }`}
         >
-          <ImageIcon className="w-4 h-4" />
-          <span>Hero Slider ({slides.length})</span>
+          <ImageIcon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
+          <span className="font-extrabold">Hero Slider Studio</span>
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+            activeTab === 'slides'
+              ? 'bg-white text-growBlue-700'
+              : 'bg-growBlue-500/15 text-growBlue-700 dark:text-growBlue-300 border border-growBlue-500/30'
+          }`}>
+            {slides.length}
+          </span>
         </button>
 
         <button
-          onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          onClick={() => handleTabChange('users')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
             activeTab === 'users'
-              ? 'bg-growBlue-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500'
+              : 'text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-growNavy-900/60 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800/80'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -758,11 +800,11 @@ export const AdminDashboard = () => {
         </button>
 
         <button
-          onClick={() => setActiveTab('purchases')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+          onClick={() => handleTabChange('purchases')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
             activeTab === 'purchases'
-              ? 'bg-growBlue-600 text-white shadow-md'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500'
+              : 'text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-growNavy-900/60 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800/80'
           }`}
         >
           <CreditCard className="w-4 h-4" />
@@ -780,7 +822,7 @@ export const AdminDashboard = () => {
       {/* 1. OVERVIEW TAB */}
       {!loading && activeTab === 'overview' && (
         <div className="space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Card className="p-5 border-l-4 border-l-growBlue-500 space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
                 <span>Total Students</span>
@@ -825,6 +867,23 @@ export const AdminDashboard = () => {
                 ₹{(stats?.totalRevenue || 0).toLocaleString('en-IN')}
               </div>
               <span className="text-[11px] text-slate-400">Settled via Razorpay</span>
+            </Card>
+
+            <Card 
+              className="p-5 border-l-4 border-l-cyan-400 space-y-2 cursor-pointer hover:border-cyan-300 transition group"
+              onClick={() => handleTabChange('slides')}
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                <span>Hero Slider</span>
+                <ImageIcon className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+              </span>
+              <div className="text-2xl sm:text-3xl font-black text-white">
+                {slides.length}
+              </div>
+              <span className="text-[11px] text-cyan-400 font-semibold flex items-center justify-between">
+                <span>{slides.filter(s => s.isActive).length} active</span>
+                <span className="text-slate-400 group-hover:text-cyan-300">Manage →</span>
+              </span>
             </Card>
           </div>
 
@@ -882,6 +941,81 @@ export const AdminDashboard = () => {
               </div>
             </Card>
           </div>
+
+          {/* Quick Hero Slider Studio Preview on Overview */}
+          <Card className="p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-500 dark:text-growBlue-400">
+                  <ImageIcon className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">
+                    Homepage Hero Slider ({slides.length} slides)
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {slides.filter(s => s.isActive).length} active on the public homepage carousel
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  size="xs" 
+                  icon={Plus} 
+                  onClick={openAddSlideModal}
+                >
+                  Upload Slide
+                </Button>
+                <Button 
+                  variant="secondary" 
+                  size="xs" 
+                  onClick={() => handleTabChange('slides')}
+                >
+                  Open Studio →
+                </Button>
+              </div>
+            </div>
+
+            {slides.length === 0 ? (
+              <div className="text-center py-8 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No promotional slides uploaded yet. The homepage will display its default banner.
+                </p>
+                <Button variant="primary" size="xs" icon={Plus} onClick={openAddSlideModal}>
+                  Upload First Slide
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {slides.map((s, idx) => (
+                  <div
+                    key={s.id}
+                    onClick={() => handleTabChange('slides')}
+                    className="group relative aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-growBlue-500 transition shadow-sm"
+                    title={s.title || `Slide #${idx + 1}`}
+                  >
+                    <img 
+                      src={s.imageUrl} 
+                      alt={s.title || `Slide #${idx + 1}`} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform" 
+                      loading="lazy"
+                    />
+                    <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm text-[9px] font-black text-white border border-white/10">
+                      #{idx + 1}
+                    </div>
+                    <div className="absolute bottom-1.5 right-1.5">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold backdrop-blur-sm ${
+                        s.isActive ? 'bg-emerald-500/80 text-white' : 'bg-slate-700/80 text-slate-300'
+                      }`}>
+                        {s.isActive ? 'Active' : 'Off'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         </div>
       )}
 
@@ -1367,12 +1501,12 @@ export const AdminDashboard = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-white text-lg">Homepage Hero Slider Studio</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg">Homepage Hero Slider Studio</h3>
                 <Badge variant="primary" size="xs">
                   Public Banner Carousel
                 </Badge>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Upload, edit, reorder, link, and toggle promotional slides and banners displayed on the public homepage.
               </p>
             </div>
@@ -1401,33 +1535,33 @@ export const AdminDashboard = () => {
           </div>
 
           {/* Info / Specifications Banner */}
-          <div className="p-4 rounded-2xl bg-growNavy-900/90 border border-slate-800 text-xs text-slate-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-slate-100 dark:bg-growNavy-900/90 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-400 flex-shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-500 dark:text-growBlue-400 flex-shrink-0 mt-0.5">
                 <Sliders className="w-4 h-4" />
               </div>
               <div className="space-y-0.5">
-                <p className="font-semibold text-white">Recommended Banner Specifications</p>
-                <p className="text-[11px] text-slate-400">
-                  Optimal aspect ratios: <strong className="text-slate-300">16:9</strong> (1920×1080) or <strong className="text-slate-300">21:9</strong> (2560×1080). Supported formats: <strong className="text-slate-300">JPEG, PNG, WebP</strong> up to <strong className="text-slate-300">5 MB</strong>. Images are automatically optimized and served via Cloudinary.
+                <p className="font-semibold text-slate-900 dark:text-white">Recommended Banner Specifications</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Optimal aspect ratios: <strong className="text-slate-800 dark:text-slate-200">16:9</strong> (1920×1080) or <strong className="text-slate-800 dark:text-slate-200">21:9</strong> (2560×1080). Supported formats: <strong className="text-slate-800 dark:text-slate-200">JPEG, PNG, WebP</strong> up to <strong className="text-slate-800 dark:text-slate-200">5 MB</strong>. Images are automatically optimized and served via Cloudinary.
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0 text-[11px] text-slate-500 font-mono">
-              <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
               <span>{slides.filter(s => s.isActive).length} Active / {slides.length} Total</span>
             </div>
           </div>
 
           {/* Slide List */}
           {slides.length === 0 ? (
-            <Card className="p-12 text-center space-y-4 border border-dashed border-slate-800 bg-growNavy-900/40">
-              <div className="w-16 h-16 rounded-3xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-400 mx-auto">
+            <Card className="p-12 text-center space-y-4 border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-growNavy-900/40">
+              <div className="w-16 h-16 rounded-3xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-500 dark:text-growBlue-400 mx-auto">
                 <ImageIcon className="w-8 h-8" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-base font-bold text-white">No Hero Slides Yet</h4>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white">No Hero Slides Yet</h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                   Get started by adding your first slide banner. It will automatically rotate on the public Growfinty homepage.
                 </p>
               </div>
@@ -1452,15 +1586,15 @@ export const AdminDashboard = () => {
                     key={slide.id}
                     className={`p-4 sm:p-5 border transition-all duration-200 ${
                       slide.isActive
-                        ? 'border-slate-800 bg-growNavy-900/90 shadow-lg'
-                        : 'border-slate-800/60 bg-growNavy-950/70 opacity-75'
+                        ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-growNavy-900/90 shadow-lg'
+                        : 'border-slate-200/80 dark:border-slate-800/60 bg-slate-50/70 dark:bg-growNavy-950/70 opacity-75'
                     }`}
                   >
                     <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
                       {/* Left: Image Preview + Metadata */}
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
                         {/* Thumbnail */}
-                        <div className="relative w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-growNavy-950 border border-slate-800 flex-shrink-0 group">
+                        <div className="relative w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-growNavy-950 border border-slate-200 dark:border-slate-800 flex-shrink-0 group">
                           {slide.imageUrl ? (
                             <img
                               src={slide.imageUrl}
@@ -1469,7 +1603,7 @@ export const AdminDashboard = () => {
                               loading="lazy"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-slate-600">
+                            <div className="w-full h-full flex items-center justify-center text-slate-400">
                               <ImageIcon className="w-8 h-8" />
                             </div>
                           )}
@@ -1484,11 +1618,11 @@ export const AdminDashboard = () => {
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-md ${
                                 slide.isActive
-                                  ? 'bg-emerald-500/25 border border-emerald-500/40 text-emerald-300'
-                                  : 'bg-slate-800/80 border border-slate-700 text-slate-400'
+                                  ? 'bg-emerald-500/90 text-white shadow-sm'
+                                  : 'bg-slate-800/85 text-slate-300'
                               }`}
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full ${slide.isActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+                              <span className={`w-1.5 h-1.5 rounded-full ${slide.isActive ? 'bg-white animate-pulse' : 'bg-slate-400'}`} />
                               {slide.isActive ? 'Active' : 'Disabled'}
                             </span>
                           </div>
@@ -1497,7 +1631,7 @@ export const AdminDashboard = () => {
                         {/* Slide Details */}
                         <div className="space-y-1.5 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-bold text-white text-sm line-clamp-1">
+                            <h4 className="font-bold text-slate-900 dark:text-white text-sm line-clamp-1">
                               {slide.title ? slide.title : <span className="text-slate-500 italic">Untitled Slide</span>}
                             </h4>
                           </div>
@@ -1509,7 +1643,7 @@ export const AdminDashboard = () => {
                                 href={slide.linkUrl}
                                 target={slide.linkUrl.startsWith('http') ? '_blank' : '_self'}
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-growBlue-400 hover:text-growBlue-300 hover:underline max-w-md truncate font-mono text-[11px]"
+                                className="inline-flex items-center gap-1.5 text-growBlue-600 dark:text-growBlue-400 hover:underline max-w-md truncate font-mono text-[11px]"
                               >
                                 <LinkIcon className="w-3.5 h-3.5 flex-shrink-0" />
                                 <span className="truncate">{slide.linkUrl}</span>
@@ -1517,14 +1651,14 @@ export const AdminDashboard = () => {
                               </a>
                             ) : (
                               <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                                <LinkIcon className="w-3 h-3 text-slate-600" />
+                                <LinkIcon className="w-3 h-3 text-slate-400" />
                                 <span>No clickable link (Visual only)</span>
                               </span>
                             )}
                           </div>
 
-                          <div className="flex items-center gap-4 text-[11px] text-slate-500 pt-0.5">
-                            <span>Order position: <strong className="text-slate-400">{slide.order ?? (index + 1)}</strong></span>
+                          <div className="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+                            <span>Order position: <strong className="text-slate-700 dark:text-slate-300">{slide.order ?? (index + 1)}</strong></span>
                             {slide.createdAt && (
                               <span>Created: {new Date(slide.createdAt).toLocaleDateString()}</span>
                             )}
@@ -1533,15 +1667,15 @@ export const AdminDashboard = () => {
                       </div>
 
                       {/* Right: Controls & Actions */}
-                      <div className="flex items-center gap-2 w-full lg:w-auto justify-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-800/60">
+                      <div className="flex items-center gap-2 w-full lg:w-auto justify-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-200 dark:border-slate-800/60">
                         {/* Reorder Buttons */}
-                        <div className="flex items-center bg-growNavy-950 border border-slate-800 rounded-xl p-1 gap-1">
+                        <div className="flex items-center bg-slate-100 dark:bg-growNavy-950 border border-slate-200 dark:border-slate-800 rounded-xl p-1 gap-1">
                           <button
                             type="button"
                             onClick={() => handleMoveSlide(index, 'up')}
                             disabled={isFirst || isReorderingThis}
                             title="Move slide up"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 transition"
+                            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition"
                           >
                             <ArrowUp className="w-4 h-4" />
                           </button>
@@ -1550,7 +1684,7 @@ export const AdminDashboard = () => {
                             onClick={() => handleMoveSlide(index, 'down')}
                             disabled={isLast || isReorderingThis}
                             title="Move slide down"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 transition"
+                            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent transition"
                           >
                             <ArrowDown className="w-4 h-4" />
                           </button>
@@ -1562,7 +1696,7 @@ export const AdminDashboard = () => {
                           size="sm"
                           icon={slide.isActive ? EyeOff : Eye}
                           onClick={() => handleToggleSlideStatus(slide)}
-                          className={slide.isActive ? 'text-slate-400 hover:text-growAmber-400' : 'text-slate-400 hover:text-emerald-400'}
+                          className={slide.isActive ? 'text-slate-600 dark:text-slate-400 hover:text-growAmber-600 dark:hover:text-growAmber-400' : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400'}
                           title={slide.isActive ? 'Hide from homepage' : 'Show on homepage'}
                         >
                           <span className="hidden sm:inline">{slide.isActive ? 'Disable' : 'Enable'}</span>
@@ -1992,16 +2126,16 @@ export const AdminDashboard = () => {
       {/* ── ADD / EDIT HERO SLIDE MODAL ────────────────────────────── */}
       {isSlideModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-growBlue-400" />
+          <div className="bg-white dark:bg-growNavy-900 border border-slate-200 dark:border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <ImageIcon className="w-5 h-5 text-growBlue-500 dark:text-growBlue-400" />
                 {editingSlide ? 'Edit Hero Slide' : 'Add New Hero Slide'}
               </h3>
               <button
                 type="button"
                 onClick={closeSlideModal}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2009,7 +2143,7 @@ export const AdminDashboard = () => {
 
             {/* Error Message Alert */}
             {slideFormErrors.general && (
-              <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{slideFormErrors.general}</span>
               </div>
@@ -2018,13 +2152,13 @@ export const AdminDashboard = () => {
             <form onSubmit={handleSaveSlide} className="space-y-4 text-xs">
               {/* Image Upload Zone */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">
-                  Slide Banner Image <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Slide Banner Image <span className="text-rose-500">*</span>
                 </label>
 
                 {/* Live Preview Box if image exists */}
                 {slideForm.imagePreview ? (
-                  <div className="relative rounded-2xl overflow-hidden aspect-video bg-growNavy-950 border border-slate-700 group">
+                  <div className="relative rounded-2xl overflow-hidden aspect-video bg-slate-900 border border-slate-300 dark:border-slate-700 group">
                     <img
                       src={slideForm.imagePreview}
                       alt="Banner Preview"
@@ -2052,11 +2186,11 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-700 hover:border-growBlue-500/60 rounded-2xl bg-growNavy-950/60 hover:bg-growNavy-950 cursor-pointer transition text-center group">
-                    <div className="w-12 h-12 rounded-2xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-400 group-hover:scale-110 transition-transform mb-2">
+                  <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-growBlue-500/60 rounded-2xl bg-slate-50 dark:bg-growNavy-950/60 hover:bg-slate-100 dark:hover:bg-growNavy-950 cursor-pointer transition text-center group">
+                    <div className="w-12 h-12 rounded-2xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-500 dark:text-growBlue-400 group-hover:scale-110 transition-transform mb-2">
                       <UploadCloud className="w-6 h-6" />
                     </div>
-                    <span className="text-xs font-semibold text-white">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-white">
                       Click to upload banner image
                     </span>
                     <span className="text-[11px] text-slate-500 mt-1">
@@ -2072,7 +2206,7 @@ export const AdminDashboard = () => {
                 )}
 
                 {slideFormErrors.image && (
-                  <p className="text-rose-400 text-xs flex items-center gap-1 mt-1">
+                  <p className="text-rose-500 text-xs flex items-center gap-1 mt-1">
                     <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.image}
                   </p>
                 )}
@@ -2098,10 +2232,10 @@ export const AdminDashboard = () => {
               {/* Title Input */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-300">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Slide Headline / Title <span className="text-slate-500 font-normal">(optional)</span>
                   </label>
-                  <span className={`text-[10px] ${slideForm.title.length > 150 ? 'text-rose-400 font-bold' : 'text-slate-500'}`}>
+                  <span className={`text-[10px] ${slideForm.title.length > 150 ? 'text-rose-500 font-bold' : 'text-slate-400'}`}>
                     {slideForm.title.length}/150
                   </span>
                 </div>
@@ -2111,10 +2245,10 @@ export const AdminDashboard = () => {
                   value={slideForm.title}
                   maxLength={150}
                   onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
-                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-600 transition"
+                  className="w-full bg-slate-50 dark:bg-growNavy-950/70 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-400 dark:placeholder:text-slate-600 transition"
                 />
                 {slideFormErrors.title && (
-                  <p className="text-rose-400 text-xs flex items-center gap-1">
+                  <p className="text-rose-500 text-xs flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.title}
                   </p>
                 )}
@@ -2122,7 +2256,7 @@ export const AdminDashboard = () => {
 
               {/* Destination Link Input */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Clickable Destination Link <span className="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <input
@@ -2130,23 +2264,23 @@ export const AdminDashboard = () => {
                   placeholder="e.g. /courses/fullstack-web-development-bootcamp or https://..."
                   value={slideForm.linkUrl}
                   onChange={(e) => setSlideForm({ ...slideForm, linkUrl: e.target.value })}
-                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-600 transition font-mono text-xs"
+                  className="w-full bg-slate-50 dark:bg-growNavy-950/70 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-400 dark:placeholder:text-slate-600 transition font-mono text-xs"
                 />
                 <p className="text-[11px] text-slate-500">
-                  Use internal paths starting with <code className="text-growBlue-300">/courses/...</code> or external URLs starting with <code className="text-growBlue-300">https://...</code>.
+                  Use internal paths starting with <code className="text-growBlue-600 dark:text-growBlue-300">/courses/...</code> or external URLs starting with <code className="text-growBlue-600 dark:text-growBlue-300">https://...</code>.
                 </p>
                 {slideFormErrors.linkUrl && (
-                  <p className="text-rose-400 text-xs flex items-center gap-1">
+                  <p className="text-rose-500 text-xs flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.linkUrl}
                   </p>
                 )}
               </div>
 
               {/* Active Toggle Checkbox */}
-              <div className="p-3 rounded-xl bg-growNavy-950 border border-slate-800 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-growNavy-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div>
-                  <span className="font-semibold text-white text-xs block">Active Status</span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="font-semibold text-slate-900 dark:text-white text-xs block">Active Status</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     Display this slide in the public homepage carousel immediately upon saving.
                   </span>
                 </div>
@@ -2154,12 +2288,12 @@ export const AdminDashboard = () => {
                   type="checkbox"
                   checked={slideForm.isActive}
                   onChange={(e) => setSlideForm({ ...slideForm, isActive: e.target.checked })}
-                  className="w-4 h-4 rounded text-growBlue-600 bg-growNavy-900 border-slate-700 focus:ring-growBlue-500 cursor-pointer"
+                  className="w-4 h-4 rounded text-growBlue-600 bg-white dark:bg-growNavy-900 border-slate-300 dark:border-slate-700 focus:ring-growBlue-500 cursor-pointer"
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
                 <Button
                   variant="outline"
                   size="sm"
@@ -2186,20 +2320,20 @@ export const AdminDashboard = () => {
       {/* ── DELETE HERO SLIDE CONFIRMATION MODAL ───────────────────── */}
       {slideToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-growNavy-900 border border-slate-700 max-w-md w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4">
-            <div className="flex items-center gap-3 text-rose-400">
+          <div className="bg-white dark:bg-growNavy-900 border border-slate-200 dark:border-slate-700 max-w-md w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3 text-rose-500">
               <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
-                <Trash2 className="w-5 h-5 text-rose-400" />
+                <Trash2 className="w-5 h-5 text-rose-500" />
               </div>
               <div>
-                <h3 className="font-bold text-white text-base">Delete Hero Slide</h3>
-                <span className="text-xs text-slate-400">Permanent Action</span>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">Delete Hero Slide</h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Permanent Action</span>
               </div>
             </div>
 
             {/* Thumbnail Preview in confirmation */}
             {slideToDelete.imageUrl && (
-              <div className="rounded-xl overflow-hidden aspect-video border border-slate-800">
+              <div className="rounded-xl overflow-hidden aspect-video border border-slate-200 dark:border-slate-800 bg-slate-900">
                 <img
                   src={slideToDelete.imageUrl}
                   alt={slideToDelete.title || 'Slide to delete'}
@@ -2208,18 +2342,18 @@ export const AdminDashboard = () => {
               </div>
             )}
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               Are you sure you want to permanently delete this slide?
               {slideToDelete.title && (
-                <span className="block mt-1 font-semibold text-white">"{slideToDelete.title}"</span>
+                <span className="block mt-1 font-semibold text-slate-900 dark:text-white">"{slideToDelete.title}"</span>
               )}
             </p>
 
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs">
               This slide will be removed from the homepage carousel and its image will be safely deleted from Cloudinary.
             </div>
 
-            <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-800">
+            <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
               <Button
                 variant="outline"
                 size="sm"

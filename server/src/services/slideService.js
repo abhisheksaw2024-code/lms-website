@@ -43,9 +43,29 @@ async function checkDatabaseAvailability() {
     isPrismaSlideAvailable = true;
     return true;
   } catch (err) {
-    // Do NOT cache false permanently — allow recheck on subsequent requests
-    isPrismaSlideAvailable = null;
-    return false;
+    // Attempt idempotent schema creation if table was not migrated
+    try {
+      await prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "hero_slides" (
+          "id" TEXT NOT NULL PRIMARY KEY,
+          "imageUrl" TEXT NOT NULL,
+          "imagePublicId" TEXT,
+          "title" TEXT,
+          "linkUrl" TEXT,
+          "order" INTEGER NOT NULL DEFAULT 0,
+          "isActive" BOOLEAN NOT NULL DEFAULT true,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS "hero_slides_isActive_order_idx" ON "hero_slides"("isActive", "order");
+      `);
+      isPrismaSlideAvailable = true;
+      return true;
+    } catch (createErr) {
+      // Do NOT cache false permanently — allow recheck on subsequent requests
+      isPrismaSlideAvailable = null;
+      return false;
+    }
   }
 }
 

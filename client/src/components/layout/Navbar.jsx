@@ -20,6 +20,7 @@ import {
   ChevronDown,
   Sun,
   Moon,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -169,18 +170,35 @@ export const Navbar = () => {
                         </Link>
                       )}
                       {isAdmin && (
-                        <Link
-                          to="/admin"
-                          onClick={() => setDesktopMenuOpen(false)}
-                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
-                            isActive('/admin')
-                              ? 'text-growAmber-700 dark:text-growAmber-400 bg-growAmber-50 dark:bg-growAmber-500/15 border border-growAmber-200 dark:border-growAmber-500/30'
-                              : 'text-growAmber-700 dark:text-growAmber-400/90 hover:text-growAmber-800 dark:hover:text-growAmber-300 hover:bg-growAmber-50 dark:hover:bg-growAmber-500/10'
-                          }`}
-                        >
-                          <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
-                          <span>Admin Panel</span>
-                        </Link>
+                        <>
+                          <Link
+                            to="/admin"
+                            onClick={() => setDesktopMenuOpen(false)}
+                            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
+                              isActive('/admin') && !location.search.includes('tab=slides')
+                                ? 'text-growAmber-700 dark:text-growAmber-400 bg-growAmber-50 dark:bg-growAmber-500/15 border border-growAmber-200 dark:border-growAmber-500/30'
+                                : 'text-growAmber-700 dark:text-growAmber-400/90 hover:text-growAmber-800 dark:hover:text-growAmber-300 hover:bg-growAmber-50 dark:hover:bg-growAmber-500/10'
+                            }`}
+                          >
+                            <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
+                            <span>Admin Panel</span>
+                          </Link>
+                          <Link
+                            to="/admin?tab=slides"
+                            onClick={() => setDesktopMenuOpen(false)}
+                            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
+                              location.pathname === '/admin' && location.search.includes('tab=slides')
+                                ? 'text-growBlue-700 dark:text-growBlue-400 bg-growBlue-50 dark:bg-growBlue-500/15 border border-growBlue-200 dark:border-growBlue-500/30 font-bold'
+                                : 'text-slate-700 dark:text-slate-300 hover:text-growBlue-600 dark:hover:text-growBlue-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                            }`}
+                          >
+                            <ImageIcon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
+                            <span className="flex items-center justify-between flex-1">
+                              <span>Hero Slider</span>
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-growBlue-500/10 text-growBlue-600 dark:text-growBlue-300 border border-growBlue-500/20">Studio</span>
+                            </span>
+                          </Link>
+                        </>
                       )}
                     </div>
                   )}
@@ -194,6 +212,16 @@ export const Navbar = () => {
             {/* Desktop Auth Section */}
             {isAuthenticated ? (
               <div className="flex items-center gap-3 pl-2 border-l border-slate-200 dark:border-slate-800">
+                {isAdmin && (
+                  <Link
+                    to="/admin?tab=slides"
+                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-growBlue-50 dark:bg-growBlue-500/10 border border-growBlue-200 dark:border-growBlue-500/25 text-xs font-bold text-growBlue-600 dark:text-growBlue-400 hover:bg-growBlue-100 dark:hover:bg-growBlue-500/20 transition"
+                    title="Hero Slider Management Studio"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Hero Slider</span>
+                  </Link>
+                )}
                 <Link to="/dashboard" className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs hover:border-slate-300 dark:hover:border-slate-700 transition">
                   <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold">
                     {user?.name?.[0]?.toUpperCase() || <User className="w-3.5 h-3.5" />}
@@ -271,14 +299,24 @@ export const Navbar = () => {
             )}
 
             {isAdmin && (
-              <Link
-                to="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growAmber-50 dark:bg-growAmber-500/10 text-growAmber-700 dark:text-growAmber-400 border border-growAmber-200 dark:border-growAmber-500/20"
-              >
-                <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
-                <span>Admin Dashboard</span>
-              </Link>
+              <>
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growAmber-50 dark:bg-growAmber-500/10 text-growAmber-700 dark:text-growAmber-400 border border-growAmber-200 dark:border-growAmber-500/20"
+                >
+                  <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
+                  <span>Admin Dashboard</span>
+                </Link>
+                <Link
+                  to="/admin?tab=slides"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border border-growBlue-200 dark:border-growBlue-500/20"
+                >
+                  <ImageIcon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
+                  <span>Hero Slider Studio</span>
+                </Link>
+              </>
             )}
           </div>
 
