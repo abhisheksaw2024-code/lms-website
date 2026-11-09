@@ -95,104 +95,104 @@ export const About = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1 – Learn */}
-          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+          <Card className="p-6 space-y-4 bg-white dark:bg-growNavy-900/70 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-growBlue-500/10 text-growBlue-400 flex items-center justify-center font-black">
+              <div className="w-10 h-10 rounded-xl bg-growBlue-500/10 text-growBlue-500 dark:text-growBlue-400 flex items-center justify-center font-black">
                 1
               </div>
-              <span className="text-xs font-mono font-bold text-growBlue-400 uppercase tracking-wider">
-                Card 1 – Learn
+              <span className="text-xs font-mono font-bold text-growBlue-500 dark:text-growBlue-400 uppercase tracking-wider">
+                Learn
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Learn Skills That Matter</h3>
-              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Learn Skills That Matter</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
                 Master practical, industry-relevant skills through structured courses, step-by-step tutorials, and easy-to-follow learning resources.
               </p>
             </div>
-            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-3 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Beginner to Advanced Learning</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Excel, Data Analytics & Automation</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Practical Tutorials & Learning Resources</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Job-Ready Skills and Techniques</span>
               </li>
             </ul>
           </Card>
 
           {/* Card 2 – Build */}
-          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+          <Card className="p-6 space-y-4 bg-white dark:bg-growNavy-900/70 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-growAmber-500/10 text-growAmber-400 flex items-center justify-center font-black">
+              <div className="w-10 h-10 rounded-xl bg-growAmber-500/10 text-growAmber-500 dark:text-growAmber-400 flex items-center justify-center font-black">
                 2
               </div>
-              <span className="text-xs font-mono font-bold text-growAmber-400 uppercase tracking-wider">
-                Card 2 – Build
+              <span className="text-xs font-mono font-bold text-growAmber-500 dark:text-growAmber-400 uppercase tracking-wider">
+                Build
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Turn Your Knowledge Into Projects</h3>
-              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Turn Your Knowledge Into Projects</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
                 Don't just learn concepts — apply them. Build practical projects, automated systems, dashboards, templates, and business solutions.
               </p>
             </div>
-            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-3 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Real-World Projects & Case Studies</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Excel Templates & VBA Automation</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>MIS Reports & Interactive Dashboards</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Ready-to-Use Business Solutions</span>
               </li>
             </ul>
           </Card>
 
           {/* Card 3 – Grow */}
-          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+          <Card className="p-6 space-y-4 bg-white dark:bg-growNavy-900/70 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-growGreen-500/10 text-growGreen-400 flex items-center justify-center font-black">
+              <div className="w-10 h-10 rounded-xl bg-growGreen-500/10 text-growGreen-500 dark:text-growGreen-400 flex items-center justify-center font-black">
                 3
               </div>
-              <span className="text-xs font-mono font-bold text-growGreen-400 uppercase tracking-wider">
-                Card 3 – Grow
+              <span className="text-xs font-mono font-bold text-growGreen-500 dark:text-growGreen-400 uppercase tracking-wider">
+                Grow
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Grow Your Career & Opportunities</h3>
-              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Grow Your Career & Opportunities</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
                 Transform your skills into professional opportunities. Improve your productivity, build your portfolio, and discover new ways to earn through your expertise.
               </p>
             </div>
-            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-3 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Career & Skill Development</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Freelancing & Business Opportunities</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Professional Portfolio Development</span>
               </li>
               <li className="flex items-center gap-2">

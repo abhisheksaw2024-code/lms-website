@@ -256,7 +256,45 @@ export const Home = () => {
   return (
     <div className="space-y-24 sm:space-y-32">
       {/* 1. HERO SECTION (DYNAMIC CAROUSEL OR CLEAN FALLBACK) */}
-      {!loadingSlides && slides.length > 0 ? (
+      {loadingSlides ? (
+        <section className="relative pt-8 sm:pt-14 pb-12 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
+                  <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
+                  <span className="text-slate-400">|</span>
+                  <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
+                </div>
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                  Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
+                </h1>
+              </div>
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <Link to="/courses">
+                  <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
+                    Explore All Courses
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="secondary" size="md" icon={ArrowRight}>
+                    Get Started Free
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Skeleton Slider Box */}
+            <div className="w-full h-[280px] sm:h-[400px] md:h-[460px] lg:h-[500px] rounded-3xl bg-slate-200/80 dark:bg-growNavy-900/90 border border-slate-300 dark:border-slate-800 animate-pulse flex items-center justify-center">
+              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs">
+                <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
+                <span>Loading Hero Slider...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : slides.length > 0 ? (
         <section className="relative pt-8 sm:pt-14 pb-12 overflow-hidden">
           {/* Ambient Glow Effects */}
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[380px] bg-gradient-to-tr from-growBlue-600/20 via-growGreen-500/15 to-transparent blur-[140px] pointer-events-none rounded-full" />
@@ -265,13 +303,13 @@ export const Home = () => {
             {/* Top Headline & Quick Exploration Bar */}
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-growNavy-900 border border-slate-800 text-xs font-semibold text-slate-300 shadow-md">
-                  <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
-                  <span className="text-white">Learn • Build • Grow</span>
-                  <span className="text-slate-600">|</span>
-                  <span className="text-growBlue-400">Next-Gen LMS</span>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
+                  <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
+                  <span className="text-slate-400">|</span>
+                  <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
                 </div>
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                   Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
                 </h1>
               </div>
@@ -291,17 +329,16 @@ export const Home = () => {
               </div>
             </div>
 
-            {/* The Responsive Carousel Container */}
+            {/* The Responsive Carousel Container with Guaranteed Dimensions */}
             <div
-              className="relative rounded-3xl overflow-hidden border border-slate-800 bg-growNavy-900/90 shadow-2xl group"
+              className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-growNavy-900/90 shadow-2xl group min-h-[280px] sm:min-h-[400px] md:min-h-[460px] lg:min-h-[500px]"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onTouchStart={onTouchStart}
               onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
             >
-              {/* Aspect Ratio Box: 16:9 on mobile, 21:9 on desktop */}
-              <div className="relative w-full aspect-[16/9] md:aspect-[21/9]">
+              <div className="relative w-full h-[280px] sm:h-[400px] md:h-[460px] lg:h-[500px]">
                 {slides.map((slide, index) => {
                   const isCurrent = index === currentSlideIndex;
                   return (
@@ -323,10 +360,10 @@ export const Home = () => {
                   <button
                     type="button"
                     onClick={handlePrevSlide}
-                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-growNavy-950/70 hover:bg-growNavy-950 border border-slate-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
                     aria-label="Previous slide"
                   >
-                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-800 dark:text-white" />
                   </button>
                 )}
 
@@ -335,25 +372,25 @@ export const Home = () => {
                   <button
                     type="button"
                     onClick={handleNextSlide}
-                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-growNavy-950/70 hover:bg-growNavy-950 border border-slate-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
                     aria-label="Next slide"
                   >
-                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-slate-800 dark:text-white" />
                   </button>
                 )}
 
                 {/* Clickable Indicator Dots */}
                 {slides.length > 1 && (
-                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10">
+                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1.5 rounded-full bg-black/55 dark:bg-black/60 backdrop-blur-md border border-white/20 shadow-lg">
                     {slides.map((_, idx) => (
                       <button
                         key={idx}
                         type="button"
                         onClick={(e) => handleDotClick(idx, e)}
-                        className={`transition-all duration-300 rounded-full h-2 ${
+                        className={`transition-all duration-300 rounded-full h-2.5 cursor-pointer ${
                           idx === currentSlideIndex
-                            ? 'w-7 bg-growBlue-400 shadow-md shadow-growBlue-500/50'
-                            : 'w-2 bg-white/40 hover:bg-white/80'
+                            ? 'w-8 bg-growBlue-400 shadow-md shadow-growBlue-500/50'
+                            : 'w-2.5 bg-white/50 hover:bg-white/90'
                         }`}
                         aria-label={`Go to slide ${idx + 1}`}
                       />
@@ -364,18 +401,18 @@ export const Home = () => {
             </div>
 
             {/* Trust Metrics Bar */}
-            <div className="pt-2 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-800/80">
+            <div className="pt-2 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-white">100%</div>
-                <div className="text-xs text-slate-400 mt-0.5">Project-Based</div>
+                <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">100%</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-growBlue-400">HD+</div>
-                <div className="text-xs text-slate-400 mt-0.5">Stream Quality</div>
+                <div className="text-xl sm:text-2xl font-extrabold text-growBlue-500 dark:text-growBlue-400">HD+</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stream Quality</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-growGreen-400">Lifetime</div>
-                <div className="text-xs text-slate-400 mt-0.5">Course Access</div>
+                <div className="text-xl sm:text-2xl font-extrabold text-growGreen-500 dark:text-growGreen-400">Lifetime</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Course Access</div>
               </div>
             </div>
           </div>
@@ -390,14 +427,14 @@ export const Home = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
               {/* Left Column: Headlines & CTA */}
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-growNavy-900 border border-slate-800 text-xs font-semibold text-slate-300 shadow-md">
-                  <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
-                  <span className="text-white">Learn • Build • Grow</span>
-                  <span className="text-slate-600">|</span>
-                  <span className="text-growBlue-400">Next-Gen LMS</span>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
+                  <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
+                  <span className="text-slate-400">|</span>
+                  <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12]">
                   Master In-Demand <br className="hidden sm:inline" />
                   <span className="text-transparent bg-clip-text bg-brand-gradient">
                     Technical Skills
@@ -405,7 +442,7 @@ export const Home = () => {
                   Through Action.
                 </h1>
 
-                <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                   Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
                 </p>
 
@@ -424,18 +461,18 @@ export const Home = () => {
                 </div>
 
                 {/* Trust Metrics */}
-                <div className="pt-8 border-t border-slate-800/80 grid grid-cols-3 gap-4 text-center lg:text-left">
+                <div className="pt-8 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-3 gap-4 text-center lg:text-left">
                   <div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-white">100%</div>
-                    <div className="text-xs text-slate-400 mt-0.5">Project-Based</div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
                   </div>
                   <div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-growBlue-400">HD+</div>
-                    <div className="text-xs text-slate-400 mt-0.5">Stream Quality</div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-growBlue-500 dark:text-growBlue-400">HD+</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stream Quality</div>
                   </div>
                   <div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-growGreen-400">Lifetime</div>
-                    <div className="text-xs text-slate-400 mt-0.5">Course Access</div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-growGreen-500 dark:text-growGreen-400">Lifetime</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Course Access</div>
                   </div>
                 </div>
               </div>
@@ -443,11 +480,11 @@ export const Home = () => {
               {/* Right Column: Hero Visual Card (Dynamic from real course data) */}
               <div className="lg:col-span-5 relative">
                 <div className="relative mx-auto max-w-md lg:max-w-none">
-                  <div className="relative rounded-3xl bg-growNavy-900/90 border border-slate-700/80 p-6 shadow-2xl backdrop-blur-xl">
+                  <div className="relative rounded-3xl bg-white dark:bg-growNavy-900/90 border border-slate-200 dark:border-slate-700/80 p-6 shadow-2xl backdrop-blur-xl">
                     {courses.length > 0 ? (
                       <>
                         {/* Card Header */}
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                        <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
                           <div className="flex items-center gap-3">
                             <img 
                               src="/logo.png" 
@@ -455,8 +492,8 @@ export const Home = () => {
                               className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
                             />
                             <div>
-                              <div className="text-sm font-bold text-white line-clamp-1">{courses[0].title}</div>
-                              <div className="text-xs text-growGreen-400 flex items-center gap-1">
+                              <div className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">{courses[0].title}</div>
+                              <div className="text-xs text-growGreen-500 dark:text-growGreen-400 flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400" />
                                 {courses[0].category || 'Featured Curriculum'}
                               </div>
@@ -470,7 +507,7 @@ export const Home = () => {
                         {/* Course Visual Card */}
                         <Link 
                           to={`/courses/${courses[0].slug}`}
-                          className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group block"
+                          className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-slate-900 to-growNavy-950 dark:from-growNavy-950 dark:to-growBlue-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group block"
                         >
                           {courses[0].thumbnail && (
                             <img 
@@ -492,15 +529,15 @@ export const Home = () => {
                         </Link>
 
                         {/* Real Pricing & Action Details */}
-                        <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
+                        <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-growNavy-950/80 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
                           <div>
-                            <div className="text-xs text-slate-400">One-Time Enrollment</div>
+                            <div className="text-xs text-slate-500 dark:text-slate-400">One-Time Enrollment</div>
                             <div className="flex items-baseline gap-2">
-                              <span className="text-lg font-black text-white">
+                              <span className="text-lg font-black text-slate-900 dark:text-white">
                                 ₹{courses[0].discountedPrice || courses[0].price}
                               </span>
                               {courses[0].discountedPrice && courses[0].price > courses[0].discountedPrice && (
-                                <span className="text-xs text-slate-500 line-through">
+                                <span className="text-xs text-slate-400 dark:text-slate-500 line-through">
                                   ₹{courses[0].price}
                                 </span>
                               )}
@@ -515,18 +552,18 @@ export const Home = () => {
                       </>
                     ) : (
                       <>
-                        <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
                           <img 
                             src="/logo.png" 
                             alt="Growfinty Logo" 
                             className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
                           />
                           <div>
-                            <div className="text-sm font-bold text-white">Growfinty Learning Room</div>
-                            <div className="text-xs text-growBlue-400">Project-Based Engineering Platform</div>
+                            <div className="text-sm font-bold text-slate-900 dark:text-white">Growfinty Learning Room</div>
+                            <div className="text-xs text-growBlue-500 dark:text-growBlue-400">Project-Based Engineering Platform</div>
                           </div>
                         </div>
-                        <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                        <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-slate-900 to-growNavy-950 dark:from-growNavy-950 dark:to-growBlue-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-6 text-center">
                           <Compass className="w-10 h-10 text-growBlue-400 mb-2" />
                           <span className="text-xs font-semibold text-white">
                             Professional Technical Curriculums
@@ -535,7 +572,7 @@ export const Home = () => {
                             Learn through action with real-world software projects
                           </span>
                         </div>
-                        <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 text-center">
+                        <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-growNavy-950/80 border border-slate-200 dark:border-slate-800/80 text-center">
                           <Link to="/courses">
                             <Button variant="outline" size="sm" className="w-full justify-center" icon={Compass}>
                               Explore Available Courses
@@ -566,102 +603,102 @@ export const Home = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Card 1 – Learn */}
-          <Card className="border-t-4 border-t-growBlue-500 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-400">
+          <Card className="border-t-4 border-t-growBlue-500 space-y-4 bg-white dark:bg-growNavy-900/90 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+            <div className="w-12 h-12 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-500 dark:text-growBlue-400">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-xs font-mono font-bold text-growBlue-400 uppercase tracking-wider block mb-1">
-                Card 1 – Learn
+              <span className="text-xs font-mono font-bold text-growBlue-500 dark:text-growBlue-400 uppercase tracking-wider block mb-1">
+                Learn
               </span>
-              <h3 className="text-xl font-bold text-white">Learn Skills That Matter</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Learn Skills That Matter</h3>
             </div>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
               Master practical, industry-relevant skills through structured courses, step-by-step tutorials, and easy-to-follow learning resources.
             </p>
-            <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Beginner to Advanced Learning</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Excel, Data Analytics & Automation</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Practical Tutorials & Learning Resources</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400 flex-shrink-0" />
                 <span>Job-Ready Skills and Techniques</span>
               </li>
             </ul>
           </Card>
 
           {/* Card 2 – Build */}
-          <Card className="border-t-4 border-t-growAmber-500 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-growAmber-500/10 border border-growAmber-500/30 flex items-center justify-center text-growAmber-400">
+          <Card className="border-t-4 border-t-growAmber-500 space-y-4 bg-white dark:bg-growNavy-900/90 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+            <div className="w-12 h-12 rounded-xl bg-growAmber-500/10 border border-growAmber-500/30 flex items-center justify-center text-growAmber-500 dark:text-growAmber-400">
               <Layers className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-xs font-mono font-bold text-growAmber-400 uppercase tracking-wider block mb-1">
-                Card 2 – Build
+              <span className="text-xs font-mono font-bold text-growAmber-500 dark:text-growAmber-400 uppercase tracking-wider block mb-1">
+                Build
               </span>
-              <h3 className="text-xl font-bold text-white">Turn Your Knowledge Into Projects</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Turn Your Knowledge Into Projects</h3>
             </div>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
               Don't just learn concepts — apply them. Build practical projects, automated systems, dashboards, templates, and business solutions.
             </p>
-            <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Real-World Projects & Case Studies</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Excel Templates & VBA Automation</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>MIS Reports & Interactive Dashboards</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-500 dark:text-growAmber-400 flex-shrink-0" />
                 <span>Ready-to-Use Business Solutions</span>
               </li>
             </ul>
           </Card>
 
           {/* Card 3 – Grow */}
-          <Card className="border-t-4 border-t-growGreen-500 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-growGreen-500/10 border border-growGreen-500/30 flex items-center justify-center text-growGreen-400">
+          <Card className="border-t-4 border-t-growGreen-500 space-y-4 bg-white dark:bg-growNavy-900/90 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+            <div className="w-12 h-12 rounded-xl bg-growGreen-500/10 border border-growGreen-500/30 flex items-center justify-center text-growGreen-500 dark:text-growGreen-400">
               <Rocket className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-xs font-mono font-bold text-growGreen-400 uppercase tracking-wider block mb-1">
-                Card 3 – Grow
+              <span className="text-xs font-mono font-bold text-growGreen-500 dark:text-growGreen-400 uppercase tracking-wider block mb-1">
+                Grow
               </span>
-              <h3 className="text-xl font-bold text-white">Grow Your Career & Opportunities</h3>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Grow Your Career & Opportunities</h3>
             </div>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
               Transform your skills into professional opportunities. Improve your productivity, build your portfolio, and discover new ways to earn through your expertise.
             </p>
-            <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
+            <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Career & Skill Development</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Freelancing & Business Opportunities</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Professional Portfolio Development</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-500 dark:text-growGreen-400 flex-shrink-0" />
                 <span>Resources for Continuous Growth</span>
               </li>
             </ul>
@@ -781,46 +818,46 @@ export const Home = () => {
 
       {/* 5. WHY CHOOSE GROWFINTY */}
       <section id="why-us" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-b from-growNavy-900 to-growNavy-950 border border-slate-800 p-8 sm:p-14 relative overflow-hidden">
+        <div className="rounded-3xl bg-slate-50 dark:bg-gradient-to-b dark:from-growNavy-900 dark:to-growNavy-950 border border-slate-200 dark:border-slate-800 p-8 sm:p-14 relative overflow-hidden shadow-sm dark:shadow-none">
           <div className="max-w-3xl space-y-4 mb-12">
             <Badge variant="brand">Built for Practical Success</Badge>
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
               Why Choose Growfinty For Your Growth?
             </h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
               We focus on practical knowledge, real-world applications, and valuable resources that help you move beyond learning and achieve measurable results.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
-              <Clock className="w-6 h-6 text-growBlue-400" />
-              <h4 className="font-bold text-white text-base">Learn at Your Own Pace</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+            <div className="space-y-2 p-5 rounded-2xl bg-white dark:bg-growNavy-950/60 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
+              <Clock className="w-6 h-6 text-growBlue-500 dark:text-growBlue-400" />
+              <h4 className="font-bold text-slate-900 dark:text-white text-base">Learn at Your Own Pace</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Access learning materials whenever you need them. Develop new skills with flexible, structured resources designed for different experience levels.
               </p>
             </div>
 
-            <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
-              <Terminal className="w-6 h-6 text-growGreen-400" />
-              <h4 className="font-bold text-white text-base">Practical Industry Knowledge</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+            <div className="space-y-2 p-5 rounded-2xl bg-white dark:bg-growNavy-950/60 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
+              <Terminal className="w-6 h-6 text-growGreen-500 dark:text-growGreen-400" />
+              <h4 className="font-bold text-slate-900 dark:text-white text-base">Practical Industry Knowledge</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Learn tools and techniques used in real workplaces, including Microsoft Excel, VBA, Data Analytics, MIS Reporting, and Business Automation.
               </p>
             </div>
 
-            <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
-              <Sparkles className="w-6 h-6 text-growAmber-400" />
-              <h4 className="font-bold text-white text-base">Ready-to-Use Projects & Resources</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+            <div className="space-y-2 p-5 rounded-2xl bg-white dark:bg-growNavy-950/60 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
+              <Sparkles className="w-6 h-6 text-growAmber-500 dark:text-growAmber-400" />
+              <h4 className="font-bold text-slate-900 dark:text-white text-base">Ready-to-Use Projects & Resources</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Explore practical templates, business tools, dashboards, project files, and resources that help you save time and work smarter.
               </p>
             </div>
 
-            <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
-              <ShieldCheck className="w-6 h-6 text-sky-400" />
-              <h4 className="font-bold text-white text-base">Skills That Create Opportunities</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+            <div className="space-y-2 p-5 rounded-2xl bg-white dark:bg-growNavy-950/60 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
+              <ShieldCheck className="w-6 h-6 text-sky-500 dark:text-sky-400" />
+              <h4 className="font-bold text-slate-900 dark:text-white text-base">Skills That Create Opportunities</h4>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Develop professional capabilities, improve your productivity, strengthen your portfolio, and prepare yourself for new career and business opportunities.
               </p>
             </div>
@@ -832,10 +869,10 @@ export const Home = () => {
       <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center space-y-3 mb-12">
           <Badge variant="primary">Got Questions?</Badge>
-          <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             Frequently Asked Questions
           </h2>
-          <p className="text-slate-400 text-sm">
+          <p className="text-slate-600 dark:text-slate-400 text-sm">
             Everything you need to know about our courses, access, and certifications.
           </p>
         </div>
@@ -846,19 +883,19 @@ export const Home = () => {
             return (
               <div 
                 key={idx}
-                className="rounded-2xl bg-growNavy-900/80 border border-slate-800 overflow-hidden transition-all duration-200"
+                className="rounded-2xl bg-white dark:bg-growNavy-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none overflow-hidden transition-all duration-200"
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  className="w-full px-6 py-4.5 flex items-center justify-between text-left focus:outline-none"
+                  className="w-full px-6 py-4.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-growNavy-900/60 transition-colors focus:outline-none"
                 >
-                  <span className="font-bold text-sm sm:text-base text-white">
+                  <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
                     {faq.question}
                   </span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-growBlue-400' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-growBlue-500 dark:text-growBlue-400' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/50">
+                  <div className="px-6 pb-5 pt-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/50 bg-slate-50/50 dark:bg-transparent">
                     {faq.answer}
                   </div>
                 )}
