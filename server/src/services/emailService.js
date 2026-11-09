@@ -293,7 +293,7 @@ export const emailService = {
    * @returns {Promise<{ sent: boolean, simulated: boolean, message: string, id?: string }>}
    */
   async sendContactInquiryEmail({ name, email, subject, message, ip }) {
-    const adminEmail = ENV.ADMIN_EMAIL || 'support@growfinty.com';
+    const adminEmail = ENV.ADMIN_EMAIL || 'abhisheksaw2024@gmail.com';
     const configured = this.isConfigured();
 
     if (!configured) {

@@ -10,7 +10,7 @@ export const CONTACT_CONFIG = {
     DISPLAY_PHONE: '+91 62056 79891',
     TOOLTIP: 'Need help? Chat with us'
   },
-  SUPPORT_EMAIL: 'support@growfinty.com',
+  SUPPORT_EMAIL: 'abhisheksaw2024@gmail.com',
   COMPANY_NAME: 'Growfinty Resource',
   COMPANY_LEGAL_NAME: 'Growfinty Resource Private Limited',
   COMPANY_LOCATION: 'India'

@@ -33,5 +33,10 @@ export const ENV = {
   // Resend / Transactional Email Configurations
   RESEND_API_KEY: (process.env.RESEND_API_KEY || '').trim(),
   EMAIL_FROM: process.env.EMAIL_FROM || 'Growfinty <onboarding@resend.dev>',
-  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'support@growfinty.com'
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || 'abhisheksaw2024@gmail.com',
+
+  // Cloudinary Configurations (Homepage Slider & Media Storage)
+  CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+  CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || '').trim(),
+  CLOUDINARY_API_SECRET: (process.env.CLOUDINARY_API_SECRET || '').trim()
 };

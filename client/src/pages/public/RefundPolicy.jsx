@@ -97,7 +97,7 @@ export const RefundPolicy = () => {
             <p>5. Brief reason for your refund request</p>
           </div>
           <p>
-            Send the above details to: <strong className="text-growBlue-400 font-mono">support@growfinty.com</strong>. Our team will review your account metrics and respond within 24 to 48 business hours.
+            Send the above details to: <strong className="text-growBlue-400 font-mono">abhisheksaw2024@gmail.com</strong>. Our team will review your account metrics and respond within 24 to 48 business hours.
           </p>
         </section>
 

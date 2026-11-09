@@ -94,34 +94,112 @@ export const About = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="p-6 space-y-3 bg-growNavy-900/70 border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-growBlue-500/10 text-growBlue-400 flex items-center justify-center font-black">
-              1
+          {/* Card 1 – Learn */}
+          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-growBlue-500/10 text-growBlue-400 flex items-center justify-center font-black">
+                1
+              </div>
+              <span className="text-xs font-mono font-bold text-growBlue-400 uppercase tracking-wider">
+                Card 1 – Learn
+              </span>
             </div>
-            <h3 className="text-lg font-bold text-white">1. Learn (The Foundation)</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Concise, high-definition video walkthroughs that explain core architectural concepts, protocols, and relational data modeling without overwhelming jargon.
-            </p>
+            <div>
+              <h3 className="text-lg font-bold text-white">Learn Skills That Matter</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+                Master practical, industry-relevant skills through structured courses, step-by-step tutorials, and easy-to-follow learning resources.
+              </p>
+            </div>
+            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Beginner to Advanced Learning</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Excel, Data Analytics & Automation</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Practical Tutorials & Learning Resources</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Job-Ready Skills and Techniques</span>
+              </li>
+            </ul>
           </Card>
 
-          <Card className="p-6 space-y-3 bg-growNavy-900/70 border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-growAmber-500/10 text-growAmber-400 flex items-center justify-center font-black">
-              2
+          {/* Card 2 – Build */}
+          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-growAmber-500/10 text-growAmber-400 flex items-center justify-center font-black">
+                2
+              </div>
+              <span className="text-xs font-mono font-bold text-growAmber-400 uppercase tracking-wider">
+                Card 2 – Build
+              </span>
             </div>
-            <h3 className="text-lg font-bold text-white">2. Build (The Action)</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Every concept is paired with immediate code implementation. You build real-world SaaS platforms, secure authentication systems, and database migrations.
-            </p>
+            <div>
+              <h3 className="text-lg font-bold text-white">Turn Your Knowledge Into Projects</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+                Don't just learn concepts — apply them. Build practical projects, automated systems, dashboards, templates, and business solutions.
+              </p>
+            </div>
+            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Real-World Projects & Case Studies</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Excel Templates & VBA Automation</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>MIS Reports & Interactive Dashboards</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Ready-to-Use Business Solutions</span>
+              </li>
+            </ul>
           </Card>
 
-          <Card className="p-6 space-y-3 bg-growNavy-900/70 border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-growGreen-500/10 text-growGreen-400 flex items-center justify-center font-black">
-              3
+          {/* Card 3 – Grow */}
+          <Card className="p-6 space-y-4 bg-growNavy-900/70 border border-slate-800">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-growGreen-500/10 text-growGreen-400 flex items-center justify-center font-black">
+                3
+              </div>
+              <span className="text-xs font-mono font-bold text-growGreen-400 uppercase tracking-wider">
+                Card 3 – Grow
+              </span>
             </div>
-            <h3 className="text-lg font-bold text-white">3. Grow (The Outcome)</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Validate your work with verifiable completion credentials, GitHub-ready codebases, and the practical confidence needed to excel in engineering roles.
-            </p>
+            <div>
+              <h3 className="text-lg font-bold text-white">Grow Your Career & Opportunities</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mt-2">
+                Transform your skills into professional opportunities. Improve your productivity, build your portfolio, and discover new ways to earn through your expertise.
+              </p>
+            </div>
+            <ul className="space-y-2 text-xs text-slate-300 pt-3 border-t border-slate-800">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Career & Skill Development</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Freelancing & Business Opportunities</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Professional Portfolio Development</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Resources for Continuous Growth</span>
+              </li>
+            </ul>
           </Card>
         </div>
       </section>
@@ -149,7 +227,7 @@ export const About = () => {
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
             <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Official Support Email</span>
             <p className="font-semibold text-growBlue-400">
-              <a href="mailto:support@growfinty.com" className="hover:underline">support@growfinty.com</a>
+              <a href="mailto:abhisheksaw2024@gmail.com" className="hover:underline">abhisheksaw2024@gmail.com</a>
             </p>
           </div>
         </div>

@@ -2,8 +2,194 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Semantic CSS tokens for Light / Dark themes ──────────────────────────── */
+:root {
+  /* Surfaces */
+  --surface-page:    #f8fafc;   /* slate-50 */
+  --surface-card:    #ffffff;
+  --surface-input:   #f8fafc;   /* slate-50 */
+  --surface-raised:  #f1f5f9;   /* slate-100 */
+
+  /* Borders */
+  --border-default:  #e2e8f0;   /* slate-200 */
+  --border-subtle:   #cbd5e1;   /* slate-300 */
+
+  /* Text */
+  --text-primary:   #0f172a;   /* slate-900 */
+  --text-secondary: #334155;   /* slate-700 */
+  --text-muted:     #64748b;   /* slate-500 */
+}
+
+.dark {
+  /* Surfaces */
+  --surface-page:   #070D18;   /* growNavy-950 */
+  --surface-card:   #0B1528;   /* growNavy-900 */
+  --surface-input:  rgba(7, 13, 24, 0.70);
+  --surface-raised: #112240;   /* growNavy-800 */
+
+  /* Borders */
+  --border-default: rgb(30 41 59 / 0.8);  /* slate-800/80 */
+  --border-subtle:  rgb(30 41 59 / 1);
+
+  /* Text */
+  --text-primary:   #f1f5f9;   /* slate-100 */
+  --text-secondary: #94a3b8;   /* slate-400 */
+  --text-muted:     #64748b;   /* slate-500 */
+}
+
+/* ── Global Base ─────────────────────────────────────────────────────────────*/
+html {
+  scroll-behavior: smooth;
+  font-family: "Times New Roman", Times, serif;
+}
+
+body, button, input, textarea, select, h1, h2, h3, h4, h5, h6, p, span, a, div, table, th, td, label {
+  font-family: "Times New Roman", Times, serif;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
+  font-family: "Times New Roman", Times, serif;
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* ── Scrollbar Styling ───────────────────────────────────────────────────────*/
+.dark ::-webkit-scrollbar { width: 6px; height: 6px; }
+.dark ::-webkit-scrollbar-track { background: transparent; }
+.dark ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+/* ── Light Theme Adaptations (Applied when .dark is NOT present) ───────────────*/
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html:not(.dark) body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Surfaces */
+html:not(.dark) .bg-growNavy-950 {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-growNavy-950\/95,
+html:not(.dark) .bg-growNavy-950\/90,
+html:not(.dark) .bg-growNavy-950\/85,
+html:not(.dark) .bg-growNavy-950\/80,
+html:not(.dark) .bg-growNavy-950\/70,
+html:not(.dark) .bg-growNavy-950\/60 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+html:not(.dark) .bg-growNavy-900 {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-growNavy-900\/90,
+html:not(.dark) .bg-growNavy-900\/80,
+html:not(.dark) .bg-growNavy-900\/70,
+html:not(.dark) .bg-growNavy-900\/60,
+html:not(.dark) .bg-growNavy-900\/40 {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-growNavy-800 {
+  background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) .bg-growNavy-700 {
+  background-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-950 {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-slate-800,
+html:not(.dark) .bg-slate-800\/80,
+html:not(.dark) .bg-slate-800\/60,
+html:not(.dark) .bg-slate-800\/50,
+html:not(.dark) .bg-slate-800\/40 {
+  background-color: #f1f5f9 !important;
+}
+
+/* Borders */
+html:not(.dark) .border-slate-800,
+html:not(.dark) .border-slate-800\/80,
+html:not(.dark) .border-slate-800\/90,
+html:not(.dark) .border-slate-800\/50 {
+  border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .border-slate-700,
+html:not(.dark) .border-slate-700\/80,
+html:not(.dark) .border-slate-700\/60 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Typography Contrast in Light Mode */
+html:not(.dark) .text-slate-200,
+html:not(.dark) .text-slate-300 {
+  color: #334155 !important; /* slate-700 */
+}
+
+html:not(.dark) .text-slate-400 {
+  color: #64748b !important; /* slate-500 */
+}
+
+/* Headings and generic white text become slate-900 in light mode,
+   EXCEPT for buttons, solid badges, colored tags, and hero slide photo captions */
+html:not(.dark) h1.text-white:not(.hero-slide-caption *),
+html:not(.dark) h2.text-white:not(.hero-slide-caption *),
+html:not(.dark) h3.text-white:not(.hero-slide-caption *),
+html:not(.dark) h4.text-white:not(.hero-slide-caption *),
+html:not(.dark) h5.text-white:not(.hero-slide-caption *),
+html:not(.dark) h6.text-white:not(.hero-slide-caption *),
+html:not(.dark) p.text-white:not(.hero-slide-caption *),
+html:not(.dark) label.text-white:not(.hero-slide-caption *),
+html:not(.dark) th.text-white:not(.hero-slide-caption *),
+html:not(.dark) td.text-white:not(.hero-slide-caption *),
+html:not(.dark) div.text-white:not([class*="bg-gradient"]):not([class*="bg-grow"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not(button *):not([class*="badge"]):not(.hero-slide-caption *),
+html:not(.dark) span.text-white:not([class*="bg-gradient"]):not([class*="bg-grow"]):not([class*="bg-emerald"]):not([class*="bg-rose"]):not(button *):not([class*="badge"]):not(.hero-slide-caption *) {
+  color: #0f172a !important;
+}
+
+/* Form controls in Light Mode */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Subtle card shadow in Light Mode */
+html:not(.dark) .rounded-2xl.border,
+html:not(.dark) .rounded-3xl.border {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+
+/* ── Theme-token utility classes ─────────────────────────────────────────────*/
+@layer utilities {
+  .bg-surface-page   { background-color: var(--surface-page); }
+  .bg-surface-card   { background-color: var(--surface-card); }
+  .bg-surface-input  { background-color: var(--surface-input); }
+  .bg-surface-raised { background-color: var(--surface-raised); }
+
+  .border-surface    { border-color: var(--border-default); }
+
+  .text-primary      { color: var(--text-primary); }
+  .text-secondary    { color: var(--text-secondary); }
+  .text-t-muted      { color: var(--text-muted); }
+}

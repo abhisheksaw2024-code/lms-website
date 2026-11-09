@@ -107,7 +107,7 @@ export const Privacy = () => {
           </p>
           <div className="p-4 rounded-xl bg-growNavy-950 border border-slate-800 text-xs font-mono space-y-1">
             <p className="text-slate-300">Entity: <strong className="text-white">Growfinty Resource</strong></p>
-            <p className="text-slate-300">Privacy Inquiries: <strong className="text-growBlue-400">support@growfinty.com</strong></p>
+            <p className="text-slate-300">Privacy Inquiries: <strong className="text-growBlue-400">abhisheksaw2024@gmail.com</strong></p>
             <p className="text-slate-300">Physical Address: <strong className="text-white">India</strong></p>
           </div>
         </section>

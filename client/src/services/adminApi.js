@@ -143,5 +143,63 @@ export const adminApi = {
   async reorderLessons(moduleId, lessonIds) {
     const response = await api.patch(`/admin/modules/${moduleId}/lessons/reorder`, { lessonIds });
     return response.data;
+  },
+
+  /**
+   * ── HERO SLIDER (HOMEPAGE CAROUSEL) ─────────────────────────────
+   */
+
+  /**
+   * Fetch all hero slides (active and inactive) for admin management
+   */
+  async getSlides() {
+    const response = await api.get('/admin/slides');
+    return response.data;
+  },
+
+  /**
+   * Create a new hero slide (supports FormData for image upload or JSON)
+   */
+  async createSlide(data) {
+    const isFormData = data instanceof FormData;
+    const response = await api.post('/admin/slides', data, {
+      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined
+    });
+    return response.data;
+  },
+
+  /**
+   * Update an existing hero slide (supports FormData for replacement or JSON)
+   */
+  async updateSlide(slideId, data) {
+    const isFormData = data instanceof FormData;
+    const response = await api.put(`/admin/slides/${slideId}`, data, {
+      headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined
+    });
+    return response.data;
+  },
+
+  /**
+   * Toggle a slide's active / inactive visibility status
+   */
+  async toggleSlideStatus(slideId) {
+    const response = await api.patch(`/admin/slides/${slideId}/status`);
+    return response.data;
+  },
+
+  /**
+   * Reorder slides by ordered array of slide IDs
+   */
+  async reorderSlides(slideIds) {
+    const response = await api.patch('/admin/slides/reorder', { slideIds });
+    return response.data;
+  },
+
+  /**
+   * Delete a hero slide and remove its Cloudinary image
+   */
+  async deleteSlide(slideId) {
+    const response = await api.delete(`/admin/slides/${slideId}`);
+    return response.data;
   }
 };

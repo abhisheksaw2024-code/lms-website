@@ -29,7 +29,14 @@ import {
   ChevronDown,
   ChevronUp,
   Save,
-  Clock
+  Clock,
+  Image as ImageIcon,
+  Sliders,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Link as LinkIcon,
+  UploadCloud
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -101,6 +108,27 @@ export const AdminDashboard = () => {
   });
   const [savingLesson, setSavingLesson] = useState(false);
 
+  // ── HERO SLIDER (HOMEPAGE CAROUSEL) STATE ────────────────────────
+  const [slides, setSlides] = useState([]);
+  const [loadingSlides, setLoadingSlides] = useState(false);
+  const [isSlideModalOpen, setIsSlideModalOpen] = useState(false);
+  const [editingSlide, setEditingSlide] = useState(null); // slide object or null
+  const [slideToDelete, setSlideToDelete] = useState(null);
+  const [deletingSlide, setDeletingSlide] = useState(false);
+  const [savingSlide, setSavingSlide] = useState(false);
+  const [reorderingSlideId, setReorderingSlideId] = useState(null);
+
+  const initialSlideForm = {
+    title: '',
+    linkUrl: '',
+    isActive: true,
+    imageFile: null,
+    imageUrl: '',
+    imagePreview: ''
+  };
+  const [slideForm, setSlideForm] = useState(initialSlideForm);
+  const [slideFormErrors, setSlideFormErrors] = useState({});
+
   const showNotification = (msg) => {
     setNotification(msg);
     setTimeout(() => setNotification(''), 4500);
@@ -114,22 +142,228 @@ export const AdminDashboard = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [statsData, usersData, coursesData, purchasesData] = await Promise.all([
+      const [statsData, usersData, coursesData, purchasesData, slidesData] = await Promise.all([
         adminApi.getDashboard(),
         adminApi.getUsers({ search: userSearch }),
         adminApi.getAllCourses(),
-        adminApi.getPurchases({ search: purchaseSearch })
+        adminApi.getPurchases({ search: purchaseSearch }),
+        adminApi.getSlides().catch(() => ({ success: false, slides: [] }))
       ]);
 
       if (statsData.success) setStats(statsData.stats);
       if (usersData.success) setUsers(usersData.users);
       if (coursesData.success) setCourses(coursesData.courses);
       if (purchasesData.success) setPurchases(purchasesData.purchases);
+      if (slidesData?.success && Array.isArray(slidesData.slides)) setSlides(slidesData.slides);
     } catch (err) {
       console.error('Failed to load admin data:', err);
       showError('Failed to load admin data.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadSlides = async () => {
+    setLoadingSlides(true);
+    try {
+      const data = await adminApi.getSlides();
+      if (data.success && Array.isArray(data.slides)) {
+        setSlides(data.slides);
+      }
+    } catch (err) {
+      console.error('Failed to load slides:', err);
+      showError('Failed to refresh hero slides.');
+    } finally {
+      setLoadingSlides(false);
+    }
+  };
+
+  const openAddSlideModal = () => {
+    setEditingSlide(null);
+    setSlideForm(initialSlideForm);
+    setSlideFormErrors({});
+    setIsSlideModalOpen(true);
+  };
+
+  const openEditSlideModal = (slide) => {
+    setEditingSlide(slide);
+    setSlideForm({
+      title: slide.title || '',
+      linkUrl: slide.linkUrl || '',
+      isActive: slide.isActive !== false,
+      imageFile: null,
+      imageUrl: slide.imageUrl || '',
+      imagePreview: slide.imageUrl || ''
+    });
+    setSlideFormErrors({});
+    setIsSlideModalOpen(true);
+  };
+
+  const closeSlideModal = () => {
+    setIsSlideModalOpen(false);
+    setEditingSlide(null);
+    setSlideForm(initialSlideForm);
+    setSlideFormErrors({});
+  };
+
+  const validateSlideForm = () => {
+    const errs = {};
+    if (!slideForm.imageFile && !slideForm.imageUrl.trim() && !editingSlide) {
+      errs.image = 'An image file or valid image URL is required.';
+    }
+    if (slideForm.title.trim().length > 150) {
+      errs.title = 'Title cannot exceed 150 characters.';
+    }
+    if (slideForm.linkUrl.trim()) {
+      const url = slideForm.linkUrl.trim();
+      const isRelative = url.startsWith('/') && !url.startsWith('//');
+      let isAbsolute = false;
+      try {
+        const parsed = new URL(url);
+        isAbsolute = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {}
+
+      if (!isRelative && !isAbsolute) {
+        errs.linkUrl = 'Invalid link URL. Must be an internal path starting with "/" or an external http:// / https:// URL.';
+      }
+    }
+    setSlideFormErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSlideFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setSlideFormErrors(prev => ({
+        ...prev,
+        image: 'Invalid file type. Only JPEG, PNG, and WebP images are supported.'
+      }));
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setSlideFormErrors(prev => ({
+        ...prev,
+        image: 'Image exceeds the 5 MB size limit. Please select a smaller file.'
+      }));
+      return;
+    }
+
+    setSlideFormErrors(prev => {
+      const copy = { ...prev };
+      delete copy.image;
+      return copy;
+    });
+
+    const previewUrl = URL.createObjectURL(file);
+    setSlideForm(prev => ({
+      ...prev,
+      imageFile: file,
+      imagePreview: previewUrl
+    }));
+  };
+
+  const handleSaveSlide = async (e) => {
+    e.preventDefault();
+    if (!validateSlideForm()) return;
+
+    setSavingSlide(true);
+    setSlideFormErrors({});
+    try {
+      const formData = new FormData();
+      if (slideForm.imageFile) {
+        formData.append('image', slideForm.imageFile);
+      } else if (slideForm.imageUrl.trim()) {
+        formData.append('imageUrl', slideForm.imageUrl.trim());
+      }
+
+      if (slideForm.title.trim()) {
+        formData.append('title', slideForm.title.trim());
+      }
+      if (slideForm.linkUrl.trim()) {
+        formData.append('linkUrl', slideForm.linkUrl.trim());
+      }
+      formData.append('isActive', slideForm.isActive ? 'true' : 'false');
+
+      if (editingSlide) {
+        const res = await adminApi.updateSlide(editingSlide.id, formData);
+        if (res.success) {
+          showNotification('Hero slide updated successfully!');
+          closeSlideModal();
+          loadSlides();
+        }
+      } else {
+        const res = await adminApi.createSlide(formData);
+        if (res.success) {
+          showNotification('Hero slide created successfully!');
+          closeSlideModal();
+          loadSlides();
+        }
+      }
+    } catch (err) {
+      const msg = err.response?.data?.error?.message || 'Failed to save hero slide.';
+      setSlideFormErrors(prev => ({ ...prev, general: msg }));
+    } finally {
+      setSavingSlide(false);
+    }
+  };
+
+  const handleToggleSlideStatus = async (slide) => {
+    try {
+      const res = await adminApi.toggleSlideStatus(slide.id);
+      if (res.success) {
+        showNotification(`Slide "${slide.title || 'Untitled'}" is now ${res.slide?.isActive ? 'active' : 'inactive'}.`);
+        setSlides(prev => prev.map(s => s.id === slide.id ? { ...s, isActive: !s.isActive } : s));
+      }
+    } catch (err) {
+      showError(err.response?.data?.error?.message || 'Failed to toggle slide status.');
+    }
+  };
+
+  const handleMoveSlide = async (index, direction) => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= slides.length) return;
+
+    const newSlides = [...slides];
+    const temp = newSlides[index];
+    newSlides[index] = newSlides[targetIndex];
+    newSlides[targetIndex] = temp;
+
+    const updatedWithOrder = newSlides.map((s, idx) => ({ ...s, order: idx + 1 }));
+    setSlides(updatedWithOrder);
+    setReorderingSlideId(temp.id);
+
+    try {
+      const slideIds = updatedWithOrder.map(s => s.id);
+      const res = await adminApi.reorderSlides(slideIds);
+      if (res.success) {
+        showNotification('Hero slides reordered successfully!');
+      }
+    } catch (err) {
+      showError('Failed to save slide order. Reverting...');
+      loadSlides();
+    } finally {
+      setReorderingSlideId(null);
+    }
+  };
+
+  const handleConfirmDeleteSlide = async () => {
+    if (!slideToDelete) return;
+    setDeletingSlide(true);
+    try {
+      const res = await adminApi.deleteSlide(slideToDelete.id);
+      if (res.success) {
+        showNotification(res.message || 'Hero slide deleted successfully.');
+        setSlideToDelete(null);
+        loadSlides();
+      }
+    } catch (err) {
+      showError(err.response?.data?.error?.message || 'Failed to delete hero slide.');
+    } finally {
+      setDeletingSlide(false);
     }
   };
 
@@ -497,6 +731,18 @@ export const AdminDashboard = () => {
         >
           <BookOpen className="w-4 h-4" />
           <span>Course & Curriculum Studio ({courses.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('slides')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+            activeTab === 'slides'
+              ? 'bg-growBlue-600 text-white shadow-md'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+          }`}
+        >
+          <ImageIcon className="w-4 h-4" />
+          <span>Hero Slider ({slides.length})</span>
         </button>
 
         <button
@@ -1114,6 +1360,243 @@ export const AdminDashboard = () => {
         </div>
       )}
 
+      {/* 2.5 HERO SLIDER MANAGEMENT TAB */}
+      {!loading && activeTab === 'slides' && (
+        <div className="space-y-6">
+          {/* Header Bar */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-white text-lg">Homepage Hero Slider Studio</h3>
+                <Badge variant="primary" size="xs">
+                  Public Banner Carousel
+                </Badge>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Upload, edit, reorder, link, and toggle promotional slides and banners displayed on the public homepage.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={RefreshCw}
+                onClick={loadSlides}
+                isLoading={loadingSlides}
+                className="w-full sm:w-auto"
+              >
+                Refresh
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Plus}
+                onClick={openAddSlideModal}
+                className="w-full sm:w-auto shadow-md shadow-growBlue-600/20"
+              >
+                Add New Slide
+              </Button>
+            </div>
+          </div>
+
+          {/* Info / Specifications Banner */}
+          <div className="p-4 rounded-2xl bg-growNavy-900/90 border border-slate-800 text-xs text-slate-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-400 flex-shrink-0 mt-0.5">
+                <Sliders className="w-4 h-4" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="font-semibold text-white">Recommended Banner Specifications</p>
+                <p className="text-[11px] text-slate-400">
+                  Optimal aspect ratios: <strong className="text-slate-300">16:9</strong> (1920×1080) or <strong className="text-slate-300">21:9</strong> (2560×1080). Supported formats: <strong className="text-slate-300">JPEG, PNG, WebP</strong> up to <strong className="text-slate-300">5 MB</strong>. Images are automatically optimized and served via Cloudinary.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0 text-[11px] text-slate-500 font-mono">
+              <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
+              <span>{slides.filter(s => s.isActive).length} Active / {slides.length} Total</span>
+            </div>
+          </div>
+
+          {/* Slide List */}
+          {slides.length === 0 ? (
+            <Card className="p-12 text-center space-y-4 border border-dashed border-slate-800 bg-growNavy-900/40">
+              <div className="w-16 h-16 rounded-3xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-400 mx-auto">
+                <ImageIcon className="w-8 h-8" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-base font-bold text-white">No Hero Slides Yet</h4>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                  Get started by adding your first slide banner. It will automatically rotate on the public Growfinty homepage.
+                </p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={Plus}
+                onClick={openAddSlideModal}
+              >
+                Upload First Slide
+              </Button>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {slides.map((slide, index) => {
+                const isFirst = index === 0;
+                const isLast = index === slides.length - 1;
+                const isReorderingThis = reorderingSlideId === slide.id;
+
+                return (
+                  <Card
+                    key={slide.id}
+                    className={`p-4 sm:p-5 border transition-all duration-200 ${
+                      slide.isActive
+                        ? 'border-slate-800 bg-growNavy-900/90 shadow-lg'
+                        : 'border-slate-800/60 bg-growNavy-950/70 opacity-75'
+                    }`}
+                  >
+                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+                      {/* Left: Image Preview + Metadata */}
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
+                        {/* Thumbnail */}
+                        <div className="relative w-full sm:w-52 aspect-video rounded-xl overflow-hidden bg-growNavy-950 border border-slate-800 flex-shrink-0 group">
+                          {slide.imageUrl ? (
+                            <img
+                              src={slide.imageUrl}
+                              alt={slide.title || `Slide ${index + 1}`}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-slate-600">
+                              <ImageIcon className="w-8 h-8" />
+                            </div>
+                          )}
+
+                          {/* Order Badge Overlay */}
+                          <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/75 backdrop-blur-md text-[10px] font-extrabold text-white border border-white/10 shadow">
+                            #{index + 1}
+                          </div>
+
+                          {/* Active Indicator Overlay */}
+                          <div className="absolute top-2 right-2">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-md ${
+                                slide.isActive
+                                  ? 'bg-emerald-500/25 border border-emerald-500/40 text-emerald-300'
+                                  : 'bg-slate-800/80 border border-slate-700 text-slate-400'
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${slide.isActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+                              {slide.isActive ? 'Active' : 'Disabled'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Slide Details */}
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-bold text-white text-sm line-clamp-1">
+                              {slide.title ? slide.title : <span className="text-slate-500 italic">Untitled Slide</span>}
+                            </h4>
+                          </div>
+
+                          {/* Link URL Display */}
+                          <div className="flex items-center gap-1.5 text-xs">
+                            {slide.linkUrl ? (
+                              <a
+                                href={slide.linkUrl}
+                                target={slide.linkUrl.startsWith('http') ? '_blank' : '_self'}
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-growBlue-400 hover:text-growBlue-300 hover:underline max-w-md truncate font-mono text-[11px]"
+                              >
+                                <LinkIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                                <span className="truncate">{slide.linkUrl}</span>
+                                {slide.linkUrl.startsWith('http') && <ExternalLink className="w-3 h-3 flex-shrink-0" />}
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                                <LinkIcon className="w-3 h-3 text-slate-600" />
+                                <span>No clickable link (Visual only)</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-4 text-[11px] text-slate-500 pt-0.5">
+                            <span>Order position: <strong className="text-slate-400">{slide.order ?? (index + 1)}</strong></span>
+                            {slide.createdAt && (
+                              <span>Created: {new Date(slide.createdAt).toLocaleDateString()}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: Controls & Actions */}
+                      <div className="flex items-center gap-2 w-full lg:w-auto justify-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-800/60">
+                        {/* Reorder Buttons */}
+                        <div className="flex items-center bg-growNavy-950 border border-slate-800 rounded-xl p-1 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleMoveSlide(index, 'up')}
+                            disabled={isFirst || isReorderingThis}
+                            title="Move slide up"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 transition"
+                          >
+                            <ArrowUp className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveSlide(index, 'down')}
+                            disabled={isLast || isReorderingThis}
+                            title="Move slide down"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 transition"
+                          >
+                            <ArrowDown className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        {/* Toggle Active / Inactive Button */}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={slide.isActive ? EyeOff : Eye}
+                          onClick={() => handleToggleSlideStatus(slide)}
+                          className={slide.isActive ? 'text-slate-400 hover:text-growAmber-400' : 'text-slate-400 hover:text-emerald-400'}
+                          title={slide.isActive ? 'Hide from homepage' : 'Show on homepage'}
+                        >
+                          <span className="hidden sm:inline">{slide.isActive ? 'Disable' : 'Enable'}</span>
+                        </Button>
+
+                        {/* Edit Button */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={Edit2}
+                          onClick={() => openEditSlideModal(slide)}
+                          title="Edit slide"
+                        >
+                          <span className="hidden sm:inline">Edit</span>
+                        </Button>
+
+                        {/* Delete Button */}
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          icon={Trash2}
+                          onClick={() => setSlideToDelete(slide)}
+                          title="Delete slide"
+                        />
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 3. USER MANAGEMENT TAB */}
       {!loading && activeTab === 'users' && (
         <div className="space-y-4">
@@ -1500,6 +1983,259 @@ export const AdminDashboard = () => {
                 isLoading={deletingCourse}
               >
                 {courseToDelete.purchasesCount > 0 ? 'Confirm Archive' : 'Confirm Delete'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── ADD / EDIT HERO SLIDE MODAL ────────────────────────────── */}
+      {isSlideModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <ImageIcon className="w-5 h-5 text-growBlue-400" />
+                {editingSlide ? 'Edit Hero Slide' : 'Add New Hero Slide'}
+              </h3>
+              <button
+                type="button"
+                onClick={closeSlideModal}
+                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Error Message Alert */}
+            {slideFormErrors.general && (
+              <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{slideFormErrors.general}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveSlide} className="space-y-4 text-xs">
+              {/* Image Upload Zone */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Slide Banner Image <span className="text-rose-400">*</span>
+                </label>
+
+                {/* Live Preview Box if image exists */}
+                {slideForm.imagePreview ? (
+                  <div className="relative rounded-2xl overflow-hidden aspect-video bg-growNavy-950 border border-slate-700 group">
+                    <img
+                      src={slideForm.imagePreview}
+                      alt="Banner Preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                      <label className="cursor-pointer px-3.5 py-2 rounded-xl bg-growBlue-600 hover:bg-growBlue-500 text-white font-bold text-xs transition shadow-lg flex items-center gap-1.5">
+                        <UploadCloud className="w-4 h-4" />
+                        Change File
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleSlideFileChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setSlideForm(prev => ({ ...prev, imageFile: null, imageUrl: '', imagePreview: '' }))}
+                        className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition shadow-lg flex items-center gap-1.5"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-700 hover:border-growBlue-500/60 rounded-2xl bg-growNavy-950/60 hover:bg-growNavy-950 cursor-pointer transition text-center group">
+                    <div className="w-12 h-12 rounded-2xl bg-growBlue-500/10 border border-growBlue-500/20 flex items-center justify-center text-growBlue-400 group-hover:scale-110 transition-transform mb-2">
+                      <UploadCloud className="w-6 h-6" />
+                    </div>
+                    <span className="text-xs font-semibold text-white">
+                      Click to upload banner image
+                    </span>
+                    <span className="text-[11px] text-slate-500 mt-1">
+                      JPEG, PNG, or WebP up to 5 MB (Recommended: 1920×1080)
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleSlideFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+
+                {slideFormErrors.image && (
+                  <p className="text-rose-400 text-xs flex items-center gap-1 mt-1">
+                    <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.image}
+                  </p>
+                )}
+
+                {/* Alternative URL Input */}
+                <div className="pt-2">
+                  <Input
+                    label="Or Provide Image URL (Optional)"
+                    placeholder="https://images.unsplash.com/... or https://res.cloudinary.com/..."
+                    value={slideForm.imageUrl}
+                    onChange={(e) => {
+                      const url = e.target.value;
+                      setSlideForm(prev => ({
+                        ...prev,
+                        imageUrl: url,
+                        imagePreview: prev.imageFile ? prev.imagePreview : url
+                      }));
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Title Input */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    Slide Headline / Title <span className="text-slate-500 font-normal">(optional)</span>
+                  </label>
+                  <span className={`text-[10px] ${slideForm.title.length > 150 ? 'text-rose-400 font-bold' : 'text-slate-500'}`}>
+                    {slideForm.title.length}/150
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  placeholder="e.g. Master In-Demand Technical Skills Through Action"
+                  value={slideForm.title}
+                  maxLength={150}
+                  onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-600 transition"
+                />
+                {slideFormErrors.title && (
+                  <p className="text-rose-400 text-xs flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.title}
+                  </p>
+                )}
+              </div>
+
+              {/* Destination Link Input */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Clickable Destination Link <span className="text-slate-500 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. /courses/fullstack-web-development-bootcamp or https://..."
+                  value={slideForm.linkUrl}
+                  onChange={(e) => setSlideForm({ ...slideForm, linkUrl: e.target.value })}
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-growBlue-500 placeholder:text-slate-600 transition font-mono text-xs"
+                />
+                <p className="text-[11px] text-slate-500">
+                  Use internal paths starting with <code className="text-growBlue-300">/courses/...</code> or external URLs starting with <code className="text-growBlue-300">https://...</code>.
+                </p>
+                {slideFormErrors.linkUrl && (
+                  <p className="text-rose-400 text-xs flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" /> {slideFormErrors.linkUrl}
+                  </p>
+                )}
+              </div>
+
+              {/* Active Toggle Checkbox */}
+              <div className="p-3 rounded-xl bg-growNavy-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span className="font-semibold text-white text-xs block">Active Status</span>
+                  <span className="text-[11px] text-slate-400">
+                    Display this slide in the public homepage carousel immediately upon saving.
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={slideForm.isActive}
+                  onChange={(e) => setSlideForm({ ...slideForm, isActive: e.target.checked })}
+                  className="w-4 h-4 rounded text-growBlue-600 bg-growNavy-900 border-slate-700 focus:ring-growBlue-500 cursor-pointer"
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={closeSlideModal}
+                  disabled={savingSlide}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="submit"
+                  isLoading={savingSlide}
+                >
+                  {editingSlide ? 'Save Changes' : 'Upload & Create Slide'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── DELETE HERO SLIDE CONFIRMATION MODAL ───────────────────── */}
+      {slideToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-growNavy-900 border border-slate-700 max-w-md w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4">
+            <div className="flex items-center gap-3 text-rose-400">
+              <div className="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center">
+                <Trash2 className="w-5 h-5 text-rose-400" />
+              </div>
+              <div>
+                <h3 className="font-bold text-white text-base">Delete Hero Slide</h3>
+                <span className="text-xs text-slate-400">Permanent Action</span>
+              </div>
+            </div>
+
+            {/* Thumbnail Preview in confirmation */}
+            {slideToDelete.imageUrl && (
+              <div className="rounded-xl overflow-hidden aspect-video border border-slate-800">
+                <img
+                  src={slideToDelete.imageUrl}
+                  alt={slideToDelete.title || 'Slide to delete'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Are you sure you want to permanently delete this slide?
+              {slideToDelete.title && (
+                <span className="block mt-1 font-semibold text-white">"{slideToDelete.title}"</span>
+              )}
+            </p>
+
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+              This slide will be removed from the homepage carousel and its image will be safely deleted from Cloudinary.
+            </div>
+
+            <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-800">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSlideToDelete(null)}
+                disabled={deletingSlide}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                icon={Trash2}
+                onClick={handleConfirmDeleteSlide}
+                isLoading={deletingSlide}
+              >
+                Confirm Delete
               </Button>
             </div>
           </div>

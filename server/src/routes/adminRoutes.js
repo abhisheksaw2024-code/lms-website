@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { adminController } from '../controllers/adminController.js';
 import { videoController } from '../controllers/videoController.js';
+import { slideController } from '../controllers/slideController.js';
+import { uploadSlideImage } from '../middlewares/uploadMiddleware.js';
 import { requireAuth, requireAdmin } from '../middlewares/authMiddleware.js';
 
 export const adminRouter = Router();
@@ -39,3 +41,12 @@ adminRouter.patch('/modules/:moduleId/lessons/reorder', adminController.reorderL
 
 // Secure Video Direct Upload Authorization (Section 9 & 12)
 adminRouter.post('/videos/upload-authorisation', videoController.getUploadAuthorization);
+
+// Homepage Hero Slider management (Admin)
+adminRouter.get('/slides', slideController.getAllSlides);
+adminRouter.post('/slides', uploadSlideImage('image'), slideController.createSlide);
+adminRouter.put('/slides/:id', uploadSlideImage('image'), slideController.updateSlide);
+adminRouter.patch('/slides/:id/status', slideController.toggleStatus);
+adminRouter.patch('/slides/reorder', slideController.reorderSlides);
+adminRouter.delete('/slides/:id', slideController.deleteSlide);
+

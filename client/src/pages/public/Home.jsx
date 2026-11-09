@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { courseApi } from '../../services/courseApi';
+import { slideApi } from '../../services/slideApi';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Card } from '../../components/common/Card';
@@ -16,6 +17,9 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   ChevronDown, 
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
   Terminal, 
   Code2, 
   Rocket, 
@@ -30,8 +34,99 @@ export const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loadingCourses, setLoadingCourses] = useState(true);
 
+  // Hero Slider State
+  const [slides, setSlides] = useState([]);
+  const [loadingSlides, setLoadingSlides] = useState(true);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
+
   // FAQ state
   const [openFaq, setOpenFaq] = useState(0);
+
+  // Fetch active hero slides for public carousel
+  useEffect(() => {
+    let isMounted = true;
+    const fetchSlides = async () => {
+      try {
+        const data = await slideApi.getActiveSlides();
+        if (isMounted && data.success && Array.isArray(data.slides)) {
+          const activeOnly = data.slides.filter((s) => s.isActive !== false);
+          setSlides(activeOnly);
+        }
+      } catch (err) {
+        console.warn('Failed to load hero slides for homepage:', err);
+        if (isMounted) setSlides([]);
+      } finally {
+        if (isMounted) setLoadingSlides(false);
+      }
+    };
+    fetchSlides();
+    return () => { isMounted = false; };
+  }, []);
+
+  // Auto-rotate slides every 5 seconds (paused on hover)
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+
+    const interval = setInterval(() => {
+      setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [slides.length, isPaused, currentSlideIndex]);
+
+  // Carousel navigation handlers
+  const handleNextSlide = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+  };
+
+  const handlePrevSlide = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setCurrentSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  const handleDotClick = (index, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setCurrentSlideIndex(index);
+  };
+
+  // Mobile swipe gesture handling
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    if (isLeftSwipe) {
+      handleNextSlide();
+    } else if (isRightSwipe) {
+      handlePrevSlide();
+    }
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
 
   // Fetch published courses from API
   useEffect(() => {
@@ -92,177 +187,370 @@ export const Home = () => {
     }
   ];
 
+  // Helper to render responsive slide with optional clickable destination link
+  const renderSlideContent = (slide, index) => {
+    const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
+    const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
+
+    const innerContent = (
+      <div className="relative w-full h-full overflow-hidden select-none">
+        {/* Slide Image */}
+        <img
+          src={slide.imageUrl}
+          alt={slide.title || `Hero Slide ${index + 1}`}
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          draggable={false}
+        />
+
+        {/* Dark Vignette / Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+
+        {/* Slide Info & Title */}
+        {slide.title && (
+          <div className="absolute bottom-5 sm:bottom-8 left-5 sm:left-8 right-5 sm:right-8 z-20 space-y-2 pointer-events-none hero-slide-caption">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-growBlue-300 shadow">
+              <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400 animate-pulse" />
+              <span>Featured Program</span>
+            </div>
+            <h2 className="text-lg sm:text-2xl lg:text-3xl font-black !text-white max-w-3xl drop-shadow-lg line-clamp-2 leading-tight">
+              {slide.title}
+            </h2>
+            {hasLink && (
+              <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-growBlue-300 drop-shadow">
+                <span>Explore Program</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+
+    if (!hasLink) {
+      return innerContent;
+    }
+
+    if (isExternal) {
+      return (
+        <a
+          href={slide.linkUrl.trim()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full h-full cursor-pointer group"
+        >
+          {innerContent}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        to={slide.linkUrl.trim()}
+        className="block w-full h-full cursor-pointer group"
+      >
+        {innerContent}
+      </Link>
+    );
+  };
+
   return (
     <div className="space-y-24 sm:space-y-32">
-      {/* 1. HERO SECTION */}
-      <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
-        {/* Ambient Glow Effects */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-growBlue-600/20 via-growGreen-500/15 to-transparent blur-[120px] pointer-events-none rounded-full" />
+      {/* 1. HERO SECTION (DYNAMIC CAROUSEL OR CLEAN FALLBACK) */}
+      {!loadingSlides && slides.length > 0 ? (
+        <section className="relative pt-8 sm:pt-14 pb-12 overflow-hidden">
+          {/* Ambient Glow Effects */}
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[380px] bg-gradient-to-tr from-growBlue-600/20 via-growGreen-500/15 to-transparent blur-[140px] pointer-events-none rounded-full" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Column: Headlines & CTA */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-growNavy-900 border border-slate-800 text-xs font-semibold text-slate-300 shadow-md">
-                <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
-                <span className="text-white">Learn • Build • Grow</span>
-                <span className="text-slate-600">|</span>
-                <span className="text-growBlue-400">Next-Gen LMS</span>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+            {/* Top Headline & Quick Exploration Bar */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-growNavy-900 border border-slate-800 text-xs font-semibold text-slate-300 shadow-md">
+                  <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
+                  <span className="text-white">Learn • Build • Grow</span>
+                  <span className="text-slate-600">|</span>
+                  <span className="text-growBlue-400">Next-Gen LMS</span>
+                </div>
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                  Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
+                </h1>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
-                Master In-Demand <br className="hidden sm:inline" />
-                <span className="text-transparent bg-clip-text bg-brand-gradient">
-                  Technical Skills
-                </span>{' '}
-                Through Action.
-              </h1>
-
-              <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                <Link to="/courses" className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" icon={Compass} className="w-full sm:w-auto shadow-xl shadow-growBlue-600/25">
+              {/* Quick Action Buttons */}
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <Link to="/courses">
+                  <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
                     Explore All Courses
                   </Button>
                 </Link>
-                <Link to="/register" className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" icon={ArrowRight} className="w-full sm:w-auto">
+                <Link to="/register">
+                  <Button variant="secondary" size="md" icon={ArrowRight}>
                     Get Started Free
                   </Button>
                 </Link>
               </div>
+            </div>
 
-              {/* Trust Metrics */}
-              <div className="pt-8 border-t border-slate-800/80 grid grid-cols-3 gap-4 text-center lg:text-left">
-                <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-white">100%</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Project-Based</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-growBlue-400">HD+</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Stream Quality</div>
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-growGreen-400">Lifetime</div>
-                  <div className="text-xs text-slate-400 mt-0.5">Course Access</div>
-                </div>
+            {/* The Responsive Carousel Container */}
+            <div
+              className="relative rounded-3xl overflow-hidden border border-slate-800 bg-growNavy-900/90 shadow-2xl group"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+            >
+              {/* Aspect Ratio Box: 16:9 on mobile, 21:9 on desktop */}
+              <div className="relative w-full aspect-[16/9] md:aspect-[21/9]">
+                {slides.map((slide, index) => {
+                  const isCurrent = index === currentSlideIndex;
+                  return (
+                    <div
+                      key={slide.id || index}
+                      className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                        isCurrent
+                          ? 'opacity-100 z-10'
+                          : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    >
+                      {renderSlideContent(slide, index)}
+                    </div>
+                  );
+                })}
+
+                {/* Left Arrow Button */}
+                {slides.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-growNavy-950/70 hover:bg-growNavy-950 border border-slate-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="Previous slide"
+                  >
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                )}
+
+                {/* Right Arrow Button */}
+                {slides.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-growNavy-950/70 hover:bg-growNavy-950 border border-slate-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                    aria-label="Next slide"
+                  >
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                )}
+
+                {/* Clickable Indicator Dots */}
+                {slides.length > 1 && (
+                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/10">
+                    {slides.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={(e) => handleDotClick(idx, e)}
+                        className={`transition-all duration-300 rounded-full h-2 ${
+                          idx === currentSlideIndex
+                            ? 'w-7 bg-growBlue-400 shadow-md shadow-growBlue-500/50'
+                            : 'w-2 bg-white/40 hover:bg-white/80'
+                        }`}
+                        aria-label={`Go to slide ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Right Column: Hero Visual Card (Dynamic from real course data) */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                <div className="relative rounded-3xl bg-growNavy-900/90 border border-slate-700/80 p-6 shadow-2xl backdrop-blur-xl">
-                  {courses.length > 0 ? (
-                    <>
-                      {/* Card Header */}
-                      <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                        <div className="flex items-center gap-3">
+            {/* Trust Metrics Bar */}
+            <div className="pt-2 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-800/80">
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-white">100%</div>
+                <div className="text-xs text-slate-400 mt-0.5">Project-Based</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-growBlue-400">HD+</div>
+                <div className="text-xs text-slate-400 mt-0.5">Stream Quality</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-growGreen-400">Lifetime</div>
+                <div className="text-xs text-slate-400 mt-0.5">Course Access</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* Fallback Hero Section (clean original 2-column layout when no slides or API offline) */
+        <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
+          {/* Ambient Glow Effects */}
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-growBlue-600/20 via-growGreen-500/15 to-transparent blur-[120px] pointer-events-none rounded-full" />
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+              {/* Left Column: Headlines & CTA */}
+              <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-growNavy-900 border border-slate-800 text-xs font-semibold text-slate-300 shadow-md">
+                  <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
+                  <span className="text-white">Learn • Build • Grow</span>
+                  <span className="text-slate-600">|</span>
+                  <span className="text-growBlue-400">Next-Gen LMS</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
+                  Master In-Demand <br className="hidden sm:inline" />
+                  <span className="text-transparent bg-clip-text bg-brand-gradient">
+                    Technical Skills
+                  </span>{' '}
+                  Through Action.
+                </h1>
+
+                <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                  Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
+                </p>
+
+                {/* Action Buttons */}
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                  <Link to="/courses" className="w-full sm:w-auto">
+                    <Button variant="primary" size="lg" icon={Compass} className="w-full sm:w-auto shadow-xl shadow-growBlue-600/25">
+                      Explore All Courses
+                    </Button>
+                  </Link>
+                  <Link to="/register" className="w-full sm:w-auto">
+                    <Button variant="secondary" size="lg" icon={ArrowRight} className="w-full sm:w-auto">
+                      Get Started Free
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* Trust Metrics */}
+                <div className="pt-8 border-t border-slate-800/80 grid grid-cols-3 gap-4 text-center lg:text-left">
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-white">100%</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Project-Based</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-growBlue-400">HD+</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Stream Quality</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-extrabold text-growGreen-400">Lifetime</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Course Access</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Hero Visual Card (Dynamic from real course data) */}
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto max-w-md lg:max-w-none">
+                  <div className="relative rounded-3xl bg-growNavy-900/90 border border-slate-700/80 p-6 shadow-2xl backdrop-blur-xl">
+                    {courses.length > 0 ? (
+                      <>
+                        {/* Card Header */}
+                        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                          <div className="flex items-center gap-3">
+                            <img 
+                              src="/logo.png" 
+                              alt="Growfinty Logo" 
+                              className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
+                            />
+                            <div>
+                              <div className="text-sm font-bold text-white line-clamp-1">{courses[0].title}</div>
+                              <div className="text-xs text-growGreen-400 flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400" />
+                                {courses[0].category || 'Featured Curriculum'}
+                              </div>
+                            </div>
+                          </div>
+                          <Badge variant="success" size="xs">
+                            Active Course
+                          </Badge>
+                        </div>
+
+                        {/* Course Visual Card */}
+                        <Link 
+                          to={`/courses/${courses[0].slug}`}
+                          className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group block"
+                        >
+                          {courses[0].thumbnail && (
+                            <img 
+                              src={courses[0].thumbnail} 
+                              alt={courses[0].title} 
+                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-growNavy-950/60 backdrop-blur-[2px]" />
+                          <div className="relative z-10 w-14 h-14 rounded-full bg-growBlue-500/30 border border-growBlue-400/50 flex items-center justify-center text-growBlue-200 shadow-xl group-hover:scale-110 transition-transform">
+                            <Play className="w-6 h-6 ml-0.5 fill-current" />
+                          </div>
+                          <span className="relative z-10 text-xs font-semibold text-white mt-3 line-clamp-1 px-4">
+                            {courses[0].title}
+                          </span>
+                          <span className="relative z-10 text-[11px] text-slate-300 mt-1">
+                            HD Video Curriculum • Lifetime Access
+                          </span>
+                        </Link>
+
+                        {/* Real Pricing & Action Details */}
+                        <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
+                          <div>
+                            <div className="text-xs text-slate-400">One-Time Enrollment</div>
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-lg font-black text-white">
+                                ₹{courses[0].discountedPrice || courses[0].price}
+                              </span>
+                              {courses[0].discountedPrice && courses[0].price > courses[0].discountedPrice && (
+                                <span className="text-xs text-slate-500 line-through">
+                                  ₹{courses[0].price}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <Link to={`/courses/${courses[0].slug}`}>
+                            <Button variant="primary" size="sm" icon={ArrowRight}>
+                              View Syllabus
+                            </Button>
+                          </Link>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
                           <img 
                             src="/logo.png" 
                             alt="Growfinty Logo" 
                             className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
                           />
                           <div>
-                            <div className="text-sm font-bold text-white line-clamp-1">{courses[0].title}</div>
-                            <div className="text-xs text-growGreen-400 flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-growGreen-400" />
-                              {courses[0].category || 'Featured Curriculum'}
-                            </div>
+                            <div className="text-sm font-bold text-white">Growfinty Learning Room</div>
+                            <div className="text-xs text-growBlue-400">Project-Based Engineering Platform</div>
                           </div>
                         </div>
-                        <Badge variant="success" size="xs">
-                          Active Course
-                        </Badge>
-                      </div>
-
-                      {/* Course Visual Card */}
-                      <Link 
-                        to={`/courses/${courses[0].slug}`}
-                        className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group block"
-                      >
-                        {courses[0].thumbnail && (
-                          <img 
-                            src={courses[0].thumbnail} 
-                            alt={courses[0].title} 
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        )}
-                        <div className="absolute inset-0 bg-growNavy-950/60 backdrop-blur-[2px]" />
-                        <div className="relative z-10 w-14 h-14 rounded-full bg-growBlue-500/30 border border-growBlue-400/50 flex items-center justify-center text-growBlue-200 shadow-xl group-hover:scale-110 transition-transform">
-                          <Play className="w-6 h-6 ml-0.5 fill-current" />
+                        <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                          <Compass className="w-10 h-10 text-growBlue-400 mb-2" />
+                          <span className="text-xs font-semibold text-white">
+                            Professional Technical Curriculums
+                          </span>
+                          <span className="text-[11px] text-slate-400 mt-1">
+                            Learn through action with real-world software projects
+                          </span>
                         </div>
-                        <span className="relative z-10 text-xs font-semibold text-white mt-3 line-clamp-1 px-4">
-                          {courses[0].title}
-                        </span>
-                        <span className="relative z-10 text-[11px] text-slate-300 mt-1">
-                          HD Video Curriculum • Lifetime Access
-                        </span>
-                      </Link>
-
-                      {/* Real Pricing & Action Details */}
-                      <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 flex items-center justify-between">
-                        <div>
-                          <div className="text-xs text-slate-400">One-Time Enrollment</div>
-                          <div className="flex items-baseline gap-2">
-                            <span className="text-lg font-black text-white">
-                              ₹{courses[0].discountedPrice || courses[0].price}
-                            </span>
-                            {courses[0].discountedPrice && courses[0].price > courses[0].discountedPrice && (
-                              <span className="text-xs text-slate-500 line-through">
-                                ₹{courses[0].price}
-                              </span>
-                            )}
-                          </div>
+                        <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 text-center">
+                          <Link to="/courses">
+                            <Button variant="outline" size="sm" className="w-full justify-center" icon={Compass}>
+                              Explore Available Courses
+                            </Button>
+                          </Link>
                         </div>
-                        <Link to={`/courses/${courses[0].slug}`}>
-                          <Button variant="primary" size="sm" icon={ArrowRight}>
-                            View Syllabus
-                          </Button>
-                        </Link>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
-                        <img 
-                          src="/logo.png" 
-                          alt="Growfinty Logo" 
-                          className="w-10 h-10 object-contain rounded-full ring-2 ring-growBlue-500/30"
-                        />
-                        <div>
-                          <div className="text-sm font-bold text-white">Growfinty Learning Room</div>
-                          <div className="text-xs text-growBlue-400">Project-Based Engineering Platform</div>
-                        </div>
-                      </div>
-                      <div className="mt-5 rounded-2xl aspect-video bg-gradient-to-tr from-growNavy-950 to-growBlue-950 border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
-                        <Compass className="w-10 h-10 text-growBlue-400 mb-2" />
-                        <span className="text-xs font-semibold text-white">
-                          Professional Technical Curriculums
-                        </span>
-                        <span className="text-[11px] text-slate-400 mt-1">
-                          Learn through action with real-world software projects
-                        </span>
-                      </div>
-                      <div className="mt-5 p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 text-center">
-                        <Link to="/courses">
-                          <Button variant="outline" size="sm" className="w-full justify-center" icon={Compass}>
-                            Explore Available Courses
-                          </Button>
-                        </Link>
-                      </div>
-                    </>
-                  )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 2. THE THREE PILLARS (LEARN • BUILD • GROW) */}
       <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -277,65 +565,104 @@ export const Home = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Pillar 1: Learn */}
+          {/* Card 1 – Learn */}
           <Card className="border-t-4 border-t-growBlue-500 space-y-4">
             <div className="w-12 h-12 rounded-xl bg-growBlue-500/10 border border-growBlue-500/30 flex items-center justify-center text-growBlue-400">
               <BookOpen className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-white">1. Learn</h3>
+            <div>
+              <span className="text-xs font-mono font-bold text-growBlue-400 uppercase tracking-wider block mb-1">
+                Card 1 – Learn
+              </span>
+              <h3 className="text-xl font-bold text-white">Learn Skills That Matter</h3>
+            </div>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Crystal-clear, bite-sized lessons that strip away unnecessary fluff. Master fundamental principles, software design patterns, and clean syntax.
+              Master practical, industry-relevant skills through structured courses, step-by-step tutorials, and easy-to-follow learning resources.
             </p>
             <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400" />
-                Structured syllabus modules
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Beginner to Advanced Learning</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400" />
-                High-definition adaptive video
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Excel, Data Analytics & Automation</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Practical Tutorials & Learning Resources</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growBlue-400 flex-shrink-0" />
+                <span>Job-Ready Skills and Techniques</span>
               </li>
             </ul>
           </Card>
 
-          {/* Pillar 2: Build */}
+          {/* Card 2 – Build */}
           <Card className="border-t-4 border-t-growAmber-500 space-y-4">
             <div className="w-12 h-12 rounded-xl bg-growAmber-500/10 border border-growAmber-500/30 flex items-center justify-center text-growAmber-400">
               <Layers className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-white">2. Build</h3>
+            <div>
+              <span className="text-xs font-mono font-bold text-growAmber-400 uppercase tracking-wider block mb-1">
+                Card 2 – Build
+              </span>
+              <h3 className="text-xl font-bold text-white">Turn Your Knowledge Into Projects</h3>
+            </div>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Don't just watch videos — write code. Build production-grade capstone projects, full-stack web platforms, and automated software workflows.
+              Don't just learn concepts — apply them. Build practical projects, automated systems, dashboards, templates, and business solutions.
             </p>
             <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400" />
-                GitHub-ready portfolio pieces
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Real-World Projects & Case Studies</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400" />
-                Real-world deployment setups
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Excel Templates & VBA Automation</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>MIS Reports & Interactive Dashboards</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growAmber-400 flex-shrink-0" />
+                <span>Ready-to-Use Business Solutions</span>
               </li>
             </ul>
           </Card>
 
-          {/* Pillar 3: Grow */}
+          {/* Card 3 – Grow */}
           <Card className="border-t-4 border-t-growGreen-500 space-y-4">
             <div className="w-12 h-12 rounded-xl bg-growGreen-500/10 border border-growGreen-500/30 flex items-center justify-center text-growGreen-400">
               <Rocket className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-white">3. Grow</h3>
+            <div>
+              <span className="text-xs font-mono font-bold text-growGreen-400 uppercase tracking-wider block mb-1">
+                Card 3 – Grow
+              </span>
+              <h3 className="text-xl font-bold text-white">Grow Your Career & Opportunities</h3>
+            </div>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Build real-world portfolio projects, unlock lifetime curriculum updates, and develop the competence required to excel in real developer roles.
+              Transform your skills into professional opportunities. Improve your productivity, build your portfolio, and discover new ways to earn through your expertise.
             </p>
             <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400" />
-                Portfolio-ready capstone projects
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Career & Skill Development</span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400" />
-                Continuous resource library access
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Freelancing & Business Opportunities</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Professional Portfolio Development</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
+                <span>Resources for Continuous Growth</span>
               </li>
             </ul>
           </Card>
@@ -456,45 +783,45 @@ export const Home = () => {
       <section id="why-us" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-b from-growNavy-900 to-growNavy-950 border border-slate-800 p-8 sm:p-14 relative overflow-hidden">
           <div className="max-w-3xl space-y-4 mb-12">
-            <Badge variant="brand">Engineered For Quality</Badge>
+            <Badge variant="brand">Built for Practical Success</Badge>
             <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-              Why Choose Growfinty For Your Learning?
+              Why Choose Growfinty For Your Growth?
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              We focus on substance over hype. Our platform is built specifically for students and engineers who want practical competence.
+              We focus on practical knowledge, real-world applications, and valuable resources that help you move beyond learning and achieve measurable results.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
               <Clock className="w-6 h-6 text-growBlue-400" />
-              <h4 className="font-bold text-white text-base">Self-Paced Flexibility</h4>
+              <h4 className="font-bold text-white text-base">Learn at Your Own Pace</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Learn whenever your schedule allows. Pause, replay, and resume lessons seamlessly across devices.
+                Access learning materials whenever you need them. Develop new skills with flexible, structured resources designed for different experience levels.
               </p>
             </div>
 
             <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
               <Terminal className="w-6 h-6 text-growGreen-400" />
-              <h4 className="font-bold text-white text-base">Production Curriculum</h4>
+              <h4 className="font-bold text-white text-base">Practical Industry Knowledge</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Courses cover actual tools used by software companies: Git, Prisma, Docker, React, and PostgreSQL.
+                Learn tools and techniques used in real workplaces, including Microsoft Excel, VBA, Data Analytics, MIS Reporting, and Business Automation.
               </p>
             </div>
 
             <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
               <Sparkles className="w-6 h-6 text-growAmber-400" />
-              <h4 className="font-bold text-white text-base">Lifetime Curriculum Updates</h4>
+              <h4 className="font-bold text-white text-base">Ready-to-Use Projects & Resources</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Gain ongoing access to updated project repositories, lesson enhancements, and new material as technologies evolve.
+                Explore practical templates, business tools, dashboards, project files, and resources that help you save time and work smarter.
               </p>
             </div>
 
             <div className="space-y-2 p-5 rounded-2xl bg-growNavy-950/60 border border-slate-800/80">
               <ShieldCheck className="w-6 h-6 text-sky-400" />
-              <h4 className="font-bold text-white text-base">Secure Razorpay Checkout</h4>
+              <h4 className="font-bold text-white text-base">Skills That Create Opportunities</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Seamless, instant automated enrollment with official receipt and zero hidden fees.
+                Develop professional capabilities, improve your productivity, strengthen your portfolio, and prepare yourself for new career and business opportunities.
               </p>
             </div>
           </div>

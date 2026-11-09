@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Home } from './pages/public/Home';
@@ -36,73 +37,76 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="min-h-screen flex flex-col bg-growNavy-950 text-slate-100 font-sans selection:bg-growBlue-500 selection:text-white">
-          {/* Global Navigation */}
-          <Navbar />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          {/* bg-surface-page and text-primary are CSS-variable-based tokens defined in index.css */}
+          <div className="min-h-screen flex flex-col bg-surface-page text-primary font-sans selection:bg-growBlue-500 selection:text-white transition-colors duration-200">
+            {/* Global Navigation */}
+            <Navbar />
 
-          {/* Dynamic Route Pages */}
-          <main className="flex-1">
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/courses" element={<CoursesCatalog />} />
-              <Route path="/courses/:slug" element={<CourseDetails />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/refund" element={<RefundPolicy />} />
-              <Route path="/refund-policy" element={<RefundPolicy />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
-              
-              {/* Student Authenticated Routes */}
-              <Route 
-                path="/dashboard" 
-                element={
-                  <ProtectedRoute>
-                    <StudentDashboard />
-                  </ProtectedRoute>
-                } 
-              />
-              <Route 
-                path="/learn/:courseId" 
-                element={
-                  <ProtectedRoute>
-                    <CoursePlayer />
-                  </ProtectedRoute>
-                } 
-              />
+            {/* Dynamic Route Pages */}
+            <main className="flex-1">
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<Home />} />
+                <Route path="/courses" element={<CoursesCatalog />} />
+                <Route path="/courses/:slug" element={<CourseDetails />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/refund" element={<RefundPolicy />} />
+                <Route path="/refund-policy" element={<RefundPolicy />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
 
-              {/* Admin Protected Route */}
-              <Route 
-                path="/admin" 
-                element={
-                  <ProtectedRoute requireAdmin={true}>
-                    <AdminDashboard />
-                  </ProtectedRoute>
-                } 
-              />
+                {/* Student Authenticated Routes */}
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <StudentDashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/learn/:courseId"
+                  element={
+                    <ProtectedRoute>
+                      <CoursePlayer />
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Catch-all 404 Route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
+                {/* Admin Protected Route */}
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute requireAdmin={true}>
+                      <AdminDashboard />
+                    </ProtectedRoute>
+                  }
+                />
 
-          {/* Global Footer */}
-          <Footer />
+                {/* Catch-all 404 Route */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
 
-          {/* Floating WhatsApp Contact Button */}
-          <WhatsAppButton />
-        </div>
-      </BrowserRouter>
-    </AuthProvider>
+            {/* Global Footer */}
+            <Footer />
+
+            {/* Floating WhatsApp Contact Button */}
+            <WhatsAppButton />
+          </div>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

@@ -133,40 +133,40 @@ export const CoursePlayer = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-growNavy-950 flex flex-col text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-growNavy-950 flex flex-col text-slate-900 dark:text-white transition-colors duration-200">
       {/* Top Distraction-free Header */}
-      <header className="h-16 border-b border-slate-800 bg-growNavy-950/95 sticky top-0 z-40 px-4 sm:px-6 flex items-center justify-between">
+      <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-growNavy-950/95 sticky top-0 z-40 px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/dashboard" className="p-2 rounded-xl bg-growNavy-900 border border-slate-800 text-slate-400 hover:text-white transition">
+          <Link to="/dashboard" className="p-2 rounded-xl bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="hidden sm:block">
-            <h2 className="text-sm font-bold text-white line-clamp-1">{course.title}</h2>
-            <div className="text-[11px] text-growBlue-400 flex items-center gap-1.5">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">{course.title}</h2>
+            <div className="text-[11px] text-growBlue-600 dark:text-growBlue-400 flex items-center gap-1.5">
               <span>Current Lesson:</span>
-              <span className="font-semibold text-slate-200">{activeLesson?.title || 'Overview'}</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">{activeLesson?.title || 'Overview'}</span>
             </div>
           </div>
         </div>
 
         {/* Progress Tracker Pill & Mobile Syllabus Toggle */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 bg-growNavy-900 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs">
-            <div className="w-24 sm:w-32 h-2 rounded-full bg-growNavy-950 overflow-hidden">
+          <div className="flex items-center gap-3 bg-slate-100 dark:bg-growNavy-900 px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
+            <div className="w-24 sm:w-32 h-2 rounded-full bg-slate-200 dark:bg-growNavy-950 overflow-hidden">
               <div 
                 className="h-full bg-gradient-to-r from-growBlue-500 to-growGreen-500 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
-            <span className="font-bold text-growGreen-400 text-xs">{progressPercent}%</span>
-            <span className="hidden md:inline text-slate-500 text-[11px]">
+            <span className="font-bold text-growGreen-600 dark:text-growGreen-400 text-xs">{progressPercent}%</span>
+            <span className="hidden md:inline text-slate-500 dark:text-slate-400 text-[11px]">
               ({completedLessonIds.length}/{allLessons.length})
             </span>
           </div>
 
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 rounded-xl bg-growNavy-900 border border-slate-800 text-slate-400 hover:text-white"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             title="Toggle Curriculum Sidebar"
           >
             {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -191,12 +191,12 @@ export const CoursePlayer = () => {
               />
 
               {/* Lesson Controls Bar */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-3 border-b border-slate-800">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-3 border-b border-slate-200 dark:border-slate-800">
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-white">
+                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                     {activeLesson.title}
                   </h1>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     Duration: ~{Math.round((activeLesson.duration || 600) / 60)} minutes
                   </span>
                 </div>
@@ -206,8 +206,8 @@ export const CoursePlayer = () => {
                     onClick={toggleComplete}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
                       completedLessonIds.includes(activeLesson.id)
-                        ? 'bg-growGreen-500/20 text-growGreen-400 border border-growGreen-500/40'
-                        : 'bg-growNavy-900 text-slate-300 border border-slate-800 hover:text-white'
+                        ? 'bg-growGreen-500/20 text-growGreen-600 dark:text-growGreen-400 border border-growGreen-500/40'
+                        : 'bg-slate-100 dark:bg-growNavy-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <CheckCircle2 className="w-4 h-4" />
@@ -238,22 +238,22 @@ export const CoursePlayer = () => {
               </div>
 
               {/* Lesson Notes & Overview */}
-              <div className="p-6 rounded-2xl bg-growNavy-900/60 border border-slate-800/80 space-y-3">
-                <h3 className="font-bold text-white text-sm flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-growAmber-400" />
+              <div className="p-6 rounded-2xl bg-white dark:bg-growNavy-900/60 border border-slate-200 dark:border-slate-800/80 space-y-3 shadow-sm dark:shadow-none">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
                   Lesson Overview & Notes
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {activeLesson.description || 'Welcome to this lesson. Follow along closely and write the code as demonstrated in the video player.'}
                 </p>
-                <div className="pt-2 flex items-center gap-2 text-[11px] text-growBlue-400">
+                <div className="pt-2 flex items-center gap-2 text-[11px] text-growBlue-600 dark:text-growBlue-400">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Interactive coding exercises & resources available in repo</span>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="py-20 text-center text-slate-400">
+            <div className="py-20 text-center text-slate-500 dark:text-slate-400">
               Select a lesson from the curriculum sidebar to begin watching.
             </div>
           )}
@@ -270,22 +270,22 @@ export const CoursePlayer = () => {
 
         {/* Right Sidebar: Curriculum Syllabus Navigation */}
         <aside
-          className={`fixed inset-y-0 right-0 z-50 w-full max-w-xs sm:max-w-sm border-l border-slate-800 bg-growNavy-950 p-4 sm:p-5 overflow-y-auto space-y-5 shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-96 lg:shadow-none ${
+          className={`fixed inset-y-0 right-0 z-50 w-full max-w-xs sm:max-w-sm border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-growNavy-950 p-4 sm:p-5 overflow-y-auto space-y-5 shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-96 lg:shadow-none ${
             sidebarOpen
               ? 'translate-x-0'
               : 'translate-x-full pointer-events-none lg:hidden'
           }`}
         >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800 lg:border-none lg:pb-0">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800 lg:border-none lg:pb-0">
               <div>
-                <h3 className="font-bold text-white text-sm">Course Content</h3>
-                <span className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm">Course Content</h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   {course.modules?.length || 0} modules • {allLessons.length} lessons
                 </span>
               </div>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white lg:hidden"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white lg:hidden"
                 aria-label="Close Curriculum"
               >
                 <X className="w-5 h-5" />
@@ -295,7 +295,7 @@ export const CoursePlayer = () => {
             <div className="space-y-4">
               {(course.modules || []).map((module, mIdx) => (
                 <div key={module.id || mIdx} className="space-y-2">
-                  <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                     {module.title}
                   </span>
 
@@ -310,23 +310,23 @@ export const CoursePlayer = () => {
                           onClick={() => handleSelectLesson(lesson)}
                           className={`w-full p-3 rounded-xl flex items-center justify-between text-left transition-all ${
                             isActive
-                              ? 'bg-growBlue-600/20 text-white border border-growBlue-500/50'
-                              : 'text-slate-300 hover:bg-growNavy-900/80 border border-transparent'
+                              ? 'bg-growBlue-50 dark:bg-growBlue-600/20 text-growBlue-700 dark:text-white border border-growBlue-200 dark:border-growBlue-500/50'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-growNavy-900/80 border border-transparent'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 truncate pr-2">
                             {isCompleted ? (
-                              <CheckCircle2 className="w-4 h-4 text-growGreen-400 flex-shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-growGreen-600 dark:text-growGreen-400 flex-shrink-0" />
                             ) : isActive ? (
-                              <PlayCircle className="w-4 h-4 text-growBlue-400 flex-shrink-0" />
+                              <PlayCircle className="w-4 h-4 text-growBlue-600 dark:text-growBlue-400 flex-shrink-0" />
                             ) : (
-                              <Circle className="w-4 h-4 text-slate-600 flex-shrink-0" />
+                              <Circle className="w-4 h-4 text-slate-400 dark:text-slate-600 flex-shrink-0" />
                             )}
                             <span className="text-xs font-medium truncate">
                               {lesson.title}
                             </span>
                           </div>
-                          <span className="text-[10px] text-slate-500 flex-shrink-0 font-mono">
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 font-mono">
                             {Math.round((lesson.duration || 600) / 60)}m
                           </span>
                         </button>

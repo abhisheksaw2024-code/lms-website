@@ -10,6 +10,7 @@ import { adminRouter } from './routes/adminRoutes.js';
 import { studentRouter } from './routes/studentRoutes.js';
 import { paymentRouter } from './routes/paymentRoutes.js';
 import { contactRouter } from './routes/contactRoutes.js';
+import { slideRouter } from './routes/slideRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
@@ -73,6 +74,8 @@ export const createApp = () => {
   app.use('/api/student', studentRouter);
   app.use('/api/payments', paymentRouter);
   app.use('/api/contact', contactRouter);
+  app.use('/api/slides', slideRouter);
+
 
   // 6. 404 Handler
   app.use('*', (req, res) => {
