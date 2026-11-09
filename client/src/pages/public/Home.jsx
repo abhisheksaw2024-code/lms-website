@@ -255,169 +255,174 @@ export const Home = () => {
 
   return (
     <div className="space-y-24 sm:space-y-32">
-      {/* 1. HERO SECTION (DYNAMIC CAROUSEL OR CLEAN FALLBACK) */}
-      {loadingSlides ? (
-        <section className="relative pt-8 sm:pt-14 pb-12 overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
-                  <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
-                  <span className="text-slate-400">|</span>
-                  <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
-                </div>
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                  Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
-                </h1>
-              </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <Link to="/courses">
-                  <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
-                    Explore All Courses
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button variant="secondary" size="md" icon={ArrowRight}>
-                    Get Started Free
-                  </Button>
-                </Link>
-              </div>
-            </div>
+      {/* 1. HERO SECTION — 3-PANEL PEEK CAROUSEL (or fallback) */}
 
-            {/* Skeleton Slider Box */}
-            <div className="w-full h-[280px] sm:h-[400px] md:h-[460px] lg:h-[500px] rounded-3xl bg-slate-200/80 dark:bg-growNavy-900/90 border border-slate-300 dark:border-slate-800 animate-pulse flex items-center justify-center">
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs">
-                <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
-                <span>Loading Hero Slider...</span>
+      {/* Loading skeleton — always shown as the very first element below navbar */}
+      {loadingSlides ? (
+        <section className="relative pt-6 sm:pt-10 pb-4 overflow-hidden">
+          <div className="relative overflow-hidden px-[6%] sm:px-[8%]">
+            <div className="flex gap-4">
+              {/* Fake side peek left */}
+              <div className="flex-shrink-0 w-[12%] opacity-40 rounded-2xl bg-slate-200 dark:bg-growNavy-900/80 h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] animate-pulse" />
+              {/* Main skeleton */}
+              <div className="flex-shrink-0 w-[76%] rounded-2xl bg-slate-200/80 dark:bg-growNavy-900/90 border border-slate-300 dark:border-slate-800 animate-pulse flex items-center justify-center h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px]">
+                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs">
+                  <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
+                  <span>Loading Hero Slider...</span>
+                </div>
               </div>
+              {/* Fake side peek right */}
+              <div className="flex-shrink-0 w-[12%] opacity-40 rounded-2xl bg-slate-200 dark:bg-growNavy-900/80 h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] animate-pulse" />
             </div>
           </div>
         </section>
       ) : slides.length > 0 ? (
-        <section className="relative pt-8 sm:pt-14 pb-12 overflow-hidden">
-          {/* Ambient Glow Effects */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[380px] bg-gradient-to-tr from-growBlue-600/20 via-growGreen-500/15 to-transparent blur-[140px] pointer-events-none rounded-full" />
+        <section
+          className="relative pt-6 sm:pt-10 pb-4 overflow-hidden"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
+          {/* Ambient glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-gradient-to-tr from-growBlue-600/15 via-growGreen-500/10 to-transparent blur-[160px] pointer-events-none rounded-full" />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-            {/* Top Headline & Quick Exploration Bar */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
-                  <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
-                  <span className="text-slate-400">|</span>
-                  <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
-                </div>
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-                  Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
-                </h1>
-              </div>
-
-              {/* Quick Action Buttons */}
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <Link to="/courses">
-                  <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
-                    Explore All Courses
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button variant="secondary" size="md" icon={ArrowRight}>
-                    Get Started Free
-                  </Button>
-                </Link>
-              </div>
-            </div>
-
-            {/* The Responsive Carousel Container with Guaranteed Dimensions */}
+          {/*
+            Outer: overflow-hidden clips the peeking slides
+            px-[6%] pushes track inward so side slides partially poke in
+          */}
+          <div className="relative overflow-hidden px-[6%] sm:px-[8%]">
+            {/* Track — flex row, slides are 76% wide each so side ones peek */}
             <div
-              className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-growNavy-900/90 shadow-2xl group min-h-[280px] sm:min-h-[400px] md:min-h-[460px] lg:min-h-[500px]"
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              onTouchEnd={onTouchEnd}
+              className="flex transition-transform duration-500 ease-in-out"
+              style={{
+                transform: `translateX(calc(-${currentSlideIndex * 76}% - ${currentSlideIndex * 1}rem + 12%))`,
+              }}
             >
-              <div className="relative w-full h-[280px] sm:h-[400px] md:h-[460px] lg:h-[500px]">
-                {slides.map((slide, index) => {
-                  const isCurrent = index === currentSlideIndex;
-                  return (
+              {slides.map((slide, index) => {
+                const isCenter = index === currentSlideIndex;
+                const isPrev = index === (currentSlideIndex - 1 + slides.length) % slides.length;
+                const isNext = index === (currentSlideIndex + 1) % slides.length;
+                return (
+                  <div
+                    key={slide.id || index}
+                    className="flex-shrink-0 px-2"
+                    style={{ width: '76%' }}
+                  >
                     <div
-                      key={slide.id || index}
-                      className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                        isCurrent
-                          ? 'opacity-100 z-10'
-                          : 'opacity-0 z-0 pointer-events-none'
+                      className={`relative rounded-2xl overflow-hidden h-[220px] sm:h-[340px] md:h-[400px] lg:h-[440px] transition-all duration-500 shadow-xl ${
+                        isCenter
+                          ? 'opacity-100 scale-100 ring-2 ring-growBlue-500/40'
+                          : 'opacity-50 scale-[0.97]'
                       }`}
+                      style={{ background: '#0f172a' }}
                     >
                       {renderSlideContent(slide, index)}
                     </div>
-                  );
-                })}
-
-                {/* Left Arrow Button */}
-                {slides.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={handlePrevSlide}
-                    className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
-                    aria-label="Previous slide"
-                  >
-                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-800 dark:text-white" />
-                  </button>
-                )}
-
-                {/* Right Arrow Button */}
-                {slides.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={handleNextSlide}
-                    className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
-                    aria-label="Next slide"
-                  >
-                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-slate-800 dark:text-white" />
-                  </button>
-                )}
-
-                {/* Clickable Indicator Dots */}
-                {slides.length > 1 && (
-                  <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-1.5 rounded-full bg-black/55 dark:bg-black/60 backdrop-blur-md border border-white/20 shadow-lg">
-                    {slides.map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={(e) => handleDotClick(idx, e)}
-                        className={`transition-all duration-300 rounded-full h-2.5 cursor-pointer ${
-                          idx === currentSlideIndex
-                            ? 'w-8 bg-growBlue-400 shadow-md shadow-growBlue-500/50'
-                            : 'w-2.5 bg-white/50 hover:bg-white/90'
-                        }`}
-                        aria-label={`Go to slide ${idx + 1}`}
-                      />
-                    ))}
                   </div>
-                )}
-              </div>
+                );
+              })}
             </div>
 
-            {/* Trust Metrics Bar */}
-            <div className="pt-2 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
-              <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">100%</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
+            {/* Left Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                className="absolute left-[8%] sm:left-[9%] top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
+                aria-label="Previous slide"
+              >
+                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+            )}
+
+            {/* Right Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                className="absolute right-[8%] sm:right-[9%] top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-white dark:bg-growNavy-950/85 dark:hover:bg-growNavy-950 border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 opacity-90 hover:opacity-100 cursor-pointer"
+                aria-label="Next slide"
+              >
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+            )}
+          </div>
+
+          {/* Dot Indicators — below the carousel strip */}
+          {slides.length > 1 && (
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {slides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => handleDotClick(idx, e)}
+                  className={`transition-all duration-300 rounded-full h-2 cursor-pointer ${
+                    idx === currentSlideIndex
+                      ? 'w-8 bg-growBlue-500 shadow-md shadow-growBlue-500/50'
+                      : 'w-2 bg-slate-400/60 dark:bg-slate-600 hover:bg-slate-500 dark:hover:bg-slate-400'
+                  }`}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {/* ── HEADLINE + CTA — below the carousel (or below the loading skeleton) ── */}
+      {!loadingSlides && slides.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-20">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
+                <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
+                <span className="text-slate-400">|</span>
+                <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
               </div>
-              <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-growBlue-500 dark:text-growBlue-400">HD+</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stream Quality</div>
-              </div>
-              <div>
-                <div className="text-xl sm:text-2xl font-extrabold text-growGreen-500 dark:text-growGreen-400">Lifetime</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Course Access</div>
-              </div>
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
+              </h1>
+              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto md:mx-0 leading-relaxed">
+                Step beyond passive tutorials. Growfinty provides high-impact online courses designed to take you from foundational concepts to building real-world projects.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <Link to="/courses">
+                <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
+                  Explore All Courses
+                </Button>
+              </Link>
+              <Link to="/register">
+                <Button variant="secondary" size="md" icon={ArrowRight}>
+                  Get Started Free
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Trust Metrics Bar */}
+          <div className="mt-6 pt-6 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
+            <div>
+              <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">100%</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-extrabold text-growBlue-500 dark:text-growBlue-400">HD+</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stream Quality</div>
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-extrabold text-growGreen-500 dark:text-growGreen-400">Lifetime</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Course Access</div>
             </div>
           </div>
         </section>
-      ) : (
+      )}
+
+      {/* ── ACTUAL FALLBACK CONTENT (no slides available) ── */}
+      {!loadingSlides && slides.length === 0 && (
         /* Fallback Hero Section (clean original 2-column layout when no slides or API offline) */
         <section className="relative pt-12 sm:pt-20 pb-16 overflow-hidden">
           {/* Ambient Glow Effects */}
