@@ -216,12 +216,17 @@ export const About = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs text-slate-300">
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
             <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Operating Entity</span>
-            <p className="font-semibold text-white">Growfinty Resource</p>
+            <p className="font-semibold text-white">Growfinty</p>
           </div>
 
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
             <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Headquarters / Location</span>
             <p className="font-semibold text-white">India</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
+            <span className="text-[11px] font-mono font-bold text-slate-400 uppercase">Founder</span>
+            <p className="font-semibold text-white">Mr. Abhishek Kumar</p>
           </div>
 
           <div className="p-4 rounded-xl bg-growNavy-950/80 border border-slate-800/80 space-y-1">
@@ -255,4 +260,3 @@ export const About = () => {
     </div>
   );
 };
-

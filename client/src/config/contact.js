@@ -11,7 +11,7 @@ export const CONTACT_CONFIG = {
     TOOLTIP: 'Need help? Chat with us'
   },
   SUPPORT_EMAIL: 'abhisheksaw2024@gmail.com',
-  COMPANY_NAME: 'Growfinty Resource',
+  COMPANY_NAME: 'Growfinty',
   COMPANY_LEGAL_NAME: 'Growfinty Resource Private Limited',
   COMPANY_LOCATION: 'India'
 };
@@ -31,4 +31,3 @@ export const getWhatsAppUrl = (
   const encodedMsg = encodeURIComponent(message);
   return `https://wa.me/${cleanPhone}?text=${encodedMsg}`;
 };
-

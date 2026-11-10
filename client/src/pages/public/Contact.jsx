@@ -432,6 +432,7 @@ export const Contact = () => {
             </h3>
             <div className="text-xs text-slate-300 space-y-1">
               <p className="font-semibold text-white">{CONTACT_CONFIG.COMPANY_NAME}</p>
+              <p>Founder: Mr. Abhishek Kumar</p>
               <p>Online Technical Learning Platform</p>
               <p>{CONTACT_CONFIG.COMPANY_LOCATION}</p>
             </div>
@@ -443,10 +444,10 @@ export const Contact = () => {
               Operating Hours
             </h3>
             <p className="text-xs text-slate-300">
-              Monday to Friday: <strong className="text-white">9:00 AM – 6:00 PM IST</strong>
+              Monday to Saturday: <strong className="text-white">9:00 AM – 6:00 PM IST</strong>
             </p>
             <p className="text-xs text-slate-400">
-              Closed on national holidays and weekends.
+              Closed on national holidays.
             </p>
           </Card>
         </div>
