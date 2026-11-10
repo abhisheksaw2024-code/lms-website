@@ -31,6 +31,26 @@ test('Growfinty API - Core Endpoints', async (t) => {
     assert.ok(data.uptime);
   });
 
+  await t.test('CORS allows both production website origins', async () => {
+    for (const origin of [
+      'https://lms-website-gamma-nine.vercel.app',
+      'https://www.growfinty.com'
+    ]) {
+      const res = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: origin,
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'content-type'
+        }
+      });
+
+      assert.equal(res.status, 204, `${origin} preflight status`);
+      assert.equal(res.headers.get('access-control-allow-origin'), origin);
+      assert.equal(res.headers.get('access-control-allow-credentials'), 'true');
+    }
+  });
+
   await t.test('GET /api/unknown-endpoint returns 404', async () => {
     const res = await fetch(`${baseUrl}/api/unknown-endpoint`);
     assert.equal(res.status, 404);

@@ -16,10 +16,13 @@ import { errorHandler } from './middlewares/errorHandler.js';
 export const createApp = () => {
   const app = express();
 
-  // 1. Disable Express fingerprinting
+  // 1. Trust proxy for Render/reverse-proxied SSL termination
+  app.set('trust proxy', 1);
+
+  // 2. Disable Express fingerprinting
   app.disable('x-powered-by');
 
-  // 2. HTTP Security Headers
+  // 3. HTTP Security Headers
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -31,22 +34,28 @@ export const createApp = () => {
     next();
   });
 
-  // 3. CORS Configuration
+  // 4. CORS Configuration
   const configuredOrigins = (ENV.CLIENT_URL || '')
     .split(',')
     .map(url => url.trim().replace(/\/$/, ''))
     .filter(Boolean);
-  const allowedOrigins = [...configuredOrigins];
-  if (ENV.NODE_ENV !== 'production') {
-    allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
-  }
+  const allowedOrigins = [
+    ...configuredOrigins,
+    'https://lms-website-gamma-nine.vercel.app',
+    'https://www.growfinty.com',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173'
+  ];
 
   app.use(cors({
     origin: (origin, callback) => {
       // Allow non-browser requests or same-origin requests (e.g., cURL, server-side fetch)
       if (!origin) return callback(null, true);
       const normalizedOrigin = origin.replace(/\/$/, '');
-      const isAllowed = allowedOrigins.some(o => o && o === normalizedOrigin);
+      const isAllowed = allowedOrigins.some(o => o && o === normalizedOrigin) ||
+        /^https:\/\/lms-website-[a-z0-9-]+\.vercel\.app$/.test(normalizedOrigin) ||
+        normalizedOrigin.endsWith('.vercel.app');
+
       if (isAllowed || ENV.NODE_ENV === 'test') {
         callback(null, true);
       } else {
