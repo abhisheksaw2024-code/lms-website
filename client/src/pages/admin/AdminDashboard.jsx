@@ -40,6 +40,47 @@ import {
   UploadCloud
 } from 'lucide-react';
 
+const COURSE_CATEGORIES = [
+  'Web Development',
+  'Data Science & AI',
+  'Cloud & DevOps',
+  'Mobile Apps',
+  'System Design',
+  'Accounting & Finance',
+  'Taxation & GST',
+  'SAP & ERP',
+  'Microsoft Excel',
+  'Microsoft Office',
+  'Google Workspace',
+  'Data Analytics',
+  'SQL & Databases',
+  'Artificial Intelligence',
+  'Prompt Engineering',
+  'AI & Business Automation',
+  'Business Management',
+  'Project & Operations Management',
+  'Inventory & Supply Chain',
+  'Sales & Marketing',
+  'HR & Payroll',
+  'Banking & Financial Services',
+  'Investment & Stock Market',
+  'Digital Marketing',
+  'E-Commerce & Online Business',
+  'Video Editing & Animation',
+  'Communication & Soft Skills',
+  'Career & Job Preparation',
+  'Competitive Exams',
+  'Industry-Specific Courses',
+  'E-Books & Digital Books',
+  'Projects & Practical Training',
+  'Templates & Resources',
+  'Study Materials & Notes',
+  'Tests & Assessments',
+  'Free Learning & Tutorials',
+  'Live Training & Workshops',
+  'Certifications'
+];
+
 export const AdminDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const validTabs = ['overview', 'courses', 'slides', 'users', 'purchases'];
@@ -1932,11 +1973,9 @@ export const AdminDashboard = () => {
                     value={newCourse.category}
                     onChange={(e) => setNewCourse({ ...newCourse, category: e.target.value })}
                   >
-                    <option value="Web Development">Web Development</option>
-                    <option value="Data Science & AI">Data Science & AI</option>
-                    <option value="Cloud & DevOps">Cloud & DevOps</option>
-                    <option value="Mobile Apps">Mobile Apps</option>
-                    <option value="System Design">System Design</option>
+                    {COURSE_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
                   </select>
                 </div>
                 <Input
@@ -2031,11 +2070,12 @@ export const AdminDashboard = () => {
                     value={editingCourse.category}
                     onChange={(e) => setEditingCourse({ ...editingCourse, category: e.target.value })}
                   >
-                    <option value="Web Development">Web Development</option>
-                    <option value="Data Science & AI">Data Science & AI</option>
-                    <option value="Cloud & DevOps">Cloud & DevOps</option>
-                    <option value="Mobile Apps">Mobile Apps</option>
-                    <option value="System Design">System Design</option>
+                    {!COURSE_CATEGORIES.includes(editingCourse.category) && (
+                      <option value={editingCourse.category}>{editingCourse.category}</option>
+                    )}
+                    {COURSE_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
                   </select>
                 </div>
                 <Input
