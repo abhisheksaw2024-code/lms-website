@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { CONTACT_CONFIG, getWhatsAppUrl } from '../../config/contact';
 
 /**
@@ -23,17 +24,73 @@ const WhatsAppIcon = ({ className = 'w-6 h-6' }) => (
  */
 export const WhatsAppButton = () => {
   const whatsappUrl = getWhatsAppUrl();
+  const { pathname } = useLocation();
+  const buttonRef = useRef(null);
+  const [isObstructed, setIsObstructed] = useState(false);
+
+  useEffect(() => {
+    let frameId;
+    const updateVisibility = () => {
+      cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(() => {
+        const button = buttonRef.current;
+        if (!button) return;
+
+        const buttonRect = button.getBoundingClientRect();
+        const controls = document.querySelectorAll(
+          'input:not([type="hidden"]), textarea, select, button, [role="button"], footer p'
+        );
+        const overlapsControl = Array.from(controls).some((control) => {
+          if (button.contains(control)) return false;
+
+          const rect = control.getBoundingClientRect();
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            buttonRect.left < rect.right &&
+            buttonRect.right > rect.left &&
+            buttonRect.top < rect.bottom &&
+            buttonRect.bottom > rect.top
+          );
+        });
+
+        setIsObstructed((current) => current !== overlapsControl ? overlapsControl : current);
+      });
+    };
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+
+    const mutationObserver = new MutationObserver(updateVisibility);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    const resizeObserver = new ResizeObserver(updateVisibility);
+    resizeObserver.observe(document.body);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+      mutationObserver.disconnect();
+      resizeObserver.disconnect();
+    };
+  }, [pathname]);
 
   return (
     <aside
       aria-label="Direct WhatsApp Contact"
-      className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 select-none print:hidden pointer-events-auto"
+      aria-hidden={isObstructed}
+      ref={buttonRef}
+      className={`fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 select-none print:hidden pointer-events-auto transition-opacity duration-200 ${
+        isObstructed ? 'invisible opacity-0 pointer-events-none' : ''
+      }`}
     >
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Growfinty on WhatsApp"
+        tabIndex={isObstructed ? -1 : 0}
         className="group flex items-center gap-2.5 px-3.5 py-3.5 sm:px-4 sm:py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 ring-1 ring-emerald-300/30 transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-growNavy-950"
       >
         <WhatsAppIcon className="w-6 h-6 flex-shrink-0 animate-pulse group-hover:animate-none" />
@@ -52,4 +109,3 @@ export const WhatsAppButton = () => {
     </aside>
   );
 };
-

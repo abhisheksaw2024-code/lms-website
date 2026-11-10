@@ -272,16 +272,16 @@ export const Home = () => {
         <section className="relative pt-4 sm:pt-6 pb-2 overflow-hidden">
           <div className="relative w-full max-w-6xl mx-auto px-4 h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] flex items-center justify-center">
             {/* Fake left peek */}
-            <div className="absolute left-0 sm:left-[2%] md:left-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
+            <div className="hidden sm:block absolute left-0 sm:left-[2%] md:left-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
             {/* Center main skeleton */}
-            <div className="absolute left-1/2 -translate-x-1/2 w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200 dark:bg-growNavy-900 border border-slate-300 dark:border-slate-800 shadow-xl flex items-center justify-center animate-pulse z-20">
+            <div className="absolute left-1/2 -translate-x-1/2 w-full sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200 dark:bg-growNavy-900 border border-slate-300 dark:border-slate-800 shadow-xl flex items-center justify-center animate-pulse z-20">
               <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-semibold">
                 <Loader2 className="w-5 h-5 animate-spin text-growBlue-500" />
                 <span>Loading Featured Curriculums...</span>
               </div>
             </div>
             {/* Fake right peek */}
-            <div className="absolute right-0 sm:right-[2%] md:right-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
+            <div className="hidden sm:block absolute right-0 sm:right-[2%] md:right-[4%] w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] h-full rounded-2xl sm:rounded-3xl bg-slate-200/50 dark:bg-growNavy-900/40 scale-[0.88] sm:scale-[0.92] opacity-40 animate-pulse pointer-events-none" />
           </div>
         </section>
       ) : slides.length > 0 ? (
@@ -321,7 +321,7 @@ export const Home = () => {
                 <div
                   key={slide.id || index}
                   onClick={isLeft ? handlePrevSlide : isRight ? handleNextSlide : undefined}
-                  className={`absolute top-0 bottom-0 w-[84%] sm:w-[74%] md:w-[66%] lg:w-[62%] transition-all duration-500 ease-out rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-700/40 dark:border-slate-800 ${posClasses}`}
+                  className={`${isCenter ? 'w-full' : 'hidden sm:block'} absolute top-0 bottom-0 sm:w-[74%] md:w-[66%] lg:w-[62%] transition-all duration-500 ease-out rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-700/40 dark:border-slate-800 ${posClasses}`}
                 >
                   {renderSlideContent(slide, index, isCenter)}
                 </div>

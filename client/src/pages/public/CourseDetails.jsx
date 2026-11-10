@@ -56,6 +56,7 @@ export const CourseDetails = () => {
   // UI state
   const [expandedModules, setExpandedModules] = useState({ 0: true });
   const [previewLesson, setPreviewLesson] = useState(null);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   // Payment state
   const [paymentLoading, setPaymentLoading] = useState(false);
@@ -82,6 +83,18 @@ export const CourseDetails = () => {
     };
     fetchCourse();
   }, [slug]);
+
+  useEffect(() => {
+    const footer = document.querySelector('footer');
+    if (!footer) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsFooterVisible(entry.isIntersecting);
+    });
+    observer.observe(footer);
+
+    return () => observer.disconnect();
+  }, []);
 
   const toggleModule = (index) => {
     setExpandedModules((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -506,7 +519,7 @@ export const CourseDetails = () => {
       </section>
 
       {/* ── Sticky Mobile Bottom Checkout Bar ── */}
-      <aside aria-label="Mobile purchase bar" className="lg:hidden fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 bg-growNavy-950/95 border-t border-slate-800 backdrop-blur-xl shadow-2xl">
+      <aside aria-label="Mobile purchase bar" className={`lg:hidden fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 bg-growNavy-950/95 border-t border-slate-800 backdrop-blur-xl shadow-2xl ${isFooterVisible ? 'hidden' : ''}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <div className="flex items-baseline gap-2">
