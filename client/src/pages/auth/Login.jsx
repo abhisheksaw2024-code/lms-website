@@ -31,11 +31,18 @@ export const Login = () => {
 
     setLoading(true);
     try {
-      await login({ email, password });
-      navigate(from, { replace: true });
+      const data = await login({ email, password });
+      // If user is admin, navigate to /admin unless specific from was specified
+      const destination = location.state?.from?.pathname || (data?.user?.role === 'ADMIN' ? '/admin' : '/courses');
+      navigate(destination, { replace: true });
     } catch (err) {
-      const msg = err.response?.data?.error?.message || 'Login failed. Please check your credentials.';
-      setError(msg);
+      if (err.response?.data?.error?.message) {
+        setError(err.response.data.error.message);
+      } else if (err.code === 'ERR_NETWORK' || !err.response) {
+        setError('Unable to reach server. The backend may be starting up, please try again in a moment.');
+      } else {
+        setError('Login failed. Please check your credentials.');
+      }
     } finally {
       setLoading(false);
     }

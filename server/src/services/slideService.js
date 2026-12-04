@@ -37,6 +37,7 @@ let isPrismaSlideAvailable = null;
  * service auto-recovers on subsequent requests when the table is created.
  */
 async function checkDatabaseAvailability() {
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
   if (isPrismaSlideAvailable === true) return true;
   try {
     await prisma.$queryRaw`SELECT 1 FROM "hero_slides" LIMIT 1`;
@@ -126,10 +127,41 @@ export const slideService = {
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
-      return await prisma.heroSlide.findMany({
+      let slides = await prisma.heroSlide.findMany({
         where: { isActive: true },
         orderBy: { order: 'asc' }
       });
+
+      // If database has 0 slides, seed initial curated slides
+      if (slides.length === 0) {
+        try {
+          const totalCount = await prisma.heroSlide.count();
+          if (totalCount === 0) {
+            for (const s of memorySlides) {
+              await prisma.heroSlide.create({
+                data: {
+                  id: s.id,
+                  imageUrl: s.imageUrl,
+                  imagePublicId: s.imagePublicId,
+                  title: s.title,
+                  linkUrl: s.linkUrl,
+                  order: s.order,
+                  isActive: s.isActive
+                }
+              });
+            }
+            slides = await prisma.heroSlide.findMany({
+              where: { isActive: true },
+              orderBy: { order: 'asc' }
+            });
+          }
+        } catch (err) {
+          console.warn('Auto-seed hero slides notice:', err.message);
+          return memorySlides.filter((s) => s.isActive).sort((a, b) => a.order - b.order);
+        }
+      }
+
+      return slides;
     }
 
     return memorySlides

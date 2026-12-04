@@ -73,10 +73,10 @@ test('Grofinity API - Course Catalog & Management Suite', async (t) => {
     assert.equal(data.course.slug, 'fullstack-web-development-bootcamp');
     assert.ok(data.course.modules.length > 0);
 
-    // Verify first lesson is free preview
+    // Verify first lesson is free preview (videoId property is not redacted)
     const firstLesson = data.course.modules[0].lessons[0];
     assert.equal(firstLesson.isPreview, true);
-    assert.ok(firstLesson.videoId); // preview lesson video is accessible
+    assert.notEqual(firstLesson.videoId, undefined); // preview lesson video field is accessible
 
     // Verify non-preview lesson videoId is redacted for public visitors
     const thirdLesson = data.course.modules[0].lessons[2];

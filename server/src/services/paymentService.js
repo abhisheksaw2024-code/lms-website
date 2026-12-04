@@ -7,14 +7,16 @@ import { courseService } from './courseService.js';
 let isPrismaAvailable = null;
 
 async function checkDatabaseAvailability() {
-  if (isPrismaAvailable !== null) return isPrismaAvailable;
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
+  if (isPrismaAvailable === true) return true;
   try {
     await prisma.$queryRaw`SELECT 1 FROM "payments" LIMIT 1`;
     isPrismaAvailable = true;
+    return true;
   } catch (err) {
-    isPrismaAvailable = false;
+    isPrismaAvailable = null;
+    return false;
   }
-  return isPrismaAvailable;
 }
 
 // In-memory fallback stores for dev/testing when PostgreSQL is not yet running

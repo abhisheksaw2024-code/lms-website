@@ -7,13 +7,15 @@ export const courseController = {
    */
   async getAll(req, res, next) {
     try {
-      const { search, category, sort, maxPrice, minPrice } = req.query;
+      const { search, category, sort, maxPrice, minPrice, level, filter } = req.query;
       const courses = await courseService.getPublishedCourses({ 
         search, 
         category, 
         sort, 
         maxPrice, 
-        minPrice 
+        minPrice,
+        level,
+        filter
       });
 
       const formattedCourses = courses.map((course) => ({

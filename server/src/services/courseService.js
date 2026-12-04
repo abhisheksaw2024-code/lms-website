@@ -141,27 +141,32 @@ let memoryCourses = JSON.parse(JSON.stringify(initialCourses));
 let isPrismaAvailable = null;
 
 async function checkDatabaseAvailability() {
-  if (isPrismaAvailable !== null) return isPrismaAvailable;
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
+  if (isPrismaAvailable === true) return true;
   try {
     await prisma.$queryRaw`SELECT 1 FROM "courses" LIMIT 1`;
     isPrismaAvailable = true;
+    return true;
   } catch (err) {
-    isPrismaAvailable = false;
+    isPrismaAvailable = null;
+    return false;
   }
-  return isPrismaAvailable;
 }
 
 export const courseService = {
   /**
    * Get all published courses with search, category filtering and sorting
    */
-  async getPublishedCourses({ search = '', category = '', sort = 'featured', maxPrice, minPrice } = {}) {
+  async getPublishedCourses({ search = '', category = '', sort = 'featured', maxPrice, minPrice, level = '', filter = '' } = {}) {
     const usePrisma = await checkDatabaseAvailability();
 
     if (usePrisma) {
       const where = {
         status: 'PUBLISHED',
         ...(category && category !== 'All' ? { category } : {}),
+        ...(level && level !== 'All' ? { level } : {}),
+        ...(filter === 'free' ? { price: 0 } : {}),
+        ...(filter === 'premium' ? { price: { gt: 0 } } : {}),
         ...(search ? {
           OR: [
             { title: { contains: search, mode: 'insensitive' } },
@@ -206,6 +211,10 @@ export const courseService = {
       .filter((c) => {
         if (c.status !== 'PUBLISHED') return false;
         if (category && category !== 'All' && c.category !== category) return false;
+        if (level && level !== 'All' && (c.level || 'Beginner') !== level) return false;
+        const effectivePrice = c.discountedPrice ?? c.price;
+        if (filter === 'free' && effectivePrice > 0) return false;
+        if (filter === 'premium' && effectivePrice <= 0) return false;
         if (search) {
           const q = search.toLowerCase();
           const matchTitle = c.title.toLowerCase().includes(q);
@@ -213,7 +222,6 @@ export const courseService = {
           if (!matchTitle && !matchDesc) return false;
         }
 
-        const effectivePrice = c.discountedPrice || c.price;
         if (maxPrice !== undefined && maxPrice !== null && maxPrice !== '') {
           const parsedMax = Number(maxPrice);
           if (!isNaN(parsedMax) && effectivePrice > parsedMax) return false;
@@ -281,6 +289,13 @@ export const courseService = {
     const slug = data.slug || data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const usePrisma = await checkDatabaseAvailability();
 
+    const whatYouLearn = Array.isArray(data.whatYouLearn)
+      ? data.whatYouLearn.map((s) => String(s).trim()).filter(Boolean)
+      : [];
+    const requirements = Array.isArray(data.requirements)
+      ? data.requirements.map((s) => String(s).trim()).filter(Boolean)
+      : [];
+
     if (usePrisma) {
       return await prisma.course.create({
         data: {
@@ -291,7 +306,11 @@ export const courseService = {
           price: parseFloat(data.price),
           discountedPrice: data.discountedPrice ? parseFloat(data.discountedPrice) : null,
           category: data.category,
+          level: data.level || 'Beginner',
+          instructor: data.instructor || 'Growfinty Team',
           duration: data.duration,
+          whatYouLearn,
+          requirements,
           status: data.status || 'DRAFT'
         }
       });
@@ -306,7 +325,11 @@ export const courseService = {
       price: parseFloat(data.price),
       discountedPrice: data.discountedPrice ? parseFloat(data.discountedPrice) : null,
       category: data.category,
+      level: data.level || 'Beginner',
+      instructor: data.instructor || 'Growfinty Team',
       duration: data.duration,
+      whatYouLearn,
+      requirements,
       status: data.status || 'DRAFT',
       createdAt: new Date(),
       updatedAt: new Date(),

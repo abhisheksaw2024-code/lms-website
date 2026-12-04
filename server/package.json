@@ -9,7 +9,8 @@
     "dev": "nodemon index.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "test": "node --test src/**/*.test.js"
+    "prisma:seed": "node prisma/seed.js",
+    "test": "node scripts/run-tests.js"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

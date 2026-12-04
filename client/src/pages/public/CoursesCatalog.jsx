@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { useSearchParams } from 'react-router-dom';
 import { courseApi } from '../../services/courseApi';
 import { CourseCard } from '../../components/course/CourseCard';
@@ -25,6 +26,7 @@ const PRICE_FILTERS = [
 ];
 
 export const CoursesCatalog = () => {
+  usePageTitle('Courses Catalog', 'Browse premium online courses in Excel, Data Analytics, Web Development, AI, Business Automation, Accounting and more.');
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Initialize state from URL params
@@ -33,12 +35,18 @@ export const CoursesCatalog = () => {
   const initialSort = searchParams.get('sort') || 'featured';
   const initialMaxPrice = searchParams.get('maxPrice') || '';
   const initialMinPrice = searchParams.get('minPrice') || '';
+  const initialLevel = searchParams.get('level') || 'All';
+  const initialFilter = searchParams.get('filter') || 'all';
 
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState(initialSort);
   const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
   const [minPrice, setMinPrice] = useState(initialMinPrice);
+  const [selectedLevel, setSelectedLevel] = useState(initialLevel);
+  const [priceTypeFilter, setPriceTypeFilter] = useState(initialFilter);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 9;
   const [allCategories, setAllCategories] = useState(['All']);
 
   // Fetch initial dynamic category list from actual published courses
@@ -70,8 +78,11 @@ export const CoursesCatalog = () => {
     if (sortBy && sortBy !== 'featured') params.sort = sortBy;
     if (maxPrice) params.maxPrice = maxPrice;
     if (minPrice) params.minPrice = minPrice;
+    if (selectedLevel && selectedLevel !== 'All') params.level = selectedLevel;
+    if (priceTypeFilter && priceTypeFilter !== 'all') params.filter = priceTypeFilter;
     setSearchParams(params, { replace: true });
-  }, [searchTerm, selectedCategory, sortBy, maxPrice, minPrice, setSearchParams]);
+    setCurrentPage(1);
+  }, [searchTerm, selectedCategory, sortBy, maxPrice, minPrice, selectedLevel, priceTypeFilter, setSearchParams]);
 
   // Synchronize component state if URL search parameters change externally (e.g., navigation or footer category links)
   useEffect(() => {
@@ -80,12 +91,16 @@ export const CoursesCatalog = () => {
     const urlSort = searchParams.get('sort') || 'featured';
     const urlMax = searchParams.get('maxPrice') || '';
     const urlMin = searchParams.get('minPrice') || '';
+    const urlLevel = searchParams.get('level') || 'All';
+    const urlFilter = searchParams.get('filter') || 'all';
 
     setSelectedCategory((prev) => (prev !== urlCategory ? urlCategory : prev));
     setSearchTerm((prev) => (prev !== urlSearch ? urlSearch : prev));
     setSortBy((prev) => (prev !== urlSort ? urlSort : prev));
     setMaxPrice((prev) => (prev !== urlMax ? urlMax : prev));
     setMinPrice((prev) => (prev !== urlMin ? urlMin : prev));
+    setSelectedLevel((prev) => (prev !== urlLevel ? urlLevel : prev));
+    setPriceTypeFilter((prev) => (prev !== urlFilter ? urlFilter : prev));
   }, [searchParams]);
 
   // Fetch courses with debouncing on search
@@ -99,7 +114,9 @@ export const CoursesCatalog = () => {
           category: selectedCategory,
           sort: sortBy,
           maxPrice,
-          minPrice
+          minPrice,
+          level: selectedLevel,
+          filter: priceTypeFilter === 'all' ? '' : priceTypeFilter
         });
         if (isMounted && data.success) {
           setCourses(data.courses || []);
@@ -115,7 +132,7 @@ export const CoursesCatalog = () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [searchTerm, selectedCategory, sortBy, maxPrice, minPrice]);
+  }, [searchTerm, selectedCategory, sortBy, maxPrice, minPrice, selectedLevel, priceTypeFilter]);
 
   // Handle price range selection
   const handlePriceSelect = (max, min) => {
@@ -130,6 +147,8 @@ export const CoursesCatalog = () => {
     setSortBy('featured');
     setMaxPrice('');
     setMinPrice('');
+    setSelectedLevel('All');
+    setPriceTypeFilter('all');
   };
 
   // Check if any non-default filter is active
@@ -138,8 +157,13 @@ export const CoursesCatalog = () => {
     (selectedCategory && selectedCategory !== 'All') || 
     sortBy !== 'featured' || 
     maxPrice || 
-    minPrice
+    minPrice ||
+    selectedLevel !== 'All' ||
+    priceTypeFilter !== 'all'
   );
+
+  const totalPages = Math.max(1, Math.ceil(courses.length / ITEMS_PER_PAGE));
+  const paginatedCourses = courses.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   // Active price label
   const activePriceLabel = useMemo(() => {
@@ -184,8 +208,46 @@ export const CoursesCatalog = () => {
             )}
           </div>
 
-          {/* Price Range & Sort Controls */}
+          {/* Level, Price Range & Sort Controls */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            {/* Free/Paid Filter */}
+            <div className="flex items-center gap-1 bg-growNavy-950 border border-slate-800 rounded-xl p-1">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'free', label: 'Free' },
+                { id: 'premium', label: 'Paid' },
+              ].map((ft) => (
+                <button
+                  key={ft.id}
+                  type="button"
+                  onClick={() => setPriceTypeFilter(ft.id)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                    priceTypeFilter === ft.id
+                      ? 'bg-growBlue-500 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {ft.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Level Selector */}
+            <div className="flex-1 sm:flex-initial flex items-center gap-1.5 bg-growNavy-950 border border-slate-800 rounded-xl px-3 py-2">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-growPurple-500 flex-shrink-0" />
+              <select
+                value={selectedLevel}
+                onChange={(e) => setSelectedLevel(e.target.value)}
+                className="bg-transparent text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer w-full"
+                aria-label="Filter by level"
+              >
+                <option value="All" className="bg-growNavy-950 text-slate-200">All Levels</option>
+                <option value="Beginner" className="bg-growNavy-950 text-slate-200">Beginner</option>
+                <option value="Intermediate" className="bg-growNavy-950 text-slate-200">Intermediate</option>
+                <option value="Advanced" className="bg-growNavy-950 text-slate-200">Advanced</option>
+              </select>
+            </div>
+
             {/* Price Filter Selector */}
             <div className="flex-1 sm:flex-initial flex items-center gap-1.5 bg-growNavy-950 border border-slate-800 rounded-xl px-3 py-2">
               <Tag className="w-3.5 h-3.5 text-growGreen-400 flex-shrink-0" />
@@ -310,11 +372,36 @@ export const CoursesCatalog = () => {
           <span className="text-xs text-slate-400 font-medium">Filtering technical courses...</span>
         </div>
       ) : courses.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedCourses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-xs text-slate-400 px-3">
+                Page <strong className="text-white">{currentPage}</strong> of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="text-center py-16 sm:py-20 bg-growNavy-900/40 rounded-3xl border border-slate-800/80 p-6 sm:p-10 space-y-4">
           <BookOpen className="w-12 h-12 text-slate-600 mx-auto" />

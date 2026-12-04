@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { adminController } from '../controllers/adminController.js';
+import { adminCmsController } from '../controllers/adminCmsController.js';
 import { videoController } from '../controllers/videoController.js';
 import { slideController } from '../controllers/slideController.js';
 import { uploadSlideImage } from '../middlewares/uploadMiddleware.js';
@@ -51,4 +52,31 @@ adminRouter.patch('/slides/reorder', slideController.reorderSlides);
 adminRouter.put('/slides/:id', uploadSlideImage('image'), slideController.updateSlide);
 adminRouter.patch('/slides/:id/status', slideController.toggleStatus);
 adminRouter.delete('/slides/:id', slideController.deleteSlide);
+
+// Digital Store CMS
+adminRouter.get('/digital-products', adminCmsController.getDigitalProducts);
+adminRouter.post('/digital-products', adminCmsController.createDigitalProduct);
+adminRouter.put('/digital-products/:id', adminCmsController.updateDigitalProduct);
+adminRouter.delete('/digital-products/:id', adminCmsController.deleteDigitalProduct);
+
+// Affiliate Hub CMS
+adminRouter.get('/affiliate-products', adminCmsController.getAffiliateProducts);
+adminRouter.post('/affiliate-products', adminCmsController.createAffiliateProduct);
+adminRouter.put('/affiliate-products/:id', adminCmsController.updateAffiliateProduct);
+adminRouter.delete('/affiliate-products/:id', adminCmsController.deleteAffiliateProduct);
+
+// Blog CMS
+adminRouter.get('/blog-posts', adminCmsController.getBlogPosts);
+adminRouter.post('/blog-posts', adminCmsController.createBlogPost);
+adminRouter.put('/blog-posts/:id', adminCmsController.updateBlogPost);
+adminRouter.delete('/blog-posts/:id', adminCmsController.deleteBlogPost);
+
+// Free Resources CMS
+adminRouter.get('/resources', adminCmsController.getResources);
+adminRouter.post('/resources', adminCmsController.createResource);
+adminRouter.put('/resources/:id', adminCmsController.updateResource);
+adminRouter.delete('/resources/:id', adminCmsController.deleteResource);
+
+// Newsletter Subscribers
+adminRouter.get('/newsletter-subscribers', adminCmsController.getNewsletterSubscribers);
 

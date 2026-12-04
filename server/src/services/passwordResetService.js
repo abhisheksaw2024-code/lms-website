@@ -11,6 +11,7 @@ const TOKEN_EXPIRY_MS = 20 * 60 * 1000;
 let isTokenTableAvailable = null;
 
 async function checkDatabaseAvailability() {
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
   if (isTokenTableAvailable !== null) return isTokenTableAvailable;
   try {
     await prisma.$queryRaw`SELECT 1 FROM "security_tokens" LIMIT 1`;

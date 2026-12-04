@@ -97,3 +97,36 @@ export const requireVerified = (req, res, next) => {
   next();
 };
 
+/**
+ * Middleware: Optional Authentication
+ * Attaches req.user if a valid token is present, otherwise proceeds as guest.
+ */
+export const optionalAuth = async (req, res, next) => {
+  try {
+    let token = req.cookies?.token;
+    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    if (token) {
+      const decoded = verifyToken(token);
+      if (decoded?.id) {
+        const user = await userService.findById(decoded.id);
+        if (user && user.accountStatus !== 'SUSPENDED') {
+          req.user = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            accountStatus: user.accountStatus,
+            isEmailVerified: user.isEmailVerified ?? false,
+          };
+        }
+      }
+    }
+  } catch {
+    // Ignore invalid tokens for optional auth
+  }
+  next();
+};
+
+

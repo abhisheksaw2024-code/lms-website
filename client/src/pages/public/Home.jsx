@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { courseApi } from '../../services/courseApi';
 import { slideApi } from '../../services/slideApi';
 import { Button } from '../../components/common/Button';
@@ -26,10 +27,19 @@ import {
   Users,
   Compass,
   Loader2,
-  FolderOpen
+  FolderOpen,
+  Search,
+  Store,
+  Gift,
+  Newspaper,
+  Link as LinkIcon,
+  MessageSquareQuote
 } from 'lucide-react';
 
 export const Home = () => {
+  usePageTitle('Learn Skills. Access Resources. Discover Tools.', 'Growfinty is an online learning platform with premium courses, digital products, free resources, and affiliate tools to accelerate your career.');
+  const navigate = useNavigate();
+  const [globalSearch, setGlobalSearch] = useState('');
   const [courses, setCourses] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loadingCourses, setLoadingCourses] = useState(true);
@@ -45,26 +55,56 @@ export const Home = () => {
   // FAQ state
   const [openFaq, setOpenFaq] = useState(0);
 
+  // Default curated curriculum slides (guarantees slider is always visible even during cold start)
+  const defaultHeroSlides = useMemo(() => [
+    {
+      id: 'default-curriculum-1',
+      imageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1600&auto=format&fit=crop&q=80',
+      title: 'Master Technical Skills Through Project-Based Learning',
+      linkUrl: '/courses',
+      order: 1,
+      isActive: true
+    },
+    {
+      id: 'default-curriculum-2',
+      imageUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1600&auto=format&fit=crop&q=80',
+      title: 'Full-Stack Web Development & Modern Engineering',
+      linkUrl: '/courses',
+      order: 2,
+      isActive: true
+    },
+    {
+      id: 'default-curriculum-3',
+      imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1600&auto=format&fit=crop&q=80',
+      title: 'Excel, Data Analytics & Business Automation Suite',
+      linkUrl: '/courses',
+      order: 3,
+      isActive: true
+    }
+  ], []);
+
   // Fetch active hero slides for public carousel
   useEffect(() => {
     let isMounted = true;
     const fetchSlides = async () => {
       try {
         const data = await slideApi.getActiveSlides();
-        if (isMounted && data.success && Array.isArray(data.slides)) {
+        if (isMounted && data.success && Array.isArray(data.slides) && data.slides.length > 0) {
           const activeOnly = data.slides.filter((s) => s.isActive !== false);
-          setSlides(activeOnly);
+          setSlides(activeOnly.length > 0 ? activeOnly : defaultHeroSlides);
+        } else if (isMounted) {
+          setSlides(defaultHeroSlides);
         }
       } catch (err) {
-        console.warn('Failed to load hero slides for homepage:', err);
-        if (isMounted) setSlides([]);
+        console.warn('Failed to load hero slides for homepage, using default curated slides:', err);
+        if (isMounted) setSlides(defaultHeroSlides);
       } finally {
         if (isMounted) setLoadingSlides(false);
       }
     };
     fetchSlides();
     return () => { isMounted = false; };
-  }, []);
+  }, [defaultHeroSlides]);
 
   // Auto-rotate slides every 4.5 seconds (paused when interacting)
   useEffect(() => {
@@ -385,23 +425,44 @@ export const Home = () => {
               <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
             </div>
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-              Master In-Demand <span className="text-transparent bg-clip-text bg-brand-gradient">Technical Skills</span>
+              Upgrade Your Skills. <span className="text-transparent bg-clip-text bg-brand-gradient">Unlock Your Potential.</span>
             </h1>
             <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-              Step beyond passive tutorials. Growfinty provides high-impact online courses designed by industry engineers to take you from foundational concepts to building real-world software.
+              Learn practical skills, explore premium courses, discover powerful tools and access resources to accelerate your career.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link to="/courses">
                 <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
-                  Explore All Courses
+                  Explore Courses
                 </Button>
               </Link>
-              <Link to="/register">
-                <Button variant="secondary" size="md" icon={ArrowRight}>
-                  Get Started Free
+              <Link to="/free-resources">
+                <Button variant="secondary" size="md" icon={Gift}>
+                  Explore Resources
                 </Button>
               </Link>
             </div>
+
+            {/* Global Search Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (globalSearch.trim()) navigate(`/search?q=${encodeURIComponent(globalSearch.trim())}`);
+              }}
+              className="mt-4 max-w-xl mx-auto flex items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 shadow-sm focus-within:border-growBlue-500 transition"
+            >
+              <Search className="w-4 h-4 text-slate-400 ml-3 flex-shrink-0" />
+              <input
+                type="text"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Search courses, digital products, blogs, or tools..."
+                className="flex-1 bg-transparent outline-none text-sm text-slate-900 dark:text-white placeholder-slate-400 px-2 py-2"
+              />
+              <Button type="submit" variant="primary" size="sm">
+                Search
+              </Button>
+            </form>
           </div>
 
           {/* Trust Metrics Bar */}
@@ -822,6 +883,79 @@ export const Home = () => {
         )}
       </section>
 
+      {/* 4B. ECOSYSTEM SHOWCASE: DIGITAL STORE, AFFILIATE HUB, BLOG & FREE RESOURCES */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Link to="/digital-store" className="group">
+            <Card className="h-full p-6 border border-slate-200 dark:border-slate-800 hover:border-growPurple-500/50 transition-all space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-growPurple-50 dark:bg-growPurple-500/10 text-growPurple-600 dark:text-growPurple-400 flex items-center justify-center">
+                <Store className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-growPurple-600 dark:group-hover:text-growPurple-400 transition">
+                Digital Store
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                E-books, study notes, Excel & resume templates, cheat sheets, and practical project packs.
+              </p>
+              <div className="text-xs font-semibold text-growPurple-600 dark:text-growPurple-400 inline-flex items-center gap-1 pt-1">
+                Browse Store <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </Card>
+          </Link>
+
+          <Link to="/affiliate" className="group">
+            <Card className="h-full p-6 border border-slate-200 dark:border-slate-800 hover:border-growGreen-500/50 transition-all space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-growGreen-50 dark:bg-growGreen-500/10 text-growGreen-600 dark:text-growGreen-400 flex items-center justify-center">
+                <LinkIcon className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-growGreen-600 dark:group-hover:text-growGreen-400 transition">
+                Curated Tools & Affiliate Hub
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Honest recommendations on AI tools, hosting, productivity apps, and developer software.
+              </p>
+              <div className="text-xs font-semibold text-growGreen-600 dark:text-growGreen-400 inline-flex items-center gap-1 pt-1">
+                Discover Tools <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </Card>
+          </Link>
+
+          <Link to="/blog" className="group">
+            <Card className="h-full p-6 border border-slate-200 dark:border-slate-800 hover:border-growAmber-500/50 transition-all space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-growAmber-500/10 text-growAmber-600 dark:text-growAmber-400 flex items-center justify-center">
+                <Newspaper className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-growAmber-600 dark:group-hover:text-growAmber-400 transition">
+                Knowledge Blog
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                In-depth tutorials, career guides, AI workflows, and industry insights.
+              </p>
+              <div className="text-xs font-semibold text-growAmber-600 dark:text-growAmber-400 inline-flex items-center gap-1 pt-1">
+                Read Articles <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </Card>
+          </Link>
+
+          <Link to="/free-resources" className="group">
+            <Card className="h-full p-6 border border-slate-200 dark:border-slate-800 hover:border-growBlue-500/50 transition-all space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-600 dark:text-growBlue-400 flex items-center justify-center">
+                <Gift className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-growBlue-600 dark:group-hover:text-growBlue-400 transition">
+                Free Resources Library
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Download free cheat sheets, study notes, templates, and career checklists.
+              </p>
+              <div className="text-xs font-semibold text-growBlue-600 dark:text-growBlue-400 inline-flex items-center gap-1 pt-1">
+                Access Freebies <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </Card>
+          </Link>
+        </div>
+      </section>
+
       {/* 5. WHY CHOOSE GROWFINTY */}
       <section id="why-us" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-slate-50 dark:bg-gradient-to-b dark:from-growNavy-900 dark:to-growNavy-950 border border-slate-200 dark:border-slate-800 p-8 sm:p-14 relative overflow-hidden shadow-sm dark:shadow-none">
@@ -867,6 +1001,24 @@ export const Home = () => {
                 Develop professional capabilities, improve your productivity, strengthen your portfolio, and prepare yourself for new career and business opportunities.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5B. STUDENT REVIEWS / TESTIMONIALS (Honest empty state until verified reviews are added) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-white dark:bg-growNavy-900/60 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 text-center space-y-3">
+          <Badge variant="primary" icon={MessageSquareQuote}>Learner Feedback</Badge>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            Student Reviews & Stories
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+            Verified student reviews and testimonials will appear here as learners complete courses and submit feedback.
+          </p>
+          <div className="pt-2">
+            <Link to="/courses">
+              <Button variant="outline" size="sm" icon={ArrowRight}>Explore Courses</Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -939,4 +1091,3 @@ export const Home = () => {
     </div>
   );
 };
-
