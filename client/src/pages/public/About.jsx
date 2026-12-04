@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 
 export const About = () => {
+  usePageTitle('About Us', 'Learn about Growfinty — our mission, vision, and the Learn-Build-Grow methodology.');
   return (
     <div className="py-12 space-y-16 sm:space-y-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* 1. HERO SECTION */}

@@ -11,6 +11,11 @@ import { studentRouter } from './routes/studentRoutes.js';
 import { paymentRouter } from './routes/paymentRoutes.js';
 import { contactRouter } from './routes/contactRoutes.js';
 import { slideRouter } from './routes/slideRoutes.js';
+import { digitalStoreRouter } from './routes/digitalStoreRoutes.js';
+import { affiliateRouter } from './routes/affiliateRoutes.js';
+import { blogRouter } from './routes/blogRoutes.js';
+import { resourceRouter } from './routes/resourceRoutes.js';
+import { platformRouter } from './routes/platformRoutes.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 export const createApp = () => {
@@ -88,6 +93,11 @@ export const createApp = () => {
   app.use('/api/payments', paymentRouter);
   app.use('/api/contact', contactRouter);
   app.use('/api/slides', slideRouter);
+  app.use('/api/digital-store', digitalStoreRouter);
+  app.use('/api/affiliate', affiliateRouter);
+  app.use('/api/blog', blogRouter);
+  app.use('/api/resources', resourceRouter);
+  app.use('/api/platform', platformRouter);
 
 
   // 6. 404 Handler

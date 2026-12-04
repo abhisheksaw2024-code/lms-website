@@ -9,17 +9,19 @@ let isPrismaAvailable = null;
  * Checks if the configured PostgreSQL database is reachable via Prisma
  */
 async function checkDatabaseAvailability() {
-  if (isPrismaAvailable !== null) return isPrismaAvailable;
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
+  if (isPrismaAvailable === true) return true;
 
   try {
     // Verify database is reachable AND tables have been migrated
     await prisma.$queryRaw`SELECT 1 FROM "users" LIMIT 1`;
     isPrismaAvailable = true;
+    return true;
   } catch (error) {
-    isPrismaAvailable = false;
+    // Do NOT cache false permanently — allow retrying on subsequent requests
+    isPrismaAvailable = null;
+    return false;
   }
-
-  return isPrismaAvailable;
 }
 
 export const userService = {

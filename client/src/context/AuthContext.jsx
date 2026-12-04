@@ -16,7 +16,8 @@ export const AuthProvider = ({ children }) => {
           setUser(data.user);
         }
       } catch (err) {
-        // No active session or expired cookie - user is guest
+        // No active session or expired cookie/token - user is guest
+        localStorage.removeItem('grofinity_token');
         setUser(null);
       } finally {
         setLoading(false);
@@ -29,6 +30,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials) => {
     const data = await authApi.login(credentials);
     if (data.success && data.user) {
+      if (data.token) {
+        localStorage.setItem('grofinity_token', data.token);
+      }
       setUser(data.user);
     }
     return data;
@@ -37,6 +41,9 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     const data = await authApi.register(userData);
     if (data.success && data.user) {
+      if (data.token) {
+        localStorage.setItem('grofinity_token', data.token);
+      }
       setUser(data.user);
     }
     return data;
@@ -45,7 +52,10 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await authApi.logout();
+    } catch {
+      // Ignore logout network failure, ensure local cleanup
     } finally {
+      localStorage.removeItem('grofinity_token');
       setUser(null);
     }
   };

@@ -2,11 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { courseApi } from '../../services/courseApi';
 import { createOrder, verifyPayment } from '../../services/paymentApi';
+import { platformApi } from '../../services/platformApi';
 import { SecureVideoPlayer } from '../../components/player/SecureVideoPlayer';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Card } from '../../components/common/Card';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import {
   Clock,
   BookOpen,
@@ -22,7 +24,8 @@ import {
   Sparkles,
   GraduationCap,
   AlertCircle,
-  Loader2
+  Loader2,
+  Heart
 } from 'lucide-react';
 
 // ─── Razorpay Script Loader ───────────────────────────────────────────────────
@@ -47,11 +50,14 @@ export const CourseDetails = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated, isEmailVerified } = useAuth();
+  const toast = useToast();
 
   // Course data
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [wishlistItemId, setWishlistItemId] = useState(null);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
 
   // UI state
   const [expandedModules, setExpandedModules] = useState({ 0: true });
@@ -83,6 +89,55 @@ export const CourseDetails = () => {
     };
     fetchCourse();
   }, [slug]);
+
+  // ── Check if course is already wishlisted ──────────────────────────────────
+  useEffect(() => {
+    if (!isAuthenticated || !course?.id) {
+      setWishlistItemId(null);
+      return;
+    }
+    let mounted = true;
+    platformApi.getWishlist()
+      .then((data) => {
+        if (!mounted || !data?.success) return;
+        const match = (data.items || []).find(
+          (w) => w.itemType === 'COURSE' && w.itemId === course.id
+        );
+        setWishlistItemId(match ? match.id : null);
+      })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, [isAuthenticated, course?.id]);
+
+  const handleToggleWishlist = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: `/courses/${slug}` } });
+      return;
+    }
+    if (!course) return;
+    setWishlistLoading(true);
+    try {
+      if (wishlistItemId) {
+        await platformApi.removeFromWishlist(wishlistItemId);
+        setWishlistItemId(null);
+        toast.success('Removed from your Wishlist');
+      } else {
+        const res = await platformApi.addToWishlist({
+          itemType: 'COURSE',
+          itemId: course.id,
+          title: course.title,
+          slug: course.slug,
+          thumbnail: course.thumbnail || null,
+        });
+        setWishlistItemId(res?.item?.id || 'saved');
+        toast.success('Saved to your Wishlist!');
+      }
+    } catch {
+      toast.error('Could not update wishlist.');
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
 
   useEffect(() => {
     const footer = document.querySelector('footer');
@@ -284,6 +339,16 @@ export const CourseDetails = () => {
             {/* Meta Stats */}
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-2 border-t border-slate-800">
               <span className="flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-growPurple-400" />
+                Instructor: <strong className="text-slate-200">{course.instructor || 'Growfinty Team'}</strong>
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1.5">
+                <Award className="w-4 h-4 text-growBlue-400" />
+                {course.level || 'Beginner'}
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-growBlue-400" />
                 {course.duration || 'Self-Paced'}
               </span>
@@ -306,12 +371,12 @@ export const CourseDetails = () => {
                 What You Will Master in this Course
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
-                {[
-                  'Build complete end-to-end full-stack applications with scalable patterns.',
-                  'Master relational data modeling, schema migrations, and secure queries.',
-                  'Implement stateful session security with bcrypt and HttpOnly JWTs.',
-                  'Deploy production client-server infrastructure with CI/CD and custom domains.',
-                ].map((outcome, i) => (
+                {(course.whatYouLearn && course.whatYouLearn.length > 0 ? course.whatYouLearn : [
+                  'Build complete end-to-end practical projects with real-world workflows.',
+                  'Master core concepts step-by-step from fundamentals to advanced usage.',
+                  'Apply industry best practices, templates, and troubleshooting techniques.',
+                  'Get lifetime access to curriculum updates and downloadable resources.',
+                ]).map((outcome, i) => (
                   <div key={i} className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-growGreen-400 flex-shrink-0 mt-0.5" />
                     <span>{outcome}</span>
@@ -319,6 +384,18 @@ export const CourseDetails = () => {
                 ))}
               </div>
             </Card>
+
+            {/* Requirements */}
+            {course.requirements && course.requirements.length > 0 && (
+              <Card className="p-6 border border-slate-800 bg-growNavy-900/40">
+                <h3 className="text-base font-bold text-white mb-3">Requirements</h3>
+                <ul className="space-y-2 text-xs text-slate-300 list-disc pl-5">
+                  {course.requirements.map((reqItem, idx) => (
+                    <li key={idx}>{reqItem}</li>
+                  ))}
+                </ul>
+              </Card>
+            )}
 
             {/* Curriculum Accordion */}
             <div className="space-y-4 pt-4">
@@ -499,6 +576,17 @@ export const CourseDetails = () => {
                   </p>
                 </div>
               )}
+
+              <Button
+                variant="outline"
+                size="sm"
+                className={`w-full justify-center ${wishlistItemId ? 'border-growRose-500/60 text-growRose-500' : ''}`}
+                icon={Heart}
+                onClick={handleToggleWishlist}
+                disabled={wishlistLoading}
+              >
+                {wishlistItemId ? 'Saved in Wishlist (Remove)' : 'Save to Wishlist'}
+              </Button>
 
               {/* Highlights Checklist */}
               <div className="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">

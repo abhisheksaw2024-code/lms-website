@@ -201,5 +201,32 @@ export const adminApi = {
   async deleteSlide(slideId) {
     const response = await api.delete(`/admin/slides/${slideId}`);
     return response.data;
-  }
+  },
+
+  // ── DIGITAL STORE CMS ──
+  getDigitalProducts: () => api.get('/admin/digital-products').then(r => r.data),
+  createDigitalProduct: (data) => api.post('/admin/digital-products', data).then(r => r.data),
+  updateDigitalProduct: (id, data) => api.put(`/admin/digital-products/${id}`, data).then(r => r.data),
+  deleteDigitalProduct: (id) => api.delete(`/admin/digital-products/${id}`).then(r => r.data),
+
+  // ── AFFILIATE HUB CMS ──
+  getAffiliateProducts: () => api.get('/admin/affiliate-products').then(r => r.data),
+  createAffiliateProduct: (data) => api.post('/admin/affiliate-products', data).then(r => r.data),
+  updateAffiliateProduct: (id, data) => api.put(`/admin/affiliate-products/${id}`, data).then(r => r.data),
+  deleteAffiliateProduct: (id) => api.delete(`/admin/affiliate-products/${id}`).then(r => r.data),
+
+  // ── BLOG CMS ──
+  getBlogPosts: () => api.get('/admin/blog-posts').then(r => r.data),
+  createBlogPost: (data) => api.post('/admin/blog-posts', data).then(r => r.data),
+  updateBlogPost: (id, data) => api.put(`/admin/blog-posts/${id}`, data).then(r => r.data),
+  deleteBlogPost: (id) => api.delete(`/admin/blog-posts/${id}`).then(r => r.data),
+
+  // ── FREE RESOURCES CMS ──
+  getResources: () => api.get('/admin/resources').then(r => r.data),
+  createResource: (data) => api.post('/admin/resources', data).then(r => r.data),
+  updateResource: (id, data) => api.put(`/admin/resources/${id}`, data).then(r => r.data),
+  deleteResource: (id) => api.delete(`/admin/resources/${id}`).then(r => r.data),
+
+  // ── NEWSLETTER SUBSCRIBERS ──
+  getNewsletterSubscribers: () => api.get('/admin/newsletter-subscribers').then(r => r.data),
 };

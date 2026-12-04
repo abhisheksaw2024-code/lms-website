@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../services/adminApi';
+import { AdminCmsPanel } from '../../components/admin/AdminCmsPanel';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
@@ -37,7 +38,11 @@ import {
   EyeOff,
   ExternalLink,
   Link as LinkIcon,
-  UploadCloud
+  UploadCloud,
+  Store,
+  Newspaper,
+  Gift,
+  Mail
 } from 'lucide-react';
 
 const COURSE_CATEGORIES = [
@@ -83,7 +88,7 @@ const COURSE_CATEGORIES = [
 
 export const AdminDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const validTabs = ['overview', 'courses', 'slides', 'users', 'purchases'];
+  const validTabs = ['overview', 'courses', 'slides', 'users', 'purchases', 'digital-store', 'affiliate', 'blog', 'resources', 'newsletter'];
   const tabFromUrl = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(
     validTabs.includes(tabFromUrl) ? tabFromUrl : 'overview'
@@ -118,7 +123,11 @@ export const AdminDashboard = () => {
     price: '',
     discountedPrice: '',
     category: 'Web Development',
+    level: 'Beginner',
+    instructor: 'Growfinty Team',
     duration: '20 Hours',
+    whatYouLearn: '',
+    requirements: '',
     thumbnail: '',
     status: 'PUBLISHED'
   });
@@ -469,11 +478,24 @@ export const AdminDashboard = () => {
     }
   };
 
+  const splitLines = (val) =>
+    Array.isArray(val)
+      ? val.map((s) => String(s).trim()).filter(Boolean)
+      : String(val || '')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
   const handleCreateCourse = async (e) => {
     e.preventDefault();
     setCreatingCourse(true);
     try {
-      const data = await adminApi.createCourse(newCourse);
+      const payload = {
+        ...newCourse,
+        whatYouLearn: splitLines(newCourse.whatYouLearn),
+        requirements: splitLines(newCourse.requirements)
+      };
+      const data = await adminApi.createCourse(payload);
       if (data.success) {
         showNotification('Course created successfully!');
         setIsCourseModalOpen(false);
@@ -483,7 +505,11 @@ export const AdminDashboard = () => {
           price: '',
           discountedPrice: '',
           category: 'Web Development',
+          level: 'Beginner',
+          instructor: 'Growfinty Team',
           duration: '20 Hours',
+          whatYouLearn: '',
+          requirements: '',
           thumbnail: '',
           status: 'PUBLISHED'
         });
@@ -501,10 +527,14 @@ export const AdminDashboard = () => {
       id: course.id,
       title: course.title || '',
       description: course.description || '',
-      price: course.price || '',
-      discountedPrice: course.discountedPrice || '',
+      price: course.price ?? '',
+      discountedPrice: course.discountedPrice ?? '',
       category: course.category || 'Web Development',
+      level: course.level || 'Beginner',
+      instructor: course.instructor || 'Growfinty Team',
       duration: course.duration || '20 Hours',
+      whatYouLearn: Array.isArray(course.whatYouLearn) ? course.whatYouLearn.join('\n') : '',
+      requirements: Array.isArray(course.requirements) ? course.requirements.join('\n') : '',
       thumbnail: course.thumbnail || '',
       status: course.status || 'DRAFT'
     });
@@ -515,7 +545,12 @@ export const AdminDashboard = () => {
     if (!editingCourse) return;
     setSavingCourse(true);
     try {
-      const data = await adminApi.updateCourse(editingCourse.id, editingCourse);
+      const payload = {
+        ...editingCourse,
+        whatYouLearn: splitLines(editingCourse.whatYouLearn),
+        requirements: splitLines(editingCourse.requirements)
+      };
+      const data = await adminApi.updateCourse(editingCourse.id, payload);
       if (data.success) {
         showNotification('Course details updated successfully!');
         setEditingCourse(null);
@@ -864,6 +899,30 @@ export const AdminDashboard = () => {
           <CreditCard className="w-4 h-4" />
           <span>Purchases & Revenue ({purchases.length})</span>
         </button>
+
+        {[
+          { id: 'digital-store', label: 'Digital Store', icon: Store },
+          { id: 'affiliate', label: 'Affiliate Hub', icon: LinkIcon },
+          { id: 'blog', label: 'Blog CMS', icon: Newspaper },
+          { id: 'resources', label: 'Free Resources', icon: Gift },
+          { id: 'newsletter', label: 'Newsletter', icon: Mail },
+        ].map((t) => {
+          const TabIcon = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => handleTabChange(t.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition whitespace-nowrap border ${
+                activeTab === t.id
+                  ? 'bg-growBlue-600 text-white shadow-md border-growBlue-500'
+                  : 'text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-growNavy-900/60 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800/80'
+              }`}
+            >
+              <TabIcon className="w-4 h-4" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {loading && (
@@ -1908,10 +1967,15 @@ export const AdminDashboard = () => {
         </div>
       )}
 
+      {/* ── NEW CMS TABS ────────────────────────────────────────────── */}
+      {!loading && ['digital-store', 'affiliate', 'blog', 'resources', 'newsletter'].includes(activeTab) && (
+        <AdminCmsPanel activeTab={activeTab} />
+      )}
+
       {/* ── CREATE COURSE MODAL ────────────────────────────────────── */}
       {isCourseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5">
+          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <h3 className="text-lg font-bold text-white">Create New Course</h3>
               <button 
@@ -1986,12 +2050,61 @@ export const AdminDashboard = () => {
                 />
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Level
+                  </label>
+                  <select
+                    className="w-full bg-growNavy-950 border border-slate-800 text-white text-xs font-semibold rounded-xl p-2.5"
+                    value={newCourse.level}
+                    onChange={(e) => setNewCourse({ ...newCourse, level: e.target.value })}
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <Input
+                  label="Instructor"
+                  placeholder="Growfinty Team"
+                  value={newCourse.instructor}
+                  onChange={(e) => setNewCourse({ ...newCourse, instructor: e.target.value })}
+                />
+              </div>
+
               <Input
                 label="Thumbnail Image URL"
                 placeholder="https://images.unsplash.com/..."
                 value={newCourse.thumbnail}
                 onChange={(e) => setNewCourse({ ...newCourse, thumbnail: e.target.value })}
               />
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  What You Will Learn (one per line)
+                </label>
+                <textarea
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-growBlue-500"
+                  rows={3}
+                  placeholder="Build automated MIS dashboards&#10;Master Power Query & Pivot Tables"
+                  value={newCourse.whatYouLearn}
+                  onChange={(e) => setNewCourse({ ...newCourse, whatYouLearn: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Requirements (one per line)
+                </label>
+                <textarea
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-growBlue-500"
+                  rows={2}
+                  placeholder="Basic computer knowledge&#10;Microsoft Excel 2016 or later"
+                  value={newCourse.requirements}
+                  onChange={(e) => setNewCourse({ ...newCourse, requirements: e.target.value })}
+                />
+              </div>
 
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
                 <Button variant="outline" size="sm" type="button" onClick={() => setIsCourseModalOpen(false)}>
@@ -2009,7 +2122,7 @@ export const AdminDashboard = () => {
       {/* ── EDIT COURSE MODAL ──────────────────────────────────────── */}
       {editingCourse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5">
+          <div className="bg-growNavy-900 border border-slate-700 max-w-xl w-full rounded-3xl overflow-hidden shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Edit2 className="w-5 h-5 text-growBlue-400" />
@@ -2099,11 +2212,59 @@ export const AdminDashboard = () => {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Level
+                  </label>
+                  <select
+                    className="w-full bg-growNavy-950 border border-slate-800 text-white text-xs font-semibold rounded-xl p-2.5"
+                    value={editingCourse.level || 'Beginner'}
+                    onChange={(e) => setEditingCourse({ ...editingCourse, level: e.target.value })}
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <Input
+                  label="Instructor"
+                  value={editingCourse.instructor || ''}
+                  onChange={(e) => setEditingCourse({ ...editingCourse, instructor: e.target.value })}
+                />
+              </div>
+
               <Input
                 label="Thumbnail Image URL"
                 value={editingCourse.thumbnail || ''}
                 onChange={(e) => setEditingCourse({ ...editingCourse, thumbnail: e.target.value })}
               />
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  What You Will Learn (one per line)
+                </label>
+                <textarea
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-growBlue-500"
+                  rows={3}
+                  placeholder="One learning outcome per line"
+                  value={editingCourse.whatYouLearn || ''}
+                  onChange={(e) => setEditingCourse({ ...editingCourse, whatYouLearn: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Requirements (one per line)
+                </label>
+                <textarea
+                  className="w-full bg-growNavy-950/70 border border-slate-800 text-white text-xs rounded-xl p-3 focus:outline-none focus:border-growBlue-500"
+                  rows={2}
+                  placeholder="One prerequisite per line"
+                  value={editingCourse.requirements || ''}
+                  onChange={(e) => setEditingCourse({ ...editingCourse, requirements: e.target.value })}
+                />
+              </div>
 
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
                 <Button variant="outline" size="sm" type="button" onClick={() => setEditingCourse(null)}>

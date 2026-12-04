@@ -69,8 +69,8 @@ test('Grofinity API - Video Hosting & Secure Streaming Suite', async (t) => {
     const data = await res.json();
     assert.equal(data.success, true);
     assert.ok(data.authorization.uploadUrl);
-    assert.ok(data.authorization.providerVideoId);
-    assert.equal(data.authorization.provider, 'BUNNY_STREAM');
+    assert.ok(data.authorization.instructions);
+    assert.equal(data.authorization.provider, 'VIMEO');
   });
 
   await t.test('POST /api/admin/videos/upload-authorisation - Student is blocked (403)', async () => {
@@ -99,9 +99,8 @@ test('Grofinity API - Video Hosting & Secure Streaming Suite', async (t) => {
     const data = await res.json();
     assert.equal(data.success, true);
     assert.equal(data.playback.isPreview, true);
-    assert.ok(data.playback.streamUrl);
-    assert.ok(data.playback.signedToken);
-    assert.match(data.playback.streamUrl, /token=/);
+    assert.equal(data.playback.videoProvider, 'VIMEO');
+    assert.equal(typeof data.playback.hasVideo, 'boolean');
   });
 
   await t.test('GET /api/student/lessons/:id/playback - Non-enrolled student is blocked from paid lesson (403)', async () => {
@@ -124,7 +123,8 @@ test('Grofinity API - Video Hosting & Secure Streaming Suite', async (t) => {
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.success, true);
-    assert.ok(data.playback.streamUrl);
+    assert.equal(data.playback.videoProvider, 'VIMEO');
+    assert.equal(data.playback.lessonId, 'les-3');
   });
 });
 

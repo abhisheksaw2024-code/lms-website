@@ -50,9 +50,11 @@ model User {
   updatedAt         DateTime        @updatedAt
 
   // Relationships
-  purchases      Purchase[]
-  progress       LessonProgress[]
-  securityTokens SecurityToken[]
+  purchases         Purchase[]
+  progress          LessonProgress[]
+  securityTokens    SecurityToken[]
+  digitalPurchases  DigitalProductPurchase[]
+  wishlistItems     WishlistItem[]
 
   @@map("users")
 }
@@ -67,7 +69,11 @@ model Course {
   price           Float
   discountedPrice Float?
   category        String
+  level           String        @default("Beginner")
+  instructor      String        @default("Growfinty Team")
   duration        String?
+  whatYouLearn    String[]      @default([])
+  requirements    String[]      @default([])
   status          CourseStatus  @default(DRAFT)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -217,5 +223,158 @@ model HeroSlide {
   @@index([isActive, order])
   @@map("hero_slides")
 }
+
+// 11. Digital Product Entity (Digital Store Marketplace)
+model DigitalProduct {
+  id              String                   @id @default(uuid())
+  title           String
+  slug            String                   @unique
+  description     String
+  category        String                   // ebooks | notes | templates | cheatsheets | projects
+  fileType        String                   @default("PDF")
+  thumbnail       String?
+  fileUrl         String?                  // Protected storage path/URL, never exposed publicly
+  price           Float
+  discountedPrice Float?
+  whatsIncluded   String[]                 @default([])
+  isPublished     Boolean                  @default(true)
+  downloadsCount  Int                      @default(0)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  purchases       DigitalProductPurchase[]
+
+  @@index([category, isPublished])
+  @@map("digital_products")
+}
+
+// 12. Digital Product Purchase Entity
+model DigitalProductPurchase {
+  id               String         @id @default(uuid())
+  userId           String
+  productId        String
+  amount           Float
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  status           PurchaseStatus @default(COMPLETED)
+  purchasedAt      DateTime       @default(now())
+
+  user             User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  product          DigitalProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, productId])
+  @@map("digital_product_purchases")
+}
+
+// 13. Affiliate Product Entity (Affiliate Marketing Hub)
+model AffiliateProduct {
+  id           String           @id @default(uuid())
+  name         String
+  slug         String           @unique
+  category     String           // ai | software | hosting | productivity | student
+  description  String
+  logo         String?
+  bestFor      String?
+  pricing      String?
+  pros         String[]         @default([])
+  cons         String[]         @default([])
+  badge        String?
+  ctaText      String           @default("Visit Website")
+  affiliateUrl String
+  isPublished  Boolean          @default(true)
+  clicksCount  Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  clicks       AffiliateClick[]
+
+  @@index([category, isPublished])
+  @@map("affiliate_products")
+}
+
+// 14. Affiliate Outbound Click Tracking
+model AffiliateClick {
+  id          String           @id @default(uuid())
+  productId   String
+  ipAddress   String?
+  userAgent   String?
+  clickedAt   DateTime         @default(now())
+
+  product     AffiliateProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, clickedAt])
+  @@map("affiliate_clicks")
+}
+
+// 15. Blog Post Entity
+model BlogPost {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  excerpt         String
+  content         String
+  category        String
+  tags            String[] @default([])
+  author          String   @default("Growfinty Team")
+  coverImage      String?
+  readTime        String   @default("5 min read")
+  seoTitle        String?
+  metaDescription String?
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  viewsCount      Int      @default(0)
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([category, isPublished])
+  @@map("blog_posts")
+}
+
+// 16. Free Educational Resource Entity
+model Resource {
+  id             String   @id @default(uuid())
+  title          String
+  slug           String   @unique
+  description    String
+  category       String   // Cheat Sheets | Study Notes | Templates | Career Guides
+  fileType       String   @default("PDF")
+  downloadUrl    String
+  isPublished    Boolean  @default(true)
+  downloadsCount Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([category, isPublished])
+  @@map("resources")
+}
+
+// 17. Wishlist Entity (Courses, Digital Products, Affiliate Tools)
+model WishlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  itemType  String   // COURSE | DIGITAL_PRODUCT | AFFILIATE
+  itemId    String
+  title     String
+  slug      String
+  thumbnail String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@map("wishlist_items")
+}
+
+// 18. Newsletter Subscriber Entity
+model NewsletterSubscriber {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  isActive     Boolean  @default(true)
+  subscribedAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+}
+
 
 

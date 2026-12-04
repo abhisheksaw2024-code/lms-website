@@ -55,14 +55,16 @@ let memoryPurchases = [
 let isPrismaAvailable = null;
 
 async function checkDatabaseAvailability() {
-  if (isPrismaAvailable !== null) return isPrismaAvailable;
+  if (process.env.USE_IN_MEMORY_TESTS === 'true') return false;
+  if (isPrismaAvailable === true) return true;
   try {
     await prisma.$queryRaw`SELECT 1 FROM "courses" LIMIT 1`;
     isPrismaAvailable = true;
+    return true;
   } catch (err) {
-    isPrismaAvailable = false;
+    isPrismaAvailable = null;
+    return false;
   }
-  return isPrismaAvailable;
 }
 
 export const adminService = {
@@ -358,7 +360,19 @@ export const adminService = {
         updateData.discountedPrice = data.discountedPrice ? parseFloat(data.discountedPrice) : null;
       }
       if (data.category !== undefined) updateData.category = data.category;
+      if (data.level !== undefined) updateData.level = data.level || 'Beginner';
+      if (data.instructor !== undefined) updateData.instructor = data.instructor || 'Growfinty Team';
       if (data.duration !== undefined) updateData.duration = data.duration;
+      if (data.whatYouLearn !== undefined) {
+        updateData.whatYouLearn = Array.isArray(data.whatYouLearn)
+          ? data.whatYouLearn.map((s) => String(s).trim()).filter(Boolean)
+          : [];
+      }
+      if (data.requirements !== undefined) {
+        updateData.requirements = Array.isArray(data.requirements)
+          ? data.requirements.map((s) => String(s).trim()).filter(Boolean)
+          : [];
+      }
       if (data.thumbnail !== undefined) updateData.thumbnail = data.thumbnail;
       if (data.status !== undefined) updateData.status = data.status;
 
@@ -394,7 +408,19 @@ export const adminService = {
       course.discountedPrice = data.discountedPrice ? parseFloat(data.discountedPrice) : null;
     }
     if (data.category !== undefined) course.category = data.category;
+    if (data.level !== undefined) course.level = data.level || 'Beginner';
+    if (data.instructor !== undefined) course.instructor = data.instructor || 'Growfinty Team';
     if (data.duration !== undefined) course.duration = data.duration;
+    if (data.whatYouLearn !== undefined) {
+      course.whatYouLearn = Array.isArray(data.whatYouLearn)
+        ? data.whatYouLearn.map((s) => String(s).trim()).filter(Boolean)
+        : [];
+    }
+    if (data.requirements !== undefined) {
+      course.requirements = Array.isArray(data.requirements)
+        ? data.requirements.map((s) => String(s).trim()).filter(Boolean)
+        : [];
+    }
     if (data.thumbnail !== undefined) course.thumbnail = data.thumbnail;
     if (data.status !== undefined) course.status = data.status;
     course.updatedAt = new Date();

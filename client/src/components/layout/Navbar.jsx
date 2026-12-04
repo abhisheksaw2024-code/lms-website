@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Button } from '../common/Button';
@@ -21,64 +21,171 @@ import {
   Sun,
   Moon,
   Image as ImageIcon,
+  BookOpen,
+  Store,
+  Link as LinkIcon,
+  Newspaper,
+  Gift,
+  Search,
+  BookMarked,
+  FileText,
+  Layers,
+  Code2,
+  Cpu,
+  BarChart3,
+  Zap,
+  Globe,
+  Star,
+  Laptop,
+  Wrench,
 } from 'lucide-react';
+
+// Dropdown menu data
+const coursesDropdown = [
+  { name: 'All Courses', href: '/courses', icon: BookOpen, desc: 'Browse the full catalog' },
+  { name: 'Free Courses', href: '/courses?filter=free', icon: Gift, desc: 'Start learning for free' },
+  { name: 'Premium Courses', href: '/courses?filter=premium', icon: Star, desc: 'Advanced professional content' },
+  { name: 'By Category', href: '/courses', icon: Layers, desc: 'Filter by domain' },
+];
+
+const storeDropdown = [
+  { name: 'All Products', href: '/digital-store', icon: Store, desc: 'Browse digital products' },
+  { name: 'E-Books', href: '/digital-store?category=ebooks', icon: BookMarked, desc: 'Guides & reference books' },
+  { name: 'Study Notes', href: '/digital-store?category=notes', icon: FileText, desc: 'Condensed study material' },
+  { name: 'Templates', href: '/digital-store?category=templates', icon: Layers, desc: 'Ready-to-use templates' },
+  { name: 'Cheat Sheets', href: '/digital-store?category=cheatsheets', icon: Zap, desc: 'Quick reference guides' },
+];
+
+const affiliateDropdown = [
+  { name: 'All Tools', href: '/affiliate', icon: Star, desc: 'All recommended products' },
+  { name: 'AI Tools', href: '/affiliate?category=ai', icon: Cpu, desc: 'AI-powered productivity' },
+  { name: 'Software', href: '/affiliate?category=software', icon: Laptop, desc: 'Dev & business software' },
+  { name: 'Hosting & Domains', href: '/affiliate?category=hosting', icon: Globe, desc: 'Web hosting & domains' },
+  { name: 'Productivity', href: '/affiliate?category=productivity', icon: Wrench, desc: 'Work smarter tools' },
+];
+
+const DropdownMenu = ({ items, isOpen, onClose }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="absolute top-full left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-growNavy-950 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-black/10 dark:shadow-black/60 backdrop-blur-xl p-2 z-50 animate-fade-in">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.name}
+            to={item.href}
+            onClick={onClose}
+            className="flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm transition-all hover:bg-slate-50 dark:hover:bg-growNavy-900 group"
+          >
+            <div className="mt-0.5 w-7 h-7 rounded-lg bg-growBlue-50 dark:bg-growBlue-500/10 flex items-center justify-center flex-shrink-0">
+              <Icon className="w-3.5 h-3.5 text-growBlue-500 dark:text-growBlue-400" />
+            </div>
+            <div>
+              <div className="font-semibold text-slate-800 dark:text-slate-200 group-hover:text-growBlue-600 dark:group-hover:text-growBlue-400 transition-colors text-sm">
+                {item.name}
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+};
+
+const NavDropdown = ({ label, icon: Icon, items, activeCheck }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    if (open) {
+      document.addEventListener('mousedown', handler);
+      document.addEventListener('keydown', esc);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 border ${
+          open || activeCheck
+            ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
+            : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
+        }`}
+        aria-expanded={open}
+      >
+        <Icon className="w-4 h-4" />
+        <span>{label}</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <DropdownMenu items={items} isOpen={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+};
 
 export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
-  const desktopMenuRef = useRef(null);
+  const [mobileSection, setMobileSection] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
-
-  const navLinks = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'All Courses', href: '/courses', icon: Compass },
-    { name: 'About', href: '/about', icon: Sparkles },
-    { name: 'Contact', href: '/contact', icon: Mail },
-  ];
+  const navigate = useNavigate();
+  const searchRef = useRef(null);
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
-    return location.pathname === path;
+    return location.pathname.startsWith(path);
   };
 
-  // Close desktop dropdown on click outside or Escape key
+  // Close mobile menu on route change
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (desktopMenuRef.current && !desktopMenuRef.current.contains(event.target)) {
-        setDesktopMenuOpen(false);
-      }
-    };
-    const handleEscape = (event) => {
-      if (event.key === 'Escape') setDesktopMenuOpen(false);
-    };
-    if (desktopMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('keydown', handleEscape);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [desktopMenuOpen]);
-
-  // Close menus on route change
-  useEffect(() => {
-    setDesktopMenuOpen(false);
     setMobileMenuOpen(false);
+    setMobileSection(null);
+    setSearchOpen(false);
   }, [location.pathname]);
 
-  // ── Theme toggle button (reused on desktop + mobile) ──────────────────
+  // Handle search
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchOpen(false);
+      setSearchQuery('');
+    }
+  };
+
+  // Click outside to close search
+  useEffect(() => {
+    const handler = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchOpen(false);
+      }
+    };
+    if (searchOpen) document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [searchOpen]);
+
   const ThemeToggle = ({ mobile = false }) => (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className={
         mobile
           ? 'flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-growNavy-900/60 w-full'
-          : 'p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-growNavy-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-growBlue-500/50'
+          : 'p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-growNavy-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200'
       }
     >
       {isDark ? (
@@ -90,118 +197,131 @@ export const Navbar = () => {
     </button>
   );
 
+  const mobileNavSections = [
+    {
+      id: 'courses', label: 'Courses', icon: BookOpen,
+      items: coursesDropdown
+    },
+    {
+      id: 'store', label: 'Digital Store', icon: Store,
+      items: storeDropdown
+    },
+    {
+      id: 'affiliate', label: 'Affiliate', icon: LinkIcon,
+      items: affiliateDropdown
+    },
+  ];
+
+  const simpleMobileLinks = [
+    { name: 'Home', href: '/', icon: Home },
+    { name: 'Blog', href: '/blog', icon: Newspaper },
+    { name: 'Free Resources', href: '/free-resources', icon: Gift },
+    { name: 'About', href: '/about', icon: Sparkles },
+    { name: 'Contact', href: '/contact', icon: Mail },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/90 dark:bg-growNavy-950/85 border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-200">
+    <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/90 dark:bg-growNavy-950/90 border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16 md:h-18">
+
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center group py-1">
+          <Link to="/" className="flex items-center group py-1 flex-shrink-0">
             <img
               src="/logo.png"
               alt="Growfinty"
-              className="h-12 sm:h-14 w-auto max-w-[200px] sm:max-w-[240px] md:max-w-[270px] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              className="h-10 sm:h-12 w-auto max-w-[180px] sm:max-w-[220px] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
             />
           </Link>
 
-          {/* Desktop Actions & Navigation Dropdown */}
+          {/* Desktop Center Navigation */}
+          <nav className="hidden lg:flex items-center gap-1">
+            <Link
+              to="/"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+                isActive('/') && location.pathname === '/'
+                  ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
+                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Home className="w-4 h-4" />
+              <span>Home</span>
+            </Link>
+
+            <NavDropdown
+              label="Courses"
+              icon={BookOpen}
+              items={coursesDropdown}
+              activeCheck={isActive('/courses')}
+            />
+            <NavDropdown
+              label="Digital Store"
+              icon={Store}
+              items={storeDropdown}
+              activeCheck={isActive('/digital-store')}
+            />
+            <NavDropdown
+              label="Affiliate"
+              icon={LinkIcon}
+              items={affiliateDropdown}
+              activeCheck={isActive('/affiliate')}
+            />
+
+            <Link
+              to="/blog"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+                isActive('/blog')
+                  ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
+                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Newspaper className="w-4 h-4" />
+              <span>Blog</span>
+            </Link>
+
+            <Link
+              to="/free-resources"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+                isActive('/free-resources')
+                  ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
+                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Gift className="w-4 h-4" />
+              <span>Free Resources</span>
+            </Link>
+          </nav>
+
+          {/* Desktop Right Actions */}
           <div className="hidden md:flex items-center gap-2">
-            {/* Desktop Navigation Dropdown Trigger */}
-            <div className="relative" ref={desktopMenuRef}>
+            {/* Search */}
+            <div className="relative" ref={searchRef}>
               <button
                 type="button"
-                onClick={() => setDesktopMenuOpen(!desktopMenuOpen)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 border ${
-                  desktopMenuOpen
-                    ? 'bg-slate-100 dark:bg-growNavy-900 text-slate-900 dark:text-white border-growBlue-500/50 ring-2 ring-growBlue-500/20 shadow-lg shadow-growBlue-500/10'
-                    : 'bg-slate-50 dark:bg-growNavy-900/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-                aria-expanded={desktopMenuOpen}
-                aria-haspopup="true"
-                aria-label="Toggle Desktop Navigation Menu"
+                onClick={() => setSearchOpen(o => !o)}
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-growNavy-900 text-slate-600 dark:text-slate-300 hover:text-growBlue-500 dark:hover:text-growBlue-400 hover:border-growBlue-300 dark:hover:border-growBlue-500/40 transition-all"
+                aria-label="Search"
               >
-                <Menu className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
-                <span>Menu</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${desktopMenuOpen ? 'rotate-180' : ''}`} />
+                <Search className="w-4 h-4" />
               </button>
-
-              {/* Desktop Dropdown Popover */}
-              {desktopMenuOpen && (
-                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white dark:bg-growNavy-950/95 border border-slate-200 dark:border-slate-800/90 shadow-2xl shadow-black/10 dark:shadow-black/70 backdrop-blur-xl p-2 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800/80 mb-1 flex items-center justify-between">
-                    <span>Navigation</span>
-                    <span className="text-[10px] text-growBlue-500 dark:text-growBlue-400 font-semibold tracking-normal">Growfinty</span>
-                  </div>
-
-                  {navLinks.map((link) => {
-                    const Icon = link.icon;
-                    const active = isActive(link.href);
-                    return (
-                      <Link
-                        key={link.name}
-                        to={link.href}
-                        onClick={() => setDesktopMenuOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150 ${
-                          active
-                            ? 'bg-growBlue-50 dark:bg-growNavy-900 text-growBlue-700 dark:text-growGreen-400 font-semibold border border-growBlue-100 dark:border-slate-800'
-                            : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                        }`}
-                      >
-                        <Icon className={`w-4 h-4 ${active ? 'text-growBlue-500 dark:text-growGreen-400' : 'text-slate-400'}`} />
-                        <span>{link.name}</span>
-                      </Link>
-                    );
-                  })}
-
-                  {/* Authenticated Links in Dropdown */}
-                  {(isAuthenticated || isAdmin) && (
-                    <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800/80 space-y-1">
-                      {isAuthenticated && (
-                        <Link
-                          to="/dashboard"
-                          onClick={() => setDesktopMenuOpen(false)}
-                          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
-                            isActive('/dashboard')
-                              ? 'text-growGreen-700 dark:text-growGreen-400 bg-growGreen-50 dark:bg-growGreen-500/15 border border-growGreen-200 dark:border-growGreen-500/30'
-                              : 'text-growGreen-700 dark:text-growGreen-400/90 hover:text-growGreen-800 dark:hover:text-growGreen-300 hover:bg-growGreen-50 dark:hover:bg-growGreen-500/10'
-                          }`}
-                        >
-                          <GraduationCap className="w-4 h-4 text-growGreen-500 dark:text-growGreen-400" />
-                          <span>My Courses</span>
-                        </Link>
-                      )}
-                      {isAdmin && (
-                        <>
-                          <Link
-                            to="/admin"
-                            onClick={() => setDesktopMenuOpen(false)}
-                            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
-                              isActive('/admin') && !location.search.includes('tab=slides')
-                                ? 'text-growAmber-700 dark:text-growAmber-400 bg-growAmber-50 dark:bg-growAmber-500/15 border border-growAmber-200 dark:border-growAmber-500/30'
-                                : 'text-growAmber-700 dark:text-growAmber-400/90 hover:text-growAmber-800 dark:hover:text-growAmber-300 hover:bg-growAmber-50 dark:hover:bg-growAmber-500/10'
-                            }`}
-                          >
-                            <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
-                            <span>Admin Panel</span>
-                          </Link>
-                          <Link
-                            to="/admin?tab=slides"
-                            onClick={() => setDesktopMenuOpen(false)}
-                            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-150 ${
-                              location.pathname === '/admin' && location.search.includes('tab=slides')
-                                ? 'text-growBlue-700 dark:text-growBlue-400 bg-growBlue-50 dark:bg-growBlue-500/15 border border-growBlue-200 dark:border-growBlue-500/30 font-bold'
-                                : 'text-slate-700 dark:text-slate-300 hover:text-growBlue-600 dark:hover:text-growBlue-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                            }`}
-                          >
-                            <ImageIcon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
-                            <span className="flex items-center justify-between flex-1">
-                              <span>Hero Slider</span>
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-growBlue-500/10 text-growBlue-600 dark:text-growBlue-300 border border-growBlue-500/20">Studio</span>
-                            </span>
-                          </Link>
-                        </>
-                      )}
-                    </div>
-                  )}
+              {searchOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 animate-fade-in">
+                  <form onSubmit={handleSearch} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white dark:bg-growNavy-950 border border-slate-200 dark:border-slate-700 shadow-2xl backdrop-blur-xl">
+                    <Search className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                    <input
+                      autoFocus
+                      type="text"
+                      placeholder="Search courses, blogs, tools..."
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      className="flex-1 text-sm bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400"
+                    />
+                    {searchQuery && (
+                      <button type="submit" className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-growBlue-500 text-white hover:bg-growBlue-600 transition">
+                        Go
+                      </button>
+                    )}
+                  </form>
                 </div>
               )}
             </div>
@@ -209,30 +329,32 @@ export const Navbar = () => {
             {/* Theme Toggle */}
             <ThemeToggle />
 
-            {/* Desktop Auth Section */}
+            {/* Auth section */}
             {isAuthenticated ? (
-              <div className="flex items-center gap-3 pl-2 border-l border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
                 {isAdmin && (
                   <Link
-                    to="/admin?tab=slides"
-                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-growBlue-50 dark:bg-growBlue-500/10 border border-growBlue-200 dark:border-growBlue-500/25 text-xs font-bold text-growBlue-600 dark:text-growBlue-400 hover:bg-growBlue-100 dark:hover:bg-growBlue-500/20 transition"
-                    title="Hero Slider Management Studio"
+                    to="/admin"
+                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-growAmber-50 dark:bg-growAmber-500/10 border border-growAmber-200 dark:border-growAmber-500/25 text-xs font-bold text-growAmber-700 dark:text-growAmber-400 hover:bg-growAmber-100 dark:hover:bg-growAmber-500/20 transition"
                   >
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Hero Slider</span>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Admin</span>
                   </Link>
                 )}
-                <Link to="/dashboard" className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs hover:border-slate-300 dark:hover:border-slate-700 transition">
-                  <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold">
+                <Link
+                  to="/dashboard"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs hover:border-growBlue-300 dark:hover:border-growBlue-500/40 transition"
+                >
+                  <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold text-xs">
                     {user?.name?.[0]?.toUpperCase() || <User className="w-3.5 h-3.5" />}
                   </div>
-                  <span className="text-slate-800 dark:text-white font-semibold">{user?.name}</span>
+                  <span className="text-slate-800 dark:text-white font-semibold hidden lg:block">{user?.name}</span>
                   <Badge variant={isAdmin ? 'warning' : 'success'} size="xs">
-                    {user?.role}
+                    {isAdmin ? 'Admin' : 'Student'}
                   </Badge>
                 </Link>
                 <Button variant="outline" size="sm" onClick={logout} icon={LogOut}>
-                  Log Out
+                  <span className="hidden lg:inline">Log Out</span>
                 </Button>
               </div>
             ) : (
@@ -247,93 +369,145 @@ export const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile: Theme toggle + Hamburger */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile: Search + Theme + Hamburger */}
+          <div className="flex md:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(o => !o)}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+              aria-label="Search"
+            >
+              <Search className="w-4 h-4" />
+            </button>
             <ThemeToggle />
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none"
-              aria-label="Toggle Navigation Menu"
+              onClick={() => setMobileMenuOpen(o => !o)}
+              className="p-2.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+              aria-label="Toggle Navigation"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Search bar */}
+        {searchOpen && (
+          <div className="md:hidden pb-3 animate-slide-down">
+            <form onSubmit={handleSearch} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-700">
+              <Search className="w-4 h-4 text-slate-400 flex-shrink-0" />
+              <input
+                autoFocus
+                type="text"
+                placeholder="Search courses, tools, blog..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="flex-1 text-sm bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400"
+              />
+              {searchQuery && (
+                <button type="submit" className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-growBlue-500 text-white">
+                  Go
+                </button>
+              )}
+            </form>
+          </div>
+        )}
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white/98 dark:bg-growNavy-950/98 px-4 pt-3 pb-6 space-y-4 animate-in slide-in-from-top-2 duration-200">
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
-                    isActive(link.href)
-                      ? 'bg-growBlue-50 dark:bg-growNavy-900 text-growBlue-700 dark:text-growGreen-400 border border-growBlue-100 dark:border-slate-800'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-growNavy-900/60'
-                  }`}
+        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/98 dark:bg-growNavy-950/98 px-4 pt-3 pb-6 space-y-1 animate-slide-down max-h-[85vh] overflow-y-auto">
+          {/* Simple links */}
+          {simpleMobileLinks.map((link) => {
+            const Icon = link.icon;
+            return (
+              <Link
+                key={link.name}
+                to={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${
+                  isActive(link.href) && (link.href !== '/' || location.pathname === '/')
+                    ? 'bg-growBlue-50 dark:bg-growNavy-900 text-growBlue-700 dark:text-growBlue-400 border border-growBlue-100 dark:border-slate-800'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-growNavy-900/60'
+                }`}
+              >
+                <Icon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
+                <span>{link.name}</span>
+              </Link>
+            );
+          })}
+
+          {/* Expandable sections */}
+          {mobileNavSections.map((section) => {
+            const Icon = section.icon;
+            const isExpanded = mobileSection === section.id;
+            return (
+              <div key={section.id}>
+                <button
+                  type="button"
+                  onClick={() => setMobileSection(isExpanded ? null : section.id)}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-growNavy-900/60 w-full"
                 >
                   <Icon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
-                  <span>{link.name}</span>
-                </Link>
-              );
-            })}
+                  <span className="flex-1 text-left">{section.label}</span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                </button>
+                {isExpanded && (
+                  <div className="ml-4 pl-4 border-l border-slate-200 dark:border-slate-800 space-y-1 mt-1 mb-2">
+                    {section.items.map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <Link
+                          key={item.name}
+                          to={item.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-growBlue-600 dark:hover:text-growBlue-400 hover:bg-slate-50 dark:hover:bg-growNavy-900/60 transition"
+                        >
+                          <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                          <span>{item.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
 
-            {/* Theme toggle row in mobile */}
-            <ThemeToggle mobile={true} />
+          {/* Theme toggle */}
+          <ThemeToggle mobile={true} />
 
-            {isAuthenticated && (
-              <Link
-                to="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growGreen-50 dark:bg-growGreen-500/10 text-growGreen-700 dark:text-growGreen-400 border border-growGreen-200 dark:border-growGreen-500/20"
-              >
-                <GraduationCap className="w-4 h-4 text-growGreen-500 dark:text-growGreen-400" />
-                <span>My Enrolled Courses</span>
-              </Link>
-            )}
-
-            {isAdmin && (
-              <>
-                <Link
-                  to="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growAmber-50 dark:bg-growAmber-500/10 text-growAmber-700 dark:text-growAmber-400 border border-growAmber-200 dark:border-growAmber-500/20"
-                >
-                  <ShieldCheck className="w-4 h-4 text-growAmber-500 dark:text-growAmber-400" />
-                  <span>Admin Dashboard</span>
-                </Link>
-                <Link
-                  to="/admin?tab=slides"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border border-growBlue-200 dark:border-growBlue-500/20"
-                >
-                  <ImageIcon className="w-4 h-4 text-growBlue-500 dark:text-growBlue-400" />
-                  <span>Hero Slider Studio</span>
-                </Link>
-              </>
-            )}
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
             {isAuthenticated ? (
-              <div className="space-y-3">
+              <>
+                {isAuthenticated && (
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growGreen-50 dark:bg-growGreen-500/10 text-growGreen-700 dark:text-growGreen-400 border border-growGreen-200 dark:border-growGreen-500/20"
+                  >
+                    <GraduationCap className="w-4 h-4" />
+                    <span>My Dashboard</span>
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold bg-growAmber-50 dark:bg-growAmber-500/10 text-growAmber-700 dark:text-growAmber-400 border border-growAmber-200 dark:border-growAmber-500/20"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Admin Dashboard</span>
+                  </Link>
+                )}
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800">
                   <div className="w-8 h-8 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold">
                     {user?.name?.[0]?.toUpperCase()}
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col flex-1">
                     <span className="text-sm font-bold text-slate-900 dark:text-white">{user?.name}</span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">{user?.email}</span>
                   </div>
-                  <Badge variant={isAdmin ? 'warning' : 'success'} size="xs" className="ml-auto">
-                    {user?.role}
-                  </Badge>
+                  <Badge variant={isAdmin ? 'warning' : 'success'} size="xs">{user?.role}</Badge>
                 </div>
                 <Button
                   variant="outline"
@@ -344,18 +518,14 @@ export const Navbar = () => {
                 >
                   Log Out
                 </Button>
-              </div>
+              </>
             ) : (
               <>
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="w-full">
-                  <Button variant="outline" size="md" className="w-full justify-center" icon={LogIn}>
-                    Log In
-                  </Button>
+                  <Button variant="outline" size="md" className="w-full justify-center" icon={LogIn}>Log In</Button>
                 </Link>
                 <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="w-full">
-                  <Button variant="primary" size="md" className="w-full justify-center" icon={UserPlus}>
-                    Sign Up
-                  </Button>
+                  <Button variant="primary" size="md" className="w-full justify-center" icon={UserPlus}>Sign Up Free</Button>
                 </Link>
               </>
             )}

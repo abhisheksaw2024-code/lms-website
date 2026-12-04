@@ -15,6 +15,8 @@ export const CourseCard = ({ course }) => {
     price,
     discountedPrice,
     category,
+    level = 'Beginner',
+    instructor = 'Growfinty Team',
     duration = '12 Hours',
     modules
   } = course;
@@ -23,7 +25,9 @@ export const CourseCard = ({ course }) => {
     ? course.modulesCount
     : (Array.isArray(modules) ? modules.length : null);
 
-  const hasDiscount = discountedPrice && discountedPrice < price;
+  const effectivePrice = discountedPrice ?? price;
+  const isFree = effectivePrice === 0;
+  const hasDiscount = !isFree && discountedPrice && discountedPrice < price;
   const discountPercent = hasDiscount ? Math.round(((price - discountedPrice) / price) * 100) : 0;
 
   return (
@@ -63,11 +67,13 @@ export const CourseCard = ({ course }) => {
       {/* Course Info */}
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-2.5">
+          <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400 mb-2.5 flex-wrap">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
               {duration}
             </span>
+            <span>•</span>
+            <span className="font-medium text-growBlue-600 dark:text-growBlue-400">{level}</span>
             {typeof modulesCount === 'number' && modulesCount > 0 && (
               <>
                 <span>•</span>
@@ -83,6 +89,8 @@ export const CourseCard = ({ course }) => {
             {title}
           </h3>
 
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">By {instructor}</p>
+
           <p className="text-slate-500 dark:text-slate-400 text-xs mt-2 line-clamp-2 leading-relaxed">
             {description}
           </p>
@@ -93,7 +101,7 @@ export const CourseCard = ({ course }) => {
           <div className="flex flex-col">
             <div className="flex items-baseline gap-2">
               <span className="text-xl font-extrabold text-slate-900 dark:text-white">
-                ₹{hasDiscount ? discountedPrice.toLocaleString('en-IN') : price.toLocaleString('en-IN')}
+                {isFree ? 'Free' : `₹${effectivePrice.toLocaleString('en-IN')}`}
               </span>
               {hasDiscount && (
                 <span className="text-xs text-slate-400 dark:text-slate-500 line-through">
