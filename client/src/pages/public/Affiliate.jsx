@@ -151,7 +151,7 @@ export const Affiliate = () => {
                 placeholder="Search tools, software, services..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-transparent flex-1 outline-none text-white placeholder-white/50 text-sm"
+                className="search-input-minimal bg-transparent flex-1 outline-none border-none !text-white placeholder-white/60 text-sm"
               />
             </div>
           </div>

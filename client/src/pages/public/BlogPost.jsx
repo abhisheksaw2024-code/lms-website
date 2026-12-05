@@ -37,7 +37,7 @@ export const BlogPost = () => {
           setPost(d.post);
           const seoTitle = d.post.seoTitle || d.post.title;
           const seoDesc = d.post.metaDescription || d.post.excerpt || '';
-          if (seoTitle) document.title = `${seoTitle} | Growfinty`;
+          document.title = 'Growfinty';
 
           const mDesc = setMetaTag('name', 'description', seoDesc);
           const ogTitle = setMetaTag('property', 'og:title', seoTitle);
@@ -62,7 +62,7 @@ export const BlogPost = () => {
 
     return () => {
       mounted = false;
-      document.title = 'Growfinty — Learn Skills. Access Resources. Grow Your Career.';
+      document.title = 'Growfinty';
       updatedMetas.forEach(({ el, prev }) => {
         if (prev) el.setAttribute('content', prev);
         else el.removeAttribute('content');

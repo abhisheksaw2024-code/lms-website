@@ -113,38 +113,40 @@ export const Pricing = () => {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-growNavy-950 via-growPurple-700/15 to-growNavy-900 py-20 px-4 text-center">
+      <div className="bg-gradient-to-br from-growNavy-950 via-growNavy-900 to-blue-900 py-16 sm:py-20 px-4 text-center">
         <div className="max-w-3xl mx-auto space-y-5">
           <Badge variant="primary" icon={Sparkles}>Pricing & Plans</Badge>
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-black !text-white tracking-tight leading-tight">
             Simple, Transparent{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-growBlue-400 to-growGreen-400">
+            <span className="text-blue-300">
               Pricing
             </span>
           </h1>
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+          <p className="!text-slate-200 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
             Start free, upgrade when you're ready. No hidden fees, no confusing tiers.
             Cancel anytime.
           </p>
 
           {/* Billing Toggle */}
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <span className={`text-sm font-semibold transition ${billing === 'monthly' ? 'text-white' : 'text-slate-400'}`}>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <span className={`text-sm font-semibold transition ${billing === 'monthly' ? '!text-white' : '!text-slate-300'}`}>
               Monthly
             </span>
             <button
+              type="button"
+              aria-label="Toggle monthly or yearly billing"
               onClick={() => setBilling(b => b === 'monthly' ? 'yearly' : 'monthly')}
-              className={`relative w-12 h-6 rounded-full transition-colors ${
-                billing === 'yearly' ? 'bg-growGreen-500' : 'bg-slate-700'
+              className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
+                billing === 'yearly' ? 'bg-growGreen-500' : 'bg-slate-600'
               }`}
             >
-              <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-                billing === 'yearly' ? 'translate-x-7' : 'translate-x-1'
+              <span className={`absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${
+                billing === 'yearly' ? 'translate-x-6' : 'translate-x-0'
               }`} />
             </button>
-            <span className={`text-sm font-semibold transition ${billing === 'yearly' ? 'text-white' : 'text-slate-400'}`}>
-              Yearly
-              <span className="ml-1.5 px-1.5 py-0.5 rounded-md bg-growGreen-500/20 text-growGreen-400 text-xs font-bold">
+            <span className={`inline-flex items-center gap-1.5 text-sm font-semibold transition ${billing === 'yearly' ? '!text-white' : '!text-slate-300'}`}>
+              <span>Yearly</span>
+              <span className="px-2 py-0.5 rounded-md bg-growGreen-500/20 !text-growGreen-300 text-xs font-bold whitespace-nowrap">
                 Save 20%
               </span>
             </span>
@@ -153,8 +155,8 @@ export const Pricing = () => {
       </div>
 
       {/* Pricing Cards */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {PLANS.map((plan) => {
             const Icon = plan.icon;
             const price = plan.price[billing];
@@ -163,60 +165,69 @@ export const Pricing = () => {
             return (
               <Card
                 key={plan.id}
-                className={`p-0 overflow-hidden border-2 ${
+                hoverEffect={false}
+                className={`!p-0 overflow-hidden border-2 flex flex-col h-full ${
                   isPopular
-                    ? 'border-growBlue-500 shadow-glow-blue'
+                    ? 'border-growBlue-600 shadow-xl shadow-growBlue-500/10'
                     : 'border-slate-200 dark:border-slate-800'
                 }`}
               >
-                {plan.badge && (
-                  <div className={`py-2 text-center text-xs font-black uppercase tracking-widest ${
+                {plan.badge ? (
+                  <div className={`py-2 px-4 text-center text-xs font-black uppercase tracking-widest !text-white ${
                     isPopular
-                      ? 'bg-growBlue-500 text-white'
-                      : 'bg-growPurple-600 text-white'
+                      ? 'bg-growBlue-600'
+                      : 'bg-growNavy-800'
                   }`}>
                     {plan.badge}
                   </div>
+                ) : (
+                  <div className="hidden md:block py-2 px-4 text-center text-xs font-black uppercase tracking-widest invisible select-none">
+                    Standard
+                  </div>
                 )}
 
-                <div className="p-6 sm:p-8 space-y-6">
-                  {/* Plan header */}
-                  <div className="space-y-2">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${PLAN_ICON_CLASSES[plan.color] || PLAN_ICON_CLASSES.growBlue}`}>
-                      <Icon className="w-5 h-5" />
+                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
+                  <div className="space-y-6">
+                    {/* Plan header */}
+                    <div className="space-y-2">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${PLAN_ICON_CLASSES[plan.color] || PLAN_ICON_CLASSES.growBlue}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xl font-black text-slate-900 dark:text-white">{plan.name}</h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed min-h-[2.5rem]">{plan.description}</p>
                     </div>
-                    <h3 className="text-xl font-black text-slate-900 dark:text-white">{plan.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{plan.description}</p>
-                  </div>
 
-                  {/* Price */}
-                  <div className="space-y-1">
-                    {price === 0 ? (
-                      <div className="text-4xl font-black text-slate-900 dark:text-white">Free</div>
-                    ) : (
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-black text-slate-900 dark:text-white">
-                          ₹{price.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-slate-500 dark:text-slate-400 text-sm">/ {billing === 'monthly' ? 'mo' : 'yr'}</span>
-                      </div>
-                    )}
-                    {billing === 'yearly' && price > 0 && (
-                      <div className="text-xs text-growGreen-600 dark:text-growGreen-400 font-semibold">
-                        Save ₹{(plan.price.monthly * 12 - plan.price.yearly).toLocaleString('en-IN')} / year
-                      </div>
-                    )}
-                  </div>
+                    {/* Price */}
+                    <div className="space-y-1 min-h-[4.5rem]">
+                      {price === 0 ? (
+                        <div className="text-4xl font-black text-slate-900 dark:text-white">Free</div>
+                      ) : (
+                        <div className="flex flex-wrap items-baseline gap-1.5">
+                          <span className="text-4xl font-black text-slate-900 dark:text-white">
+                            ₹{price.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-slate-500 dark:text-slate-400 text-sm whitespace-nowrap">/ {billing === 'monthly' ? 'mo' : 'yr'}</span>
+                        </div>
+                      )}
+                      {billing === 'yearly' && price > 0 ? (
+                        <div className="text-xs text-growGreen-600 dark:text-growGreen-400 font-semibold">
+                          Save ₹{(plan.price.monthly * 12 - plan.price.yearly).toLocaleString('en-IN')} / year
+                        </div>
+                      ) : (
+                        <div className="text-xs text-transparent select-none" aria-hidden="true">-</div>
+                      )}
+                    </div>
 
-                  {/* CTA */}
-                  <Link to={plan.cta.href} className="block">
-                    <Button variant={plan.cta.variant} size="md" className="w-full justify-center" icon={ArrowRight}>
-                      {plan.cta.label}
-                    </Button>
-                  </Link>
+                    {/* CTA */}
+                    <Link to={plan.cta.href} className="block">
+                      <Button variant={plan.cta.variant} size="md" className="w-full justify-center" icon={ArrowRight}>
+                        {plan.cta.label}
+                      </Button>
+                    </Link>
+                  </div>
 
                   {/* Features */}
-                  <ul className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <ul className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
                     {plan.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-xs">
                         {feature.included ? (
