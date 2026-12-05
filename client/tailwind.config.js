@@ -15,12 +15,12 @@ export default {
           700: '#1D3557',
         },
         growBlue: {
-          50: '#F0F9FF',
-          100: '#E0F2FE',
-          400: '#38BDF8',
-          500: '#0EA5E9',
-          600: '#0284C7',
-          700: '#0369A1',
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          400: '#3B82F6',
+          500: '#2563EB',
+          600: '#1D4ED8',
+          700: '#1E40AF',
         },
         growGreen: {
           50: '#ECFDF5',
@@ -55,8 +55,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
-        serif: ['Georgia', '"Times New Roman"', 'serif'],
+        sans: ['"Times New Roman"', 'Times', 'serif'],
+        serif: ['"Times New Roman"', 'Times', 'serif'],
         mono: ['"Fira Code"', '"Cascadia Code"', 'Consolas', 'monospace'],
       },
       backgroundImage: {

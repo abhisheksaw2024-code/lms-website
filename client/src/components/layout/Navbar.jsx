@@ -305,19 +305,19 @@ export const Navbar = () => {
                 <Search className="w-4 h-4" />
               </button>
               {searchOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 animate-fade-in">
-                  <form onSubmit={handleSearch} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white dark:bg-growNavy-950 border border-slate-200 dark:border-slate-700 shadow-2xl backdrop-blur-xl">
-                    <Search className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                <div className="absolute right-0 top-full mt-2 w-72 animate-fade-in">
+                  <form onSubmit={handleSearch} className="flex items-center gap-2 px-3 py-2 border-b-2 border-growBlue-500 bg-white/95 dark:bg-growNavy-950/95 backdrop-blur-xl rounded-t-lg">
+                    <Search className="w-4 h-4 text-growBlue-600 dark:text-growBlue-400 flex-shrink-0" />
                     <input
                       autoFocus
                       type="text"
                       placeholder="Search courses, blogs, tools..."
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
-                      className="flex-1 text-sm bg-transparent outline-none text-slate-900 dark:text-white placeholder-slate-400"
+                      className="search-input-minimal flex-1 text-sm bg-transparent outline-none border-none text-slate-900 dark:text-white placeholder-slate-400"
                     />
                     {searchQuery && (
-                      <button type="submit" className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-growBlue-500 text-white hover:bg-growBlue-600 transition">
+                      <button type="submit" className="text-xs font-semibold px-2.5 py-1 rounded-md bg-growBlue-600 text-white hover:bg-growBlue-700 transition">
                         Go
                       </button>
                     )}

@@ -13,8 +13,21 @@ export const platformController = {
 
   async subscribeNewsletter(req, res, next) {
     try {
-      const subscriber = await platformService.subscribeNewsletter(req.body?.email);
-      res.status(201).json({ success: true, message: 'Subscribed to Growfinty newsletter!', subscriber });
+      const { subscriber, alreadySubscribed } = await platformService.subscribeNewsletter(req.body?.email);
+      if (alreadySubscribed) {
+        return res.status(200).json({
+          success: true,
+          alreadySubscribed: true,
+          message: 'This email is already subscribed to the Growfinty newsletter.',
+          subscriber
+        });
+      }
+      res.status(201).json({
+        success: true,
+        alreadySubscribed: false,
+        message: 'Successfully subscribed to the Growfinty newsletter!',
+        subscriber
+      });
     } catch (error) {
       next(error);
     }

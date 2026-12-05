@@ -32,20 +32,28 @@ export const platformService = {
       throw Object.assign(new Error('Please provide a valid email address.'), { statusCode: 400 });
     }
     if (await isDatabaseAvailable()) {
-      return prisma.newsletterSubscriber.upsert({
+      const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: normalized } });
+      if (existing && existing.isActive) {
+        return { subscriber: existing, alreadySubscribed: true };
+      }
+      const subscriber = await prisma.newsletterSubscriber.upsert({
         where: { email: normalized },
         update: { isActive: true },
         create: { email: normalized, isActive: true }
       });
+      return { subscriber, alreadySubscribed: false };
     }
     const existing = memorySubscribers.find((s) => s.email === normalized);
     if (existing) {
+      if (existing.isActive) {
+        return { subscriber: existing, alreadySubscribed: true };
+      }
       existing.isActive = true;
-      return existing;
+      return { subscriber: existing, alreadySubscribed: false };
     }
     const sub = { id: crypto.randomUUID(), email: normalized, isActive: true, subscribedAt: new Date() };
     memorySubscribers.unshift(sub);
-    return sub;
+    return { subscriber: sub, alreadySubscribed: false };
   },
 
   async getNewsletterSubscribers() {

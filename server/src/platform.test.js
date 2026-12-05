@@ -269,6 +269,19 @@ test('Growfinty 2.0 API - Digital Store, Affiliate, Blog, Resources, Platform & 
       body: JSON.stringify({ email: 'subscriber@growfinty.com' }),
     });
     assert.equal(goodNews.status, 201);
+    const goodData = await goodNews.json();
+    assert.equal(goodData.alreadySubscribed, false);
+
+    // Duplicate email subscription is prevented cleanly
+    const dupNews = await fetch(`${baseUrl}/api/platform/newsletter/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'SUBSCRIBER@growfinty.com' }),
+    });
+    assert.equal(dupNews.status, 200);
+    const dupData = await dupNews.json();
+    assert.equal(dupData.success, true);
+    assert.equal(dupData.alreadySubscribed, true);
 
     // Wishlist requires auth
     const unauthWl = await fetch(`${baseUrl}/api/platform/wishlist`);
