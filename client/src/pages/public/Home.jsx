@@ -227,28 +227,36 @@ export const Home = () => {
     }
   ];
 
-  // Helper to render compact full-width responsive slide with optional clickable destination link
+  // Helper to render compact auto-fit slide (object-contain + blurred backdrop + non-overlapping caption)
   const renderSlideContent = (slide, index) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
 
     const innerContent = (
-      <div className="relative w-full h-full overflow-hidden select-none bg-growNavy-950">
-        {/* Full-width cover image */}
-        <img
-          src={slide.imageUrl}
-          alt={slide.title || `Hero Slide ${index + 1}`}
-          className="w-full h-full object-cover object-center"
-          draggable={false}
-        />
+      <div className="flex flex-col w-full h-full overflow-hidden select-none bg-growNavy-950">
+        {/* Auto-fit Image Stage: full image always visible without cropping or distortion */}
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center bg-growNavy-950">
+          {/* Subtle blurred backdrop fills any aspect-ratio letterbox space */}
+          <img
+            src={slide.imageUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
+            draggable={false}
+          />
+          {/* Complete foreground image scaled proportionally */}
+          <img
+            src={slide.imageUrl}
+            alt={slide.title || `Hero Slide ${index + 1}`}
+            className="relative z-10 max-w-full max-h-full w-auto h-auto object-contain object-center"
+            draggable={false}
+          />
+        </div>
 
-        {/* Readable dark navy gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-growNavy-950/85 via-growNavy-950/30 to-transparent pointer-events-none" />
-
-        {/* Slide Title */}
+        {/* Non-overlapping Slide Title Bar */}
         {slide.title && (
-          <div className="absolute bottom-8 sm:bottom-10 left-4 sm:left-8 right-4 sm:right-8 z-20 pointer-events-none hero-slide-caption">
-            <h2 className="text-base sm:text-xl lg:text-2xl font-black !text-white max-w-3xl drop-shadow-lg line-clamp-2 leading-tight">
+          <div className="relative z-20 px-4 sm:px-8 py-2 bg-growNavy-950/95 border-t border-slate-800/80 text-center hero-slide-caption">
+            <h2 className="text-xs sm:text-sm md:text-base font-bold !text-white max-w-4xl mx-auto truncate">
               {slide.title}
             </h2>
           </div>
@@ -285,7 +293,7 @@ export const Home = () => {
 
   return (
     <div className="space-y-14 sm:space-y-20 overflow-x-hidden">
-      {/* 1. COMPACT FULL-WIDTH HERO SLIDER (Restored previous compact height) */}
+      {/* 1. COMPACT AUTO-FIT HERO SLIDER */}
 
       {/* Loading Skeleton */}
       {loadingSlides ? (
@@ -297,65 +305,67 @@ export const Home = () => {
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] overflow-hidden bg-growNavy-950"
+          className="relative w-full"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {slides.map((slide, index) => {
-            const isActive = index === currentSlideIndex;
-            return (
-              <div
-                key={slide.id || index}
-                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out ${
-                  isActive
-                    ? 'opacity-100 scale-100 z-10 pointer-events-auto'
-                    : 'opacity-0 scale-105 z-0 pointer-events-none'
-                }`}
+          <div className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] overflow-hidden bg-growNavy-950">
+            {slides.map((slide, index) => {
+              const isActive = index === currentSlideIndex;
+              return (
+                <div
+                  key={slide.id || index}
+                  className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-out ${
+                    isActive
+                      ? 'opacity-100 z-10 pointer-events-auto'
+                      : 'opacity-0 z-0 pointer-events-none'
+                  }`}
+                >
+                  {renderSlideContent(slide, index)}
+                </div>
+              );
+            })}
+
+            {/* Left Navigation Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                aria-label="Previous slide"
               >
-                {renderSlideContent(slide, index)}
-              </div>
-            );
-          })}
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            )}
 
-          {/* Left Navigation Arrow */}
-          {slides.length > 1 && (
-            <button
-              type="button"
-              onClick={handlePrevSlide}
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
-              aria-label="Previous slide"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-          )}
+            {/* Right Navigation Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                aria-label="Next slide"
+              >
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            )}
+          </div>
 
-          {/* Right Navigation Arrow */}
+          {/* Dot Indicators (positioned cleanly below slider without overlapping images) */}
           {slides.length > 1 && (
-            <button
-              type="button"
-              onClick={handleNextSlide}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
-              aria-label="Next slide"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Dot Indicators */}
-          {slides.length > 1 && (
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-2">
+            <div className="mt-3 flex items-center justify-center gap-2">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={(e) => handleDotClick(idx, e)}
-                  className={`transition-all duration-300 rounded-full h-2.5 cursor-pointer ${
+                  className={`transition-all duration-300 rounded-full h-2 cursor-pointer ${
                     idx === currentSlideIndex
-                      ? 'w-8 bg-growBlue-500 shadow-md shadow-growBlue-500/50'
-                      : 'w-2.5 bg-white/50 hover:bg-white/80'
+                      ? 'w-7 bg-growBlue-600 shadow-md shadow-growBlue-500/40'
+                      : 'w-2 bg-slate-400/60 dark:bg-slate-600 hover:bg-slate-500'
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
                 />
