@@ -227,35 +227,26 @@ export const Home = () => {
     }
   ];
 
-  // Helper to render compact auto-fit slide (object-contain + blurred backdrop + non-overlapping caption)
+  // Helper to render responsive aspect-ratio-preserving slide (no cropping, no unnecessary empty space)
   const renderSlideContent = (slide, index) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
 
     const innerContent = (
-      <div className="flex flex-col w-full h-full overflow-hidden select-none bg-growNavy-950">
-        {/* Auto-fit Image Stage: full image always visible without cropping or distortion */}
-        <div className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center bg-growNavy-950">
-          {/* Subtle blurred backdrop fills any aspect-ratio letterbox space */}
-          <img
-            src={slide.imageUrl}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-45 pointer-events-none"
-            draggable={false}
-          />
-          {/* Complete foreground image scaled proportionally */}
+      <div className="flex flex-col w-full overflow-hidden select-none bg-slate-950/95">
+        {/* Complete banner image scaled proportionally to available width & capped at ~380px desktop */}
+        <div className="w-full flex items-center justify-center bg-slate-950">
           <img
             src={slide.imageUrl}
             alt={slide.title || `Hero Slide ${index + 1}`}
-            className="relative z-10 max-w-full max-h-full w-auto h-auto object-contain object-center"
+            className="w-full h-auto max-h-[210px] sm:max-h-[280px] md:max-h-[340px] lg:max-h-[380px] object-contain mx-auto block"
             draggable={false}
           />
         </div>
 
         {/* Non-overlapping Slide Title Bar */}
         {slide.title && (
-          <div className="relative z-20 px-4 sm:px-8 py-2 bg-growNavy-950/95 border-t border-slate-800/80 text-center hero-slide-caption">
+          <div className="px-4 sm:px-8 py-2 bg-growNavy-950/95 border-t border-slate-800/80 text-center hero-slide-caption">
             <h2 className="text-xs sm:text-sm md:text-base font-bold !text-white max-w-4xl mx-auto truncate">
               {slide.title}
             </h2>
@@ -274,7 +265,7 @@ export const Home = () => {
           href={slide.linkUrl.trim()}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full h-full cursor-pointer"
+          className="block w-full cursor-pointer"
         >
           {innerContent}
         </a>
@@ -284,7 +275,7 @@ export const Home = () => {
     return (
       <Link
         to={slide.linkUrl.trim()}
-        className="block w-full h-full cursor-pointer"
+        className="block w-full cursor-pointer"
       >
         {innerContent}
       </Link>
@@ -292,36 +283,38 @@ export const Home = () => {
   };
 
   return (
-    <div className="space-y-14 sm:space-y-20 overflow-x-hidden">
-      {/* 1. COMPACT AUTO-FIT HERO SLIDER */}
+    <div className="space-y-12 sm:space-y-16 overflow-x-hidden">
+      {/* 1. COMPACT RESPONSIVE HERO SLIDER */}
 
       {/* Loading Skeleton */}
       {loadingSlides ? (
-        <section className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] bg-growNavy-950 flex items-center justify-center overflow-hidden">
-          <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
-            <span>Loading Featured Curriculums...</span>
+        <section className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5">
+          <div className="w-full h-[190px] sm:h-[260px] md:h-[320px] lg:h-[360px] rounded-2xl bg-growNavy-950 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
+              <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
+              <span>Loading Featured Curriculums...</span>
+            </div>
           </div>
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="relative w-full"
+          className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <div className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] overflow-hidden bg-growNavy-950">
+          <div className="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-lg">
             {slides.map((slide, index) => {
               const isActive = index === currentSlideIndex;
               return (
                 <div
                   key={slide.id || index}
-                  className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-out ${
+                  className={`w-full transition-opacity duration-500 ease-out ${
                     isActive
-                      ? 'opacity-100 z-10 pointer-events-auto'
-                      : 'opacity-0 z-0 pointer-events-none'
+                      ? 'relative opacity-100 z-10 pointer-events-auto'
+                      : 'absolute inset-0 opacity-0 z-0 pointer-events-none'
                   }`}
                 >
                   {renderSlideContent(slide, index)}
@@ -334,7 +327,7 @@ export const Home = () => {
               <button
                 type="button"
                 onClick={handlePrevSlide}
-                className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
                 aria-label="Previous slide"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -346,7 +339,7 @@ export const Home = () => {
               <button
                 type="button"
                 onClick={handleNextSlide}
-                className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
                 aria-label="Next slide"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
