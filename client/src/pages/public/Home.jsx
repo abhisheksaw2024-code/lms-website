@@ -227,12 +227,12 @@ export const Home = () => {
     }
   ];
 
-  // Helper to render full-screen responsive slide with readable overlay and CTA
+  // Helper to render compact full-width responsive slide with optional clickable destination link
   const renderSlideContent = (slide, index) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
 
-    return (
+    const innerContent = (
       <div className="relative w-full h-full overflow-hidden select-none bg-growNavy-950">
         {/* Full-width cover image */}
         <img
@@ -243,57 +243,53 @@ export const Home = () => {
         />
 
         {/* Readable dark navy gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-growNavy-950/90 via-growNavy-950/50 to-growNavy-950/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-growNavy-950/85 via-growNavy-950/30 to-transparent pointer-events-none" />
 
-        {/* Slide Caption & CTA */}
-        <div className="absolute inset-0 flex items-end sm:items-center z-20 pointer-events-none hero-slide-caption">
-          <div className="max-w-7xl w-full mx-auto px-5 sm:px-10 lg:px-14 pb-16 sm:pb-8 space-y-3 sm:space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-growNavy-950/70 backdrop-blur-md border border-white/20 text-xs font-semibold !text-blue-200 shadow">
-              <span className="w-2 h-2 rounded-full bg-growGreen-400 animate-pulse" />
-              <span>Featured Program</span>
-            </div>
-
-            {slide.title && (
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black !text-white max-w-3xl drop-shadow-lg leading-tight">
-                {slide.title}
-              </h2>
-            )}
-
-            <div className="pt-1 flex flex-wrap items-center gap-3 pointer-events-auto">
-              {hasLink && (
-                isExternal ? (
-                  <a href={slide.linkUrl.trim()} target="_blank" rel="noopener noreferrer">
-                    <Button variant="primary" size="md" icon={ArrowRight} className="shadow-lg">
-                      Explore Program
-                    </Button>
-                  </a>
-                ) : (
-                  <Link to={slide.linkUrl.trim()}>
-                    <Button variant="primary" size="md" icon={ArrowRight} className="shadow-lg">
-                      Explore Program
-                    </Button>
-                  </Link>
-                )
-              )}
-              <Link to="/courses">
-                <Button variant="secondary" size="md" icon={Compass}>
-                  Browse All Courses
-                </Button>
-              </Link>
-            </div>
+        {/* Slide Title */}
+        {slide.title && (
+          <div className="absolute bottom-8 sm:bottom-10 left-4 sm:left-8 right-4 sm:right-8 z-20 pointer-events-none hero-slide-caption">
+            <h2 className="text-base sm:text-xl lg:text-2xl font-black !text-white max-w-3xl drop-shadow-lg line-clamp-2 leading-tight">
+              {slide.title}
+            </h2>
           </div>
-        </div>
+        )}
       </div>
+    );
+
+    if (!hasLink) {
+      return innerContent;
+    }
+
+    if (isExternal) {
+      return (
+        <a
+          href={slide.linkUrl.trim()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full h-full cursor-pointer"
+        >
+          {innerContent}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        to={slide.linkUrl.trim()}
+        className="block w-full h-full cursor-pointer"
+      >
+        {innerContent}
+      </Link>
     );
   };
 
   return (
     <div className="space-y-14 sm:space-y-20 overflow-x-hidden">
-      {/* 1. FULL-SCREEN HERO SLIDER (Directly below navbar, no unwanted white gaps) */}
+      {/* 1. COMPACT FULL-WIDTH HERO SLIDER (Restored previous compact height) */}
 
       {/* Loading Skeleton */}
       {loadingSlides ? (
-        <section className="relative w-full h-[70vh] min-h-[420px] sm:h-[82vh] lg:h-[calc(100vh-4.5rem)] bg-growNavy-950 flex items-center justify-center overflow-hidden">
+        <section className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] bg-growNavy-950 flex items-center justify-center overflow-hidden">
           <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
             <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
             <span>Loading Featured Curriculums...</span>
@@ -301,7 +297,7 @@ export const Home = () => {
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="relative w-full h-[70vh] min-h-[440px] sm:h-[82vh] lg:h-[calc(100vh-4.5rem)] overflow-hidden bg-growNavy-950"
+          className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] overflow-hidden bg-growNavy-950"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}

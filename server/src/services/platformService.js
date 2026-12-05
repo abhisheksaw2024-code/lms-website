@@ -31,18 +31,28 @@ export const platformService = {
     if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
       throw Object.assign(new Error('Please provide a valid email address.'), { statusCode: 400 });
     }
-    if (await isDatabaseAvailable()) {
-      const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: normalized } });
-      if (existing && existing.isActive) {
-        return { subscriber: existing, alreadySubscribed: true };
+
+    const useMemoryOnly = process.env.USE_IN_MEMORY_TESTS === 'true' || !process.env.DATABASE_URL;
+    if (!useMemoryOnly) {
+      try {
+        const existing = await prisma.newsletterSubscriber.findUnique({ where: { email: normalized } });
+        if (existing && existing.isActive) {
+          return { subscriber: existing, alreadySubscribed: true };
+        }
+        const subscriber = await prisma.newsletterSubscriber.upsert({
+          where: { email: normalized },
+          update: { isActive: true },
+          create: { email: normalized, isActive: true }
+        });
+        return { subscriber, alreadySubscribed: false };
+      } catch (err) {
+        throw Object.assign(
+          new Error('Unable to save your subscription right now. Please try again in a moment.'),
+          { statusCode: 503, cause: err }
+        );
       }
-      const subscriber = await prisma.newsletterSubscriber.upsert({
-        where: { email: normalized },
-        update: { isActive: true },
-        create: { email: normalized, isActive: true }
-      });
-      return { subscriber, alreadySubscribed: false };
     }
+
     const existing = memorySubscribers.find((s) => s.email === normalized);
     if (existing) {
       if (existing.isActive) {
