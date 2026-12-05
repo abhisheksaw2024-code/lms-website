@@ -227,28 +227,27 @@ export const Home = () => {
     }
   ];
 
-  // Helper to render compact full-width responsive slide with optional clickable destination link
+  // Helper to render responsive aspect-ratio-preserving slide (no cropping, no unnecessary empty space)
   const renderSlideContent = (slide, index) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
 
     const innerContent = (
-      <div className="relative w-full h-full overflow-hidden select-none bg-growNavy-950">
-        {/* Full-width cover image */}
-        <img
-          src={slide.imageUrl}
-          alt={slide.title || `Hero Slide ${index + 1}`}
-          className="w-full h-full object-cover object-center"
-          draggable={false}
-        />
+      <div className="flex flex-col w-full overflow-hidden select-none bg-slate-950/95">
+        {/* Complete banner image scaled proportionally to available width & capped at ~380px desktop */}
+        <div className="w-full flex items-center justify-center bg-slate-950">
+          <img
+            src={slide.imageUrl}
+            alt={slide.title || `Hero Slide ${index + 1}`}
+            className="w-full h-auto max-h-[210px] sm:max-h-[280px] md:max-h-[340px] lg:max-h-[380px] object-contain mx-auto block"
+            draggable={false}
+          />
+        </div>
 
-        {/* Readable dark navy gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-growNavy-950/85 via-growNavy-950/30 to-transparent pointer-events-none" />
-
-        {/* Slide Title */}
+        {/* Non-overlapping Slide Title Bar */}
         {slide.title && (
-          <div className="absolute bottom-8 sm:bottom-10 left-4 sm:left-8 right-4 sm:right-8 z-20 pointer-events-none hero-slide-caption">
-            <h2 className="text-base sm:text-xl lg:text-2xl font-black !text-white max-w-3xl drop-shadow-lg line-clamp-2 leading-tight">
+          <div className="px-4 sm:px-8 py-2 bg-growNavy-950/95 border-t border-slate-800/80 text-center hero-slide-caption">
+            <h2 className="text-xs sm:text-sm md:text-base font-bold !text-white max-w-4xl mx-auto truncate">
               {slide.title}
             </h2>
           </div>
@@ -266,7 +265,7 @@ export const Home = () => {
           href={slide.linkUrl.trim()}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full h-full cursor-pointer"
+          className="block w-full cursor-pointer"
         >
           {innerContent}
         </a>
@@ -276,7 +275,7 @@ export const Home = () => {
     return (
       <Link
         to={slide.linkUrl.trim()}
-        className="block w-full h-full cursor-pointer"
+        className="block w-full cursor-pointer"
       >
         {innerContent}
       </Link>
@@ -284,78 +283,82 @@ export const Home = () => {
   };
 
   return (
-    <div className="space-y-14 sm:space-y-20 overflow-x-hidden">
-      {/* 1. COMPACT FULL-WIDTH HERO SLIDER (Restored previous compact height) */}
+    <div className="space-y-12 sm:space-y-16 overflow-x-hidden">
+      {/* 1. COMPACT RESPONSIVE HERO SLIDER */}
 
       {/* Loading Skeleton */}
       {loadingSlides ? (
-        <section className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] bg-growNavy-950 flex items-center justify-center overflow-hidden">
-          <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
-            <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
-            <span>Loading Featured Curriculums...</span>
+        <section className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5">
+          <div className="w-full h-[190px] sm:h-[260px] md:h-[320px] lg:h-[360px] rounded-2xl bg-growNavy-950 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
+              <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
+              <span>Loading Featured Curriculums...</span>
+            </div>
           </div>
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="relative w-full h-[190px] sm:h-[260px] md:h-[300px] lg:h-[330px] overflow-hidden bg-growNavy-950"
+          className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {slides.map((slide, index) => {
-            const isActive = index === currentSlideIndex;
-            return (
-              <div
-                key={slide.id || index}
-                className={`absolute inset-0 w-full h-full transition-all duration-700 ease-out ${
-                  isActive
-                    ? 'opacity-100 scale-100 z-10 pointer-events-auto'
-                    : 'opacity-0 scale-105 z-0 pointer-events-none'
-                }`}
+          <div className="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-lg">
+            {slides.map((slide, index) => {
+              const isActive = index === currentSlideIndex;
+              return (
+                <div
+                  key={slide.id || index}
+                  className={`w-full transition-opacity duration-500 ease-out ${
+                    isActive
+                      ? 'relative opacity-100 z-10 pointer-events-auto'
+                      : 'absolute inset-0 opacity-0 z-0 pointer-events-none'
+                  }`}
+                >
+                  {renderSlideContent(slide, index)}
+                </div>
+              );
+            })}
+
+            {/* Left Navigation Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                aria-label="Previous slide"
               >
-                {renderSlideContent(slide, index)}
-              </div>
-            );
-          })}
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            )}
 
-          {/* Left Navigation Arrow */}
-          {slides.length > 1 && (
-            <button
-              type="button"
-              onClick={handlePrevSlide}
-              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
-              aria-label="Previous slide"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-          )}
+            {/* Right Navigation Arrow */}
+            {slides.length > 1 && (
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
+                aria-label="Next slide"
+              >
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            )}
+          </div>
 
-          {/* Right Navigation Arrow */}
+          {/* Dot Indicators (positioned cleanly below slider without overlapping images) */}
           {slides.length > 1 && (
-            <button
-              type="button"
-              onClick={handleNextSlide}
-              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/85 hover:bg-white dark:bg-growNavy-950/80 dark:hover:bg-growNavy-900 border border-slate-300/70 dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-center backdrop-blur-md transition-all shadow-xl hover:scale-110 cursor-pointer"
-              aria-label="Next slide"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Dot Indicators */}
-          {slides.length > 1 && (
-            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-2">
+            <div className="mt-3 flex items-center justify-center gap-2">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={(e) => handleDotClick(idx, e)}
-                  className={`transition-all duration-300 rounded-full h-2.5 cursor-pointer ${
+                  className={`transition-all duration-300 rounded-full h-2 cursor-pointer ${
                     idx === currentSlideIndex
-                      ? 'w-8 bg-growBlue-500 shadow-md shadow-growBlue-500/50'
-                      : 'w-2.5 bg-white/50 hover:bg-white/80'
+                      ? 'w-7 bg-growBlue-600 shadow-md shadow-growBlue-500/40'
+                      : 'w-2 bg-slate-400/60 dark:bg-slate-600 hover:bg-slate-500'
                   }`}
                   aria-label={`Go to slide ${idx + 1}`}
                 />
