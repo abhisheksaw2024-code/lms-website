@@ -176,14 +176,33 @@ html:not(.dark) .search-input-minimal {
   box-shadow: none !important;
 }
 
-html:not(.dark) .newsletter-input {
+.newsletter-input,
+.newsletter-input:focus,
+.newsletter-input:focus-visible,
+.newsletter-input:active {
+  background: transparent !important;
   background-color: transparent !important;
   color: #ffffff !important;
-  border-color: transparent !important;
+  caret-color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
-html:not(.dark) .newsletter-input::placeholder {
+.newsletter-input::placeholder {
   color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.newsletter-input:-webkit-autofill,
+.newsletter-input:-webkit-autofill:hover,
+.newsletter-input:-webkit-autofill:focus,
+.newsletter-input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  background-color: transparent !important;
+  transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s;
 }
 
 html:not(.dark) input::placeholder,
