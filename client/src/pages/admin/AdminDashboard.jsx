@@ -231,39 +231,41 @@ export const AdminDashboard = () => {
         setStats(statsRes.value.stats);
       } else {
         const err = statsRes.reason;
-        errors.push(err?.response?.data?.error?.message || err?.message || 'Dashboard stats');
+        errors.push(`Overview: ${err?.response?.data?.error?.message || err?.message || 'Failed to load'}`);
       }
 
       if (usersRes.status === 'fulfilled' && usersRes.value?.success) {
         setUsers(usersRes.value.users || []);
       } else {
         const err = usersRes.reason;
-        errors.push(err?.response?.data?.error?.message || err?.message || 'Users');
+        errors.push(`Users: ${err?.response?.data?.error?.message || err?.message || 'Failed to load'}`);
       }
 
       if (coursesRes.status === 'fulfilled' && coursesRes.value?.success) {
         setCourses(coursesRes.value.courses || []);
       } else {
         const err = coursesRes.reason;
-        errors.push(err?.response?.data?.error?.message || err?.message || 'Courses');
+        errors.push(`Courses: ${err?.response?.data?.error?.message || err?.message || 'Failed to load'}`);
       }
 
       if (purchasesRes.status === 'fulfilled' && purchasesRes.value?.success) {
         setPurchases(purchasesRes.value.purchases || []);
       } else {
         const err = purchasesRes.reason;
-        errors.push(err?.response?.data?.error?.message || err?.message || 'Purchases');
+        errors.push(`Purchases: ${err?.response?.data?.error?.message || err?.message || 'Failed to load'}`);
       }
 
       if (slidesRes.status === 'fulfilled' && slidesRes.value?.success && Array.isArray(slidesRes.value.slides)) {
         setSlides(slidesRes.value.slides);
+      } else if (slidesRes.status === 'rejected') {
+        const err = slidesRes.reason;
+        errors.push(`Hero Slides: ${err?.response?.data?.error?.message || err?.message || 'Failed to load'}`);
       }
 
       if (errors.length > 0) {
-        const firstErr = errors[0];
-        const msg = errors.length === 4
-          ? `Failed to load admin data: ${firstErr}`
-          : `Some admin sections failed to load (${firstErr}).`;
+        const msg = errors.length === 5
+          ? `Failed to load admin data (${errors[0]}).`
+          : `Some admin sections failed to load — ${errors.join(' | ')}`;
         setDataLoadError(msg);
         showError(msg);
       }
