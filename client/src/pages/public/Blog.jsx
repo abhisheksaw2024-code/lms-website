@@ -102,7 +102,7 @@ export const Blog = () => {
         <div className="max-w-7xl mx-auto text-center space-y-5">
           <Badge variant="warning" icon={Newspaper}>Blog & Articles</Badge>
           <h1 className="text-3xl sm:text-5xl font-black !text-white">
-            Insights for <span className="text-transparent bg-clip-text bg-gradient-to-r from-growAmber-400 to-growRose-400">Modern Learners</span>
+            Insights for <span className="!text-[#14213D]">Modern Learners</span>
           </h1>
           <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
             Practical guides, career tips, tool reviews and tutorials written by industry professionals.

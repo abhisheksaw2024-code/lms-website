@@ -54,6 +54,7 @@ const storeDropdown = [
   { name: 'Study Notes', href: '/digital-store?category=notes', icon: FileText, desc: 'Condensed study material' },
   { name: 'Templates', href: '/digital-store?category=templates', icon: Layers, desc: 'Ready-to-use templates' },
   { name: 'Cheat Sheets', href: '/digital-store?category=cheatsheets', icon: Zap, desc: 'Quick reference guides' },
+  { name: 'Free Resources', href: '/free-resources', icon: Gift, desc: 'Free PDFs, notes & study guides' },
 ];
 
 const affiliateDropdown = [
@@ -215,7 +216,6 @@ export const Navbar = () => {
   const simpleMobileLinks = [
     { name: 'Home', href: '/', icon: Home },
     { name: 'Blog', href: '/blog', icon: Newspaper },
-    { name: 'Free Resources', href: '/free-resources', icon: Gift },
     { name: 'About', href: '/about', icon: Sparkles },
     { name: 'Contact', href: '/contact', icon: Mail },
   ];
@@ -258,7 +258,7 @@ export const Navbar = () => {
               label="Digital Store"
               icon={Store}
               items={storeDropdown}
-              activeCheck={isActive('/digital-store')}
+              activeCheck={isActive('/digital-store') || isActive('/free-resources')}
             />
             <NavDropdown
               label="Affiliate"
@@ -277,18 +277,6 @@ export const Navbar = () => {
             >
               <Newspaper className="w-4 h-4 flex-shrink-0" />
               <span>Blog</span>
-            </Link>
-
-            <Link
-              to="/free-resources"
-              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all border ${
-                isActive('/free-resources')
-                  ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
-                  : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Gift className="w-4 h-4 flex-shrink-0" />
-              <span>Free Resources</span>
             </Link>
           </nav>
 
