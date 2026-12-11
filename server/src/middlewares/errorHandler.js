@@ -21,7 +21,11 @@ export const errorHandler = (err, req, res, next) => {
   // Only mask the message sent to the browser in production for 5xx errors
   let clientMessage = err.message || 'Internal Server Error';
   if (isServerFault && ENV.NODE_ENV === 'production') {
-    clientMessage = 'An unexpected internal error occurred. Please try again later.';
+    if (err.code === 'P2021' || err.code === 'P2022') {
+      clientMessage = 'Database schema is out of sync (missing table or column). Run "npx prisma db push" against the production database.';
+    } else {
+      clientMessage = 'An unexpected internal error occurred. Please try again later.';
+    }
   }
 
   res.status(statusCode).json({
