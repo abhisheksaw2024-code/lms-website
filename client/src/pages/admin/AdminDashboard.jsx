@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../services/adminApi';
 import { AdminCmsPanel } from '../../components/admin/AdminCmsPanel';
@@ -114,6 +114,9 @@ export const AdminDashboard = () => {
   const [purchaseSearch, setPurchaseSearch] = useState('');
   const [notification, setNotification] = useState('');
   const [errorNotification, setErrorNotification] = useState('');
+  const [dataLoadError, setDataLoadError] = useState('');
+  const notifTimerRef = useRef(null);
+  const errorTimerRef = useRef(null);
 
   // Course Creation Modal State
   const [isCourseModalOpen, setIsCourseModalOpen] = useState(false);
@@ -198,34 +201,77 @@ export const AdminDashboard = () => {
   const [slideFormErrors, setSlideFormErrors] = useState({});
 
   const showNotification = (msg) => {
+    if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
     setNotification(msg);
-    setTimeout(() => setNotification(''), 4500);
+    notifTimerRef.current = setTimeout(() => setNotification(''), 4500);
   };
 
   const showError = (msg) => {
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
     setErrorNotification(msg);
-    setTimeout(() => setErrorNotification(''), 5000);
+    errorTimerRef.current = setTimeout(() => setErrorNotification(''), 6000);
   };
 
   const loadData = async () => {
     setLoading(true);
+    setDataLoadError('');
     try {
-      const [statsData, usersData, coursesData, purchasesData, slidesData] = await Promise.all([
+      const results = await Promise.allSettled([
         adminApi.getDashboard(),
         adminApi.getUsers({ search: userSearch }),
         adminApi.getAllCourses(),
         adminApi.getPurchases({ search: purchaseSearch }),
-        adminApi.getSlides().catch(() => ({ success: false, slides: [] }))
+        adminApi.getSlides()
       ]);
 
-      if (statsData.success) setStats(statsData.stats);
-      if (usersData.success) setUsers(usersData.users);
-      if (coursesData.success) setCourses(coursesData.courses);
-      if (purchasesData.success) setPurchases(purchasesData.purchases);
-      if (slidesData?.success && Array.isArray(slidesData.slides)) setSlides(slidesData.slides);
+      const [statsRes, usersRes, coursesRes, purchasesRes, slidesRes] = results;
+      const errors = [];
+
+      if (statsRes.status === 'fulfilled' && statsRes.value?.success) {
+        setStats(statsRes.value.stats);
+      } else {
+        const err = statsRes.reason;
+        errors.push(err?.response?.data?.error?.message || err?.message || 'Dashboard stats');
+      }
+
+      if (usersRes.status === 'fulfilled' && usersRes.value?.success) {
+        setUsers(usersRes.value.users || []);
+      } else {
+        const err = usersRes.reason;
+        errors.push(err?.response?.data?.error?.message || err?.message || 'Users');
+      }
+
+      if (coursesRes.status === 'fulfilled' && coursesRes.value?.success) {
+        setCourses(coursesRes.value.courses || []);
+      } else {
+        const err = coursesRes.reason;
+        errors.push(err?.response?.data?.error?.message || err?.message || 'Courses');
+      }
+
+      if (purchasesRes.status === 'fulfilled' && purchasesRes.value?.success) {
+        setPurchases(purchasesRes.value.purchases || []);
+      } else {
+        const err = purchasesRes.reason;
+        errors.push(err?.response?.data?.error?.message || err?.message || 'Purchases');
+      }
+
+      if (slidesRes.status === 'fulfilled' && slidesRes.value?.success && Array.isArray(slidesRes.value.slides)) {
+        setSlides(slidesRes.value.slides);
+      }
+
+      if (errors.length > 0) {
+        const firstErr = errors[0];
+        const msg = errors.length === 4
+          ? `Failed to load admin data: ${firstErr}`
+          : `Some admin sections failed to load (${firstErr}).`;
+        setDataLoadError(msg);
+        showError(msg);
+      }
     } catch (err) {
+      const msg = err?.response?.data?.error?.message || err?.message || 'Failed to load admin data.';
       console.error('Failed to load admin data:', err);
-      showError('Failed to load admin data.');
+      setDataLoadError(msg);
+      showError(msg);
     } finally {
       setLoading(false);
     }
@@ -449,7 +495,10 @@ export const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      loadData();
+    }, userSearch || purchaseSearch ? 300 : 0);
+    return () => clearTimeout(timer);
   }, [userSearch, purchaseSearch]);
 
   // ── USER MANAGEMENT ──────────────────────────────────────────────
@@ -933,7 +982,17 @@ export const AdminDashboard = () => {
       )}
 
       {/* 1. OVERVIEW TAB */}
-      {!loading && activeTab === 'overview' && (
+      {!loading && activeTab === 'overview' && dataLoadError && !stats && (
+        <Card className="p-8 text-center space-y-3 border border-rose-500/30 bg-rose-500/5">
+          <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
+          <h3 className="text-base font-bold text-white">Unable to Load Admin Statistics</h3>
+          <p className="text-xs text-rose-300 max-w-md mx-auto">{dataLoadError}</p>
+          <Button variant="outline" size="sm" icon={RefreshCw} onClick={loadData}>
+            Retry Loading Data
+          </Button>
+        </Card>
+      )}
+      {!loading && activeTab === 'overview' && stats && (
         <div className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Card className="p-5 border-l-4 border-l-growBlue-500 space-y-2">

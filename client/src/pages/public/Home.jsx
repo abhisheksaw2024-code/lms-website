@@ -227,21 +227,54 @@ export const Home = () => {
     }
   ];
 
+  // Optimize Cloudinary / Unsplash slide URLs to serve compressed WebP/AVIF at responsive widths
+  const optimizeSlideUrl = (url, width = 1280) => {
+    if (!url || typeof url !== 'string') return url;
+    if (url.includes('res.cloudinary.com') && url.includes('/image/upload/') && !url.includes('f_auto')) {
+      return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+    }
+    if (url.includes('images.unsplash.com')) {
+      const base = url.split('?')[0];
+      return `${base}?w=${width}&auto=format&fit=crop&q=75`;
+    }
+    return url;
+  };
+
+  const buildSlideSrcSet = (url) => {
+    if (!url || typeof url !== 'string') return undefined;
+    if (url.includes('res.cloudinary.com') || url.includes('images.unsplash.com')) {
+      return `${optimizeSlideUrl(url, 640)} 640w, ${optimizeSlideUrl(url, 960)} 960w, ${optimizeSlideUrl(url, 1280)} 1280w`;
+    }
+    return undefined;
+  };
+
   // Helper to render responsive aspect-ratio-preserving slide (no cropping, no unnecessary empty space)
   const renderSlideContent = (slide, index) => {
     const hasLink = Boolean(slide.linkUrl && slide.linkUrl.trim());
     const isExternal = hasLink && slide.linkUrl.trim().startsWith('http');
+    const isFirstSlide = index === 0;
+    const isCurrent = index === currentSlideIndex;
+    const nextIndex = slides.length > 0 ? (currentSlideIndex + 1) % slides.length : 0;
+    // Only mount/fetch images for slide 0, active slide, and the next slide (lazy-loads remaining slides)
+    const shouldLoadImage = isFirstSlide || isCurrent || index === nextIndex;
 
     const innerContent = (
-      <div className="flex flex-col w-full overflow-hidden select-none bg-slate-950/95">
-        {/* Complete banner image scaled proportionally to available width & capped at ~380px desktop */}
-        <div className="w-full flex items-center justify-center bg-slate-950">
-          <img
-            src={slide.imageUrl}
-            alt={slide.title || `Hero Slide ${index + 1}`}
-            className="w-full h-auto max-h-[210px] sm:max-h-[280px] md:max-h-[340px] lg:max-h-[380px] object-contain mx-auto block"
-            draggable={false}
-          />
+      <div className="flex flex-col w-full overflow-hidden select-none">
+        {/* Complete banner image rendered at full container width with its exact intrinsic aspect ratio */}
+        <div className="w-full">
+          {shouldLoadImage ? (
+            <img
+              src={optimizeSlideUrl(slide.imageUrl, 1280)}
+              srcSet={buildSlideSrcSet(slide.imageUrl)}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 95vw, 1152px"
+              alt={slide.title || `Hero Slide ${index + 1}`}
+              loading={isFirstSlide || isCurrent ? 'eager' : 'lazy'}
+              fetchPriority={isFirstSlide ? 'high' : 'low'}
+              decoding={isFirstSlide ? 'sync' : 'async'}
+              className="w-full h-auto block"
+              draggable={false}
+            />
+          ) : null}
         </div>
 
         {/* Non-overlapping Slide Title Bar */}
@@ -305,7 +338,7 @@ export const Home = () => {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <div className="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-lg">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-lg">
             {slides.map((slide, index) => {
               const isActive = index === currentSlideIndex;
               return (

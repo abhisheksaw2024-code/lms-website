@@ -117,16 +117,16 @@ const NavDropdown = ({ label, icon: Icon, items, activeCheck }) => {
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all duration-200 border ${
+        className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all duration-200 border ${
           open || activeCheck
             ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
             : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
         }`}
         aria-expanded={open}
       >
-        <Icon className="w-4 h-4" />
-        <span>{label}</span>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <Icon className="w-4 h-4 flex-shrink-0" />
+        <span className="whitespace-nowrap">{label}</span>
+        <ChevronDown className={`w-3.5 h-3.5 flex-shrink-0 text-slate-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       <DropdownMenu items={items} isOpen={open} onClose={() => setOpen(false)} />
     </div>
@@ -235,16 +235,16 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Center Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
             <Link
               to="/"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all border ${
                 isActive('/') && location.pathname === '/'
                   ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
                   : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-4 h-4 flex-shrink-0" />
               <span>Home</span>
             </Link>
 
@@ -269,25 +269,25 @@ export const Navbar = () => {
 
             <Link
               to="/blog"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all border ${
                 isActive('/blog')
                   ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
                   : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Newspaper className="w-4 h-4" />
+              <Newspaper className="w-4 h-4 flex-shrink-0" />
               <span>Blog</span>
             </Link>
 
             <Link
               to="/free-resources"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-all border ${
                 isActive('/free-resources')
                   ? 'bg-growBlue-50 dark:bg-growBlue-500/10 text-growBlue-700 dark:text-growBlue-400 border-growBlue-200 dark:border-growBlue-500/30'
                   : 'text-slate-700 dark:text-slate-300 border-transparent hover:bg-slate-50 dark:hover:bg-growNavy-900 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Gift className="w-4 h-4" />
+              <Gift className="w-4 h-4 flex-shrink-0" />
               <span>Free Resources</span>
             </Link>
           </nav>
@@ -331,38 +331,38 @@ export const Navbar = () => {
 
             {/* Auth section */}
             {isAuthenticated ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-1.5 xl:gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 flex-shrink-0">
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-growAmber-50 dark:bg-growAmber-500/10 border border-growAmber-200 dark:border-growAmber-500/25 text-xs font-bold text-growAmber-700 dark:text-growAmber-400 hover:bg-growAmber-100 dark:hover:bg-growAmber-500/20 transition"
+                    className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-growAmber-50 dark:bg-growAmber-500/10 border border-growAmber-200 dark:border-growAmber-500/25 text-xs font-bold whitespace-nowrap flex-shrink-0 text-growAmber-700 dark:text-growAmber-400 hover:bg-growAmber-100 dark:hover:bg-growAmber-500/20 transition"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <ShieldCheck className="w-3.5 h-3.5 flex-shrink-0" />
                     <span>Admin</span>
                   </Link>
                 )}
                 <Link
                   to="/dashboard"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs hover:border-growBlue-300 dark:hover:border-growBlue-500/40 transition"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs whitespace-nowrap flex-shrink-0 hover:border-growBlue-300 dark:hover:border-growBlue-500/40 transition"
                 >
-                  <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold text-xs">
+                  <div className="w-6 h-6 rounded-full bg-growBlue-500/20 border border-growBlue-400/30 flex items-center justify-center text-growBlue-600 dark:text-growBlue-300 font-bold text-xs flex-shrink-0">
                     {user?.name?.[0]?.toUpperCase() || <User className="w-3.5 h-3.5" />}
                   </div>
-                  <span className="text-slate-800 dark:text-white font-semibold hidden lg:block">{user?.name}</span>
+                  <span className="text-slate-800 dark:text-white font-semibold hidden xl:block max-w-[110px] truncate">{user?.name}</span>
                   <Badge variant={isAdmin ? 'warning' : 'success'} size="xs">
                     {isAdmin ? 'Admin' : 'Student'}
                   </Badge>
                 </Link>
-                <Button variant="outline" size="sm" onClick={logout} icon={LogOut}>
-                  <span className="hidden lg:inline">Log Out</span>
+                <Button variant="outline" size="sm" onClick={logout} icon={LogOut} className="whitespace-nowrap flex-shrink-0">
+                  <span className="hidden lg:inline whitespace-nowrap">Log Out</span>
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
-                <Link to="/login">
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 flex-shrink-0">
+                <Link to="/login" className="flex-shrink-0">
                   <Button variant="ghost" size="sm" icon={LogIn}>Log In</Button>
                 </Link>
-                <Link to="/register">
+                <Link to="/register" className="flex-shrink-0">
                   <Button variant="primary" size="sm" icon={UserPlus}>Sign Up</Button>
                 </Link>
               </div>
