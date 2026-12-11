@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { useToast } from '../../context/ToastContext';
 import { Card } from '../common/Card';
@@ -7,7 +7,7 @@ import { Badge } from '../common/Badge';
 import { Input } from '../common/Input';
 import {
   Plus, Trash2, Loader2, Store, Link as LinkIcon, Newspaper, Gift, Mail,
-  ExternalLink, CheckCircle2, EyeOff, Edit2, X, Save
+  ExternalLink, CheckCircle2, EyeOff, Edit2, X, Save, AlertCircle, RefreshCw
 } from 'lucide-react';
 
 const splitCsv = (val) =>
@@ -79,8 +79,12 @@ const mapItemToForm = (activeTab, item) => {
 
 export const AdminCmsPanel = ({ activeTab }) => {
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -88,6 +92,7 @@ export const AdminCmsPanel = ({ activeTab }) => {
 
   const loadItems = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
       let data;
       if (activeTab === 'digital-store') data = await adminApi.getDigitalProducts();
@@ -98,18 +103,25 @@ export const AdminCmsPanel = ({ activeTab }) => {
 
       if (data?.success) {
         setItems(data.products || data.posts || data.resources || data.subscribers || []);
+      } else {
+        const msg = data?.error?.message || 'Failed to load CMS items';
+        setLoadError(msg);
+        toastRef.current.error(msg);
       }
-    } catch {
-      toast.error('Failed to load CMS items');
+    } catch (err) {
+      const msg = err?.response?.data?.error?.message || err?.message || 'Failed to load CMS items';
+      setLoadError(msg);
+      toastRef.current.error(msg);
     } finally {
       setLoading(false);
     }
-  }, [activeTab, toast]);
+  }, [activeTab]);
 
   useEffect(() => {
     setShowForm(false);
     setEditingId(null);
     setForm({});
+    setItems([]);
     loadItems();
   }, [activeTab, loadItems]);
 
@@ -367,6 +379,14 @@ export const AdminCmsPanel = ({ activeTab }) => {
           <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
           <span>Loading...</span>
         </div>
+      ) : loadError ? (
+        <Card className="p-8 text-center space-y-3 border border-rose-500/30 bg-rose-500/5">
+          <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
+          <p className="text-sm font-semibold text-rose-300">{loadError}</p>
+          <Button variant="outline" size="sm" icon={RefreshCw} onClick={loadItems}>
+            Retry
+          </Button>
+        </Card>
       ) : items.length === 0 ? (
         <Card className="p-10 text-center text-sm text-slate-400 border border-slate-800">
           No items found yet.
