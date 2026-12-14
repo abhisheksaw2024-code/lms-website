@@ -103,9 +103,10 @@ export const CoursesCatalog = () => {
     setPriceTypeFilter((prev) => (prev !== urlFilter ? urlFilter : prev));
   }, [searchParams]);
 
-  // Fetch courses with debouncing on search
+  // Fetch courses (immediate on mount/filter change; debounced only when typing search)
   useEffect(() => {
     let isMounted = true;
+    const delay = searchTerm.trim() ? 220 : 0;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
@@ -126,7 +127,7 @@ export const CoursesCatalog = () => {
       } finally {
         if (isMounted) setLoading(false);
       }
-    }, 250);
+    }, delay);
 
     return () => {
       isMounted = false;

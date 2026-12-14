@@ -48,6 +48,7 @@ export const slideController = {
   async getActiveSlides(req, res, next) {
     try {
       const slides = await slideService.getActiveSlides();
+      res.set?.('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
       res.status(200).json({
         success: true,
         count: slides.length,

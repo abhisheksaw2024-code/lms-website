@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { courseApi } from '../../services/courseApi';
@@ -33,7 +33,9 @@ import {
   Gift,
   Newspaper,
   Link as LinkIcon,
-  MessageSquareQuote
+  MessageSquareQuote,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 
 export const Home = () => {
@@ -43,6 +45,7 @@ export const Home = () => {
   const [courses, setCourses] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [coursesError, setCoursesError] = useState('');
 
   // Hero Slider State
   const [slides, setSlides] = useState([]);
@@ -169,23 +172,27 @@ export const Home = () => {
   };
 
   // Fetch published courses from API
-  useEffect(() => {
-    let isMounted = true;
-    const fetchCourses = async () => {
-      try {
-        const data = await courseApi.getCourses();
-        if (isMounted && data.success && Array.isArray(data.courses)) {
-          setCourses(data.courses);
-        }
-      } catch (err) {
-        console.error('Failed to load courses for homepage:', err);
-      } finally {
-        if (isMounted) setLoadingCourses(false);
+  const fetchCourses = useCallback(async () => {
+    setLoadingCourses(true);
+    setCoursesError('');
+    try {
+      const data = await courseApi.getCourses();
+      if (data?.success && Array.isArray(data.courses)) {
+        setCourses(data.courses);
+      } else {
+        setCoursesError('Unable to load courses right now.');
       }
-    };
-    fetchCourses();
-    return () => { isMounted = false; };
+    } catch (err) {
+      console.error('Failed to load courses for homepage:', err);
+      setCoursesError(err?.response?.data?.error?.message || 'Unable to load courses right now. Please try again.');
+    } finally {
+      setLoadingCourses(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
 
   // Compute unique categories dynamically from actual published courses
   const categories = useMemo(() => {
@@ -321,8 +328,8 @@ export const Home = () => {
 
       {/* Loading Skeleton */}
       {loadingSlides ? (
-        <section className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5">
-          <div className="w-full h-[190px] sm:h-[260px] md:h-[320px] lg:h-[360px] rounded-2xl bg-growNavy-950 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-800">
+        <section className="max-w-5xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5">
+          <div className="w-full h-[170px] sm:h-[230px] md:h-[290px] lg:h-[320px] rounded-2xl bg-growNavy-950 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2 !text-slate-300 text-sm font-semibold">
               <Loader2 className="w-5 h-5 animate-spin text-growBlue-400" />
               <span>Loading Featured Curriculums...</span>
@@ -331,7 +338,7 @@ export const Home = () => {
         </section>
       ) : slides.length > 0 ? (
         <section
-          className="max-w-6xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5"
+          className="max-w-5xl mx-auto px-2 sm:px-4 pt-3 sm:pt-5"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
@@ -853,9 +860,32 @@ export const Home = () => {
         )}
 
         {loadingCourses ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-growBlue-400" />
-            <span className="text-xs text-slate-400">Loading curriculum courses...</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Loading courses">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="rounded-2xl bg-white dark:bg-growNavy-900/80 border border-slate-200 dark:border-slate-800 overflow-hidden animate-pulse"
+              >
+                <div className="aspect-video bg-slate-200 dark:bg-growNavy-800" />
+                <div className="p-5 space-y-3">
+                  <div className="h-3 w-24 rounded bg-slate-200 dark:bg-growNavy-800" />
+                  <div className="h-5 w-3/4 rounded bg-slate-200 dark:bg-growNavy-800" />
+                  <div className="h-3 w-full rounded bg-slate-200 dark:bg-growNavy-800" />
+                  <div className="pt-2 flex items-center justify-between">
+                    <div className="h-5 w-20 rounded bg-slate-200 dark:bg-growNavy-800" />
+                    <div className="h-8 w-24 rounded-xl bg-slate-200 dark:bg-growNavy-800" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : coursesError ? (
+          <div className="py-12 px-6 rounded-2xl bg-white dark:bg-growNavy-900/80 border border-rose-200 dark:border-rose-500/30 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{coursesError}</p>
+            <Button variant="outline" size="sm" icon={RefreshCw} onClick={fetchCourses}>
+              Retry
+            </Button>
           </div>
         ) : displayedCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
