@@ -199,8 +199,8 @@ export const courseService = {
         where,
         orderBy,
         include: {
-          modules: {
-            select: { id: true }
+          _count: {
+            select: { modules: true }
           }
         }
       });

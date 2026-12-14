@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, cachedGet } from './api';
 
 export const slideApi = {
   /**
@@ -6,8 +6,10 @@ export const slideApi = {
    * GET /api/slides
    */
   async getActiveSlides() {
-    const response = await api.get('/slides');
-    return response.data;
+    return cachedGet('slides:active', async () => {
+      const response = await api.get('/slides');
+      return response.data;
+    }, 60000);
   }
 };
 

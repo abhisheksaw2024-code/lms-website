@@ -116,6 +116,7 @@ export const DigitalStore = () => {
 
   useEffect(() => {
     let mounted = true;
+    const delay = searchQuery.trim() ? 200 : 0;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
@@ -132,7 +133,7 @@ export const DigitalStore = () => {
       } finally {
         if (mounted) setLoading(false);
       }
-    }, 200);
+    }, delay);
     return () => {
       mounted = false;
       clearTimeout(timer);

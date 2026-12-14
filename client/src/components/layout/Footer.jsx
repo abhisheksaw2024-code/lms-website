@@ -7,6 +7,7 @@ import {
 import { courseApi } from '../../services/courseApi';
 import { platformApi } from '../../services/platformApi';
 import { useToast } from '../../context/ToastContext';
+import { CONTACT_CONFIG } from '../../config/contact';
 
 export const Footer = () => {
   const toast = useToast();
@@ -146,11 +147,12 @@ export const Footer = () => {
           
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-2 group">
-              <img src="/logo.png" alt="Growfinty Logo" className="w-9 h-9 object-contain rounded-full ring-2 ring-growBlue-500/30" />
-              <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                Grow<span className="text-growGreen-600 dark:text-growGreen-400">finty</span>
-              </span>
+            <Link to="/" className="inline-flex items-center group">
+              <img
+                src="/logo.png"
+                alt="Growfinty"
+                className="h-11 sm:h-12 w-auto max-w-[200px] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              />
             </Link>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
               Learn Skills. Access Resources. Discover Tools. Grow Your Career. — A complete educational platform for the modern learner.
@@ -258,8 +260,8 @@ export const Footer = () => {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
                 <Mail className="w-3.5 h-3.5 mt-0.5 text-growBlue-500 flex-shrink-0" />
-                <a href="mailto:support@growfinty.com" className="hover:text-slate-900 dark:hover:text-white transition break-all">
-                  support@growfinty.com
+                <a href={`mailto:${CONTACT_CONFIG.SUPPORT_EMAIL}`} className="hover:text-slate-900 dark:hover:text-white transition break-all">
+                  {CONTACT_CONFIG.SUPPORT_EMAIL}
                 </a>
               </li>
               <li className="flex items-center gap-2">

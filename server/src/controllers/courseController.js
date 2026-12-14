@@ -20,9 +20,10 @@ export const courseController = {
 
       const formattedCourses = courses.map((course) => ({
         ...course,
-        modulesCount: course.modulesCount ?? (Array.isArray(course.modules) ? course.modules.length : 0)
+        modulesCount: course._count?.modules ?? course.modulesCount ?? (Array.isArray(course.modules) ? course.modules.length : 0)
       }));
 
+      res.set?.('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
       res.status(200).json({
         success: true,
         count: formattedCourses.length,

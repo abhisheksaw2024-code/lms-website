@@ -79,6 +79,7 @@ export const Blog = () => {
 
   useEffect(() => {
     let mounted = true;
+    const delay = searchQuery.trim() ? 200 : 0;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
@@ -89,7 +90,7 @@ export const Blog = () => {
       } finally {
         if (mounted) setLoading(false);
       }
-    }, 200);
+    }, delay);
     return () => { mounted = false; clearTimeout(timer); };
   }, [activeCategory, searchQuery]);
 
