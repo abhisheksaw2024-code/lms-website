@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { courseApi } from '../../services/courseApi';
+import { slideApi } from '../../services/slideApi';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Card } from '../../components/common/Card';
@@ -17,6 +18,8 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   ChevronDown, 
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Terminal, 
   Code2, 
@@ -46,6 +49,65 @@ export const Home = () => {
 
   // FAQ state
   const [openFaq, setOpenFaq] = useState(0);
+
+  // Right-side Hero Slider state
+  const defaultHeroSlides = useMemo(() => [
+    {
+      id: 'hero-edu-1',
+      imageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&auto=format&fit=crop&q=80',
+      title: 'Project-Based Engineering & Coding Curriculums',
+      linkUrl: '/courses'
+    },
+    {
+      id: 'hero-edu-2',
+      imageUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&auto=format&fit=crop&q=80',
+      title: 'Full-Stack Web Development & Modern Architecture',
+      linkUrl: '/courses'
+    },
+    {
+      id: 'hero-edu-3',
+      imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
+      title: 'Data Analytics, Excel & Career Growth Resources',
+      linkUrl: '/digital-store'
+    }
+  ], []);
+
+  const [slides, setSlides] = useState(defaultHeroSlides);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    slideApi.getActiveSlides()
+      .then((data) => {
+        if (mounted && data?.success && Array.isArray(data.slides) && data.slides.length > 0) {
+          const activeOnly = data.slides.filter((s) => s.isActive !== false);
+          if (activeOnly.length > 0) setSlides(activeOnly);
+        }
+      })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slides.length, isPaused]);
+
+  const handleNextSlide = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+  };
+
+  const handlePrevSlide = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setCurrentSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
 
   // Fetch published courses from API
   const fetchCourses = useCallback(async () => {
@@ -112,24 +174,29 @@ export const Home = () => {
 
   return (
     <div className="space-y-12 sm:space-y-16 overflow-x-hidden">
-      {/* 1. HERO SECTION */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-4 sm:pt-6">
-          <div className="space-y-4 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
-              <span className="text-slate-900 dark:text-white">Learn • Build • Grow</span>
-              <span className="text-slate-400">|</span>
-              <span className="text-growBlue-500 dark:text-growBlue-400">Next-Gen LMS</span>
+      {/* 1. TWO-COLUMN HERO SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column (~55-58%): Existing Hero Content */}
+          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F3ED] dark:bg-growNavy-900 border border-[#258B67]/25 dark:border-slate-800 text-xs font-semibold text-[#123B32] dark:text-slate-300 shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#258B67] animate-pulse" />
+              <span className="text-[#123B32] dark:text-white">Learn • Build • Grow</span>
+              <span className="text-[#68756F]">|</span>
+              <span className="text-[#258B67] dark:text-[#35A57D]">Next-Gen LMS</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#123B32] dark:text-white tracking-tight leading-tight">
               Upgrade Your Skills. <span className="text-transparent bg-clip-text bg-brand-gradient">Unlock Your Potential.</span>
             </h1>
-            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+
+            <p className="text-[#68756F] dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
               Learn practical skills, explore premium courses, discover powerful tools and access resources to accelerate your career.
             </p>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+
+            <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <Link to="/courses">
-                <Button variant="primary" size="md" icon={Compass} className="shadow-lg shadow-growBlue-600/20">
+                <Button variant="primary" size="md" icon={Compass}>
                   Explore Courses
                 </Button>
               </Link>
@@ -146,38 +213,129 @@ export const Home = () => {
                 e.preventDefault();
                 if (globalSearch.trim()) navigate(`/search?q=${encodeURIComponent(globalSearch.trim())}`);
               }}
-              className="mt-6 max-w-lg mx-auto flex items-center gap-2 border-b-2 border-slate-300 dark:border-slate-700 focus-within:border-growBlue-600 dark:focus-within:border-growBlue-400 bg-transparent transition-colors pb-1"
+              className="mt-4 max-w-lg mx-auto lg:mx-0 flex items-center gap-2 border-b-2 border-[#C9D8D0] dark:border-slate-700 focus-within:border-[#258B67] dark:focus-within:border-[#35A57D] bg-transparent transition-colors pb-1"
             >
-              <Search className="w-4 h-4 text-growBlue-600 dark:text-growBlue-400 ml-1 flex-shrink-0" />
+              <Search className="w-4 h-4 text-[#258B67] dark:text-[#35A57D] ml-1 flex-shrink-0" />
               <input
                 type="text"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="Search courses, digital products, blogs, or tools..."
-                className="search-input-minimal flex-1 bg-transparent outline-none border-none text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 px-2 py-2"
+                className="search-input-minimal flex-1 bg-transparent outline-none border-none text-sm text-[#202B27] dark:text-white placeholder-[#68756F] dark:placeholder-slate-400 px-2 py-2"
               />
               <Button type="submit" variant="primary" size="sm">
                 Search
               </Button>
             </form>
+
+            {/* Trust Metrics Bar */}
+            <div className="pt-6 grid grid-cols-3 gap-4 text-center lg:text-left max-w-lg mx-auto lg:mx-0 border-t border-[#DCE6E0] dark:border-slate-800/80">
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-[#123B32] dark:text-white">100%</div>
+                <div className="text-xs text-[#68756F] dark:text-slate-400 mt-0.5">Project-Based</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-[#258B67] dark:text-[#35A57D]">HD+</div>
+                <div className="text-xs text-[#68756F] dark:text-slate-400 mt-0.5">Stream Quality</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-[#123B32] dark:text-[#35A57D]">Lifetime</div>
+                <div className="text-xs text-[#68756F] dark:text-slate-400 mt-0.5">Course Access</div>
+              </div>
+            </div>
           </div>
 
-          {/* Trust Metrics Bar */}
-          <div className="mt-8 pt-6 grid grid-cols-3 gap-4 text-center max-w-3xl mx-auto border-t border-slate-200 dark:border-slate-800/80">
-            <div>
-              <div className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">100%</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Project-Based</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-extrabold text-growBlue-500 dark:text-growBlue-400">HD+</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stream Quality</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-extrabold text-growGreen-500 dark:text-growGreen-400">Lifetime</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Course Access</div>
+          {/* Right Column (~42-45%): Compact Educational Image Slider */}
+          <div
+            className="lg:col-span-5"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <div className="relative rounded-2xl overflow-hidden border border-[#DCE6E0] dark:border-slate-800 bg-white dark:bg-growNavy-900 shadow-card-hover">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#E8F3ED] dark:bg-growNavy-950">
+                {slides.map((slide, index) => {
+                  const isActive = index === currentSlideIndex;
+                  const slideInner = (
+                    <img
+                      src={slide.imageUrl}
+                      alt={slide.title || `Growfinty Highlight ${index + 1}`}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      className="w-full h-full object-cover"
+                    />
+                  );
+                  return (
+                    <div
+                      key={slide.id || index}
+                      className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                      }`}
+                    >
+                      {slide.linkUrl ? (
+                        slide.linkUrl.startsWith('http') ? (
+                          <a href={slide.linkUrl} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+                            {slideInner}
+                          </a>
+                        ) : (
+                          <Link to={slide.linkUrl} className="block w-full h-full">
+                            {slideInner}
+                          </Link>
+                        )
+                      ) : (
+                        slideInner
+                      )}
+                    </div>
+                  );
+                })}
+
+                {slides.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevSlide}
+                      aria-label="Previous slide"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#123B32] border border-[#DCE6E0] flex items-center justify-center shadow-md transition-transform hover:scale-105 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextSlide}
+                      aria-label="Next slide"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#123B32] border border-[#DCE6E0] flex items-center justify-center shadow-md transition-transform hover:scale-105 cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Clean bottom caption + pagination bar */}
+              <div className="px-4 py-3 bg-white dark:bg-growNavy-900 border-t border-[#DCE6E0] dark:border-slate-800 flex items-center justify-between gap-3">
+                <p className="text-xs sm:text-sm font-semibold text-[#202B27] dark:text-white truncate">
+                  {slides[currentSlideIndex]?.title || 'Learn • Build • Grow with Growfinty'}
+                </p>
+                {slides.length > 1 && (
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    {slides.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setCurrentSlideIndex(idx)}
+                        aria-label={`Go to slide ${idx + 1}`}
+                        className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                          idx === currentSlideIndex
+                            ? 'w-5 bg-[#258B67]'
+                            : 'w-2 bg-[#C9D8D0] dark:bg-slate-600 hover:bg-[#258B67]/60'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
       {/* 2. THE THREE PILLARS (LEARN • BUILD • GROW) */}
       <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
