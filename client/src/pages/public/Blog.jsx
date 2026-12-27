@@ -99,24 +99,24 @@ export const Blog = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="bg-gradient-to-br from-growNavy-950 via-growAmber-600/10 to-growNavy-900 py-16 px-4">
+      <div className="bg-gradient-to-r from-[#123B32] via-[#194E42] to-[#258B67] py-16 px-4">
         <div className="max-w-7xl mx-auto text-center space-y-5">
-          <Badge variant="warning" icon={Newspaper}>Blog & Articles</Badge>
+          <Badge variant="warning" icon={Newspaper} className="!bg-white/15 !text-[#F2B95D] !border-white/20">Blog & Articles</Badge>
           <h1 className="text-3xl sm:text-5xl font-black !text-white">
-            Insights for <span className="!text-[#14213D]">Modern Learners</span>
+            Insights for <span className="!text-[#F2B95D]">Modern Learners</span>
           </h1>
-          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
+          <p className="!text-[#E8F3ED] max-w-2xl mx-auto text-base sm:text-lg">
             Practical guides, career tips, tool reviews and tutorials written by industry professionals.
           </p>
           <div className="max-w-xl mx-auto">
-            <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/10 backdrop-blur border border-white/20 focus-within:border-growAmber-400/60 transition">
-              <Search className="w-5 h-5 text-white/60 flex-shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-white/15 backdrop-blur border border-white/25 focus-within:border-[#F2B95D] transition">
+              <Search className="w-5 h-5 text-white/80 flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Search articles..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input-minimal bg-transparent flex-1 outline-none border-none !text-white placeholder-white/60 text-sm"
+                className="search-input-minimal bg-transparent flex-1 outline-none border-none !text-white placeholder-white/75 text-sm"
               />
             </div>
           </div>
