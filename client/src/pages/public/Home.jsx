@@ -113,7 +113,7 @@ export const Home = () => {
   return (
     <div className="space-y-12 sm:space-y-16 overflow-x-hidden">
       {/* 1. HERO SECTION */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-10 sm:pt-14">
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-4 sm:pt-6">
           <div className="space-y-4 max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-growNavy-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-growGreen-500 animate-pulse" />
