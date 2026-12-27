@@ -91,8 +91,8 @@ export const Register = () => {
           <Link to="/" className="inline-block">
             <img 
               src="/logo.png" 
-              alt="Growfinty Logo" 
-              className="w-14 h-14 mx-auto rounded-full ring-2 ring-growBlue-500/40 shadow-lg shadow-growBlue-500/10"
+              alt="Growfinty" 
+              className="h-12 w-auto max-w-[200px] mx-auto object-contain"
             />
           </Link>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
