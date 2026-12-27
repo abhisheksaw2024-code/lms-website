@@ -55,8 +55,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Plus Jakarta Sans"', '"Inter"', 'Georgia', 'serif'],
+        sans: ['"Times New Roman"', 'Times', 'serif'],
+        serif: ['"Times New Roman"', 'Times', 'serif'],
         mono: ['"Fira Code"', '"Cascadia Code"', 'Consolas', 'monospace'],
       },
       backgroundImage: {
