@@ -10,8 +10,8 @@ export const Card = ({
   return (
     <div
       onClick={onClick}
-      className={`bg-white dark:bg-growNavy-900/80 border border-slate-200 dark:border-slate-800 backdrop-blur-md rounded-2xl p-6 transition-all duration-300 ${
-        hoverEffect ? 'hover:border-growBlue-500/40 hover:shadow-xl hover:shadow-growBlue-500/5 hover:-translate-y-1' : ''
+      className={`bg-white dark:bg-growNavy-900/90 border border-[#DCE6E0] dark:border-slate-800 rounded-2xl p-6 shadow-card transition-all duration-200 ${
+        hoverEffect ? 'hover:border-[#258B67]/45 hover:shadow-card-hover hover:-translate-y-0.5' : ''
       } ${onClick ? 'cursor-pointer' : ''} ${className}`}
       {...props}
     >

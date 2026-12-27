@@ -81,14 +81,14 @@ export const Footer = () => {
   ];
 
   return (
-    <footer className="bg-slate-100 dark:bg-growNavy-950 border-t border-slate-200 dark:border-slate-800/80 text-slate-600 dark:text-slate-400 text-sm">
+    <footer className="bg-[#F0F5F2] dark:bg-growNavy-950 border-t border-[#DCE6E0] dark:border-slate-800/80 text-[#68756F] dark:text-slate-400 text-sm">
       {/* Newsletter Banner */}
-      <div className="bg-gradient-to-r from-blue-800 via-blue-700 to-navy-900 bg-growNavy-900 py-10">
+      <div className="bg-gradient-to-r from-[#123B32] via-[#194E42] to-[#258B67] py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
               <h3 className="text-xl font-bold !text-white">Stay ahead — join our newsletter</h3>
-              <p className="text-blue-100 text-sm mt-1">Get the latest courses, resources, and career tips in your inbox.</p>
+              <p className="text-[#E8F3ED] text-sm mt-1">Get the latest courses, resources, and career tips in your inbox.</p>
             </div>
             {subscribed ? (
               <div className="flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 backdrop-blur border border-white/25 !text-white font-semibold text-sm">
@@ -114,7 +114,7 @@ export const Footer = () => {
                   <button
                     type="submit"
                     disabled={subscribing}
-                    className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-blue-800 font-bold text-sm hover:bg-blue-50 transition disabled:opacity-70 flex-shrink-0 cursor-pointer"
+                    className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#123B32] font-bold text-sm hover:bg-[#E8F3ED] transition disabled:opacity-70 flex-shrink-0 cursor-pointer"
                   >
                     {subscribing ? (
                       <>

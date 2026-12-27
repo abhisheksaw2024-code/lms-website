@@ -14,13 +14,13 @@ export const Badge = ({
   };
 
   const variantStyles = {
-    primary: 'bg-growBlue-500/10 text-growBlue-600 dark:text-growBlue-400 border border-growBlue-500/20',
-    success: 'bg-growGreen-500/10 text-growGreen-700 dark:text-growGreen-400 border border-growGreen-500/20',
+    primary: 'bg-[#E8F3ED] text-[#123B32] border border-[#258B67]/25 dark:bg-[#258B67]/15 dark:text-[#35A57D] dark:border-[#258B67]/30',
+    success: 'bg-[#E8F3ED] text-[#258B67] border border-[#258B67]/30 dark:bg-[#258B67]/15 dark:text-[#35A57D] dark:border-[#258B67]/30',
     warning: 'bg-growAmber-500/10 text-growAmber-600 dark:text-growAmber-400 border border-growAmber-500/20',
-    info: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20',
-    neutral: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700',
+    info: 'bg-[#E8F3ED] text-[#123B32] border border-[#258B67]/25 dark:bg-[#258B67]/15 dark:text-[#35A57D] dark:border-[#258B67]/30',
+    neutral: 'bg-[#F7F9F7] dark:bg-slate-800 text-[#202B27] dark:text-slate-300 border border-[#DCE6E0] dark:border-slate-700',
     danger: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20',
-    brand: 'bg-gradient-to-r from-growBlue-500/15 to-growGreen-500/15 text-slate-900 dark:text-white border border-growBlue-400/30'
+    brand: 'bg-[#E8F3ED] text-[#123B32] dark:bg-[#258B67]/20 dark:text-white border border-[#258B67]/30'
   };
 
   return (
