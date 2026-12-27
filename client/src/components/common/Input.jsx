@@ -29,12 +29,12 @@ export const Input = forwardRef(({
           ref={ref}
           id={inputId}
           type={type}
-          className={`w-full bg-slate-100 dark:bg-growNavy-950/70 border text-slate-900 dark:text-white text-sm rounded-xl py-2.5 transition-all duration-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-growBlue-500/50 ${
+          className={`w-full bg-[#F7F9F7] dark:bg-growNavy-950/70 border text-[#202B27] dark:text-white text-sm rounded-xl py-2.5 transition-all duration-200 placeholder:text-[#68756F]/70 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#258B67]/30 ${
             Icon ? 'pl-10 pr-4' : 'px-4'
           } ${
             error
               ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-slate-300 dark:border-slate-800 focus:border-growBlue-500'
+              : 'border-[#DCE6E0] dark:border-slate-800 focus:border-[#258B67]'
           } ${className}`}
           {...props}
         />

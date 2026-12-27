@@ -5,55 +5,66 @@
 /* ── Semantic CSS tokens for Light / Dark themes ──────────────────────────── */
 :root {
   /* Surfaces */
-  --surface-page:    #f5f9ff;   /* very light blue */
-  --surface-card:    #ffffff;
-  --surface-input:   #f8fafc;
-  --surface-raised:  #eff6ff;   /* light royal blue tint */
+  --surface-page:    #F7F9F7;   /* Soft Off-White */
+  --surface-card:    #FFFFFF;   /* Pure White Cards */
+  --surface-input:   #F7F9F7;
+  --surface-raised:  #E8F3ED;   /* Light Green Tint */
+
+  /* Brand */
+  --brand-primary:   #123B32;   /* Deep Green */
+  --brand-accent:    #258B67;   /* Fresh Green */
+  --brand-light:     #E8F3ED;   /* Light Green */
 
   /* Borders */
-  --border-default:  #dbeafe;
-  --border-subtle:   #cbd5e1;
+  --border-default:  #DCE6E0;
+  --border-subtle:   #C9D8D0;
 
   /* Text */
-  --text-primary:   #0B1528;   /* dark navy */
-  --text-secondary: #334155;   /* readable dark grey */
-  --text-muted:     #64748b;
+  --text-primary:   #202B27;    /* Dark Charcoal */
+  --text-secondary: #68756F;    /* Muted Sage-Grey */
+  --text-muted:     #68756F;
 }
 
 .dark {
   /* Surfaces */
-  --surface-page:   #070D18;   /* growNavy-950 */
-  --surface-card:   #0B1528;   /* growNavy-900 */
-  --surface-input:  rgba(7, 13, 24, 0.70);
-  --surface-raised: #112240;   /* growNavy-800 */
+  --surface-page:   #0A1F1B;   /* Deep Forest Night */
+  --surface-card:   #102D26;   /* Forest Surface */
+  --surface-input:  rgba(10, 31, 27, 0.75);
+  --surface-raised: #163B32;
 
   /* Borders */
-  --border-default: rgb(30 41 59 / 0.8);  /* slate-800/80 */
-  --border-subtle:  rgb(30 41 59 / 1);
+  --border-default: rgba(37, 139, 103, 0.22);
+  --border-subtle:  rgba(37, 139, 103, 0.35);
 
   /* Text */
-  --text-primary:   #f1f5f9;   /* slate-100 */
-  --text-secondary: #94a3b8;   /* slate-400 */
-  --text-muted:     #64748b;   /* slate-500 */
+  --text-primary:   #F1F5F3;
+  --text-secondary: #A3B5AE;
+  --text-muted:     #7C9088;
 }
 
 /* ── Global Base ─────────────────────────────────────────────────────────────*/
 html {
   scroll-behavior: smooth;
-  font-family: "Times New Roman", Times, serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 body, button, input, textarea, select, h1, h2, h3, h4, h5, h6, p, span, a, div, table, th, td, label, li {
-  font-family: "Times New Roman", Times, serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Times New Roman", Times, serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
   background-color: var(--surface-page);
   color: var(--text-primary);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.22;
+  letter-spacing: -0.015em;
 }
 
 /* ── Scrollbar Styling ───────────────────────────────────────────────────────*/
@@ -68,8 +79,8 @@ html:not(.dark) {
 }
 
 html:not(.dark) body {
-  background-color: #f5f9ff;
-  color: #0B1528;
+  background-color: #F7F9F7;
+  color: #202B27;
 }
 
 /* Surfaces */
@@ -124,23 +135,23 @@ html:not(.dark) .border-slate-800,
 html:not(.dark) .border-slate-800\/80,
 html:not(.dark) .border-slate-800\/90,
 html:not(.dark) .border-slate-800\/50 {
-  border-color: #e2e8f0 !important;
+  border-color: #DCE6E0 !important;
 }
 
 html:not(.dark) .border-slate-700,
 html:not(.dark) .border-slate-700\/80,
 html:not(.dark) .border-slate-700\/60 {
-  border-color: #cbd5e1 !important;
+  border-color: #C9D8D0 !important;
 }
 
 /* Typography Contrast in Light Mode */
 html:not(.dark) .text-slate-200,
 html:not(.dark) .text-slate-300 {
-  color: #334155 !important; /* slate-700 */
+  color: #202B27 !important;
 }
 
 html:not(.dark) .text-slate-400 {
-  color: #64748b !important; /* slate-500 */
+  color: #68756F !important;
 }
 
 /* Headings and generic white text become slate-900 in light mode,
@@ -252,7 +263,7 @@ html:not(.dark) .rounded-3xl.border {
     width: 48px;
     height: 3px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #0284C7, #10B981);
+    background: linear-gradient(90deg, #123B32, #258B67);
   }
 
   /* Skeleton loader */
@@ -307,8 +318,17 @@ html:not(.dark) .rounded-3xl.border {
   box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.08);
   animation: slideUpToast 0.3s ease-out;
   backdrop-filter: blur(12px);
-  font-family: "Times New Roman", Times, serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .toast-success { background: rgba(236,253,245,0.98); border-color: #10B981; color: #047857; }
