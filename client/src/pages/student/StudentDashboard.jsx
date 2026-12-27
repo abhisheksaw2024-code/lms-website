@@ -105,16 +105,16 @@ export const StudentDashboard = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Welcome Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-growNavy-900 via-growNavy-900 to-growBlue-950 border border-slate-800 p-8 sm:p-10 relative overflow-hidden shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-r from-[#123B32] via-[#194E42] to-[#258B67] border border-[#258B67]/30 p-8 sm:p-10 relative overflow-hidden shadow-lg">
         <div className="relative z-10 max-w-2xl space-y-3">
           <Badge variant="primary">
             <Sparkles className="w-3.5 h-3.5 text-growAmber-400" />
             Learn • Build • Grow
           </Badge>
-          <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            Welcome Back, <span className="text-transparent bg-clip-text bg-brand-gradient">{user?.name || 'Student'}</span>!
+          <h1 className="text-2xl sm:text-4xl font-black !text-white tracking-tight">
+            Welcome Back, <span className="text-[#F2B95D]">{user?.name || 'Student'}</span>!
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+          <p className="!text-[#E8F3ED] text-xs sm:text-sm leading-relaxed">
             Pick up right where you left off. Continue mastering real-world software engineering with your course curriculum.
           </p>
         </div>
