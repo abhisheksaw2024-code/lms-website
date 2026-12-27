@@ -77,7 +77,7 @@ export const Footer = () => {
     { name: 'Telegram', icon: Send, href: 'https://t.me/Excel_Analytics_AI_Hub', color: 'hover:text-sky-500 hover:border-sky-500/40' },
     { name: 'WhatsApp Community', icon: MessageCircle, href: 'https://chat.whatsapp.com/CdoLvZACWHEBRtSQBm7j2B', color: 'hover:text-emerald-500 hover:border-emerald-500/40' },
     { name: 'Facebook', icon: Facebook, href: 'https://www.facebook.com/share/19VRFEou3u/', color: 'hover:text-blue-600 hover:border-blue-600/40' },
-    { name: 'Linktree', icon: LinkIcon, href: 'https://linktr.ee/admin/links', color: 'hover:text-green-500 hover:border-green-500/40' },
+    { name: 'Linktree', icon: LinkIcon, href: 'https://linktr.ee/excelwithabhishekai', color: 'hover:text-green-500 hover:border-green-500/40' },
   ];
 
   return (
