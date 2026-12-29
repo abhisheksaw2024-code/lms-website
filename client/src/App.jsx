@@ -45,6 +45,7 @@ import { AdminDashboard } from './pages/admin/AdminDashboard';
 // Common
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { WhatsAppButton } from './components/common/WhatsAppButton';
+import { checkHealth } from './services/api';
 
 // Auto-scroll to top on route change
 function ScrollToTop() {
@@ -56,6 +57,11 @@ function ScrollToTop() {
 }
 
 function App() {
+  useEffect(() => {
+    // Pre-warm backend on app load (helps Render free-tier wake up before user logs in)
+    checkHealth().catch(() => {});
+  }, []);
+
   return (
     <ThemeProvider>
       <AuthProvider>
