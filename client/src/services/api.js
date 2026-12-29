@@ -4,7 +4,7 @@ import axios from 'axios';
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
-  timeout: 15000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -62,10 +62,18 @@ api.interceptors.request.use((config) => {
   return config;
 }, (error) => Promise.reject(error));
 
-// Global response interceptor for token expiration
+// Global response interceptor: cold-start retry for GET + token expiration cleanup
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error.config;
+    const isTransient = !error.response || error.code === 'ECONNABORTED' || [502, 503, 504].includes(error.response?.status);
+    if (config && config.method?.toLowerCase() === 'get' && isTransient && !config._retriedColdStart) {
+      config._retriedColdStart = true;
+      await new Promise((r) => setTimeout(r, 1500));
+      return api(config);
+    }
+
     // If token is invalid or expired, clear local storage
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
       localStorage.removeItem('grofinity_token');
